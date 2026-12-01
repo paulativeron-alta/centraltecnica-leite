@@ -262,7 +262,12 @@ body.azul .toast{background:#e9eef8;color:#071427}
         const v = $('#email').value.trim().toLowerCase();
         if (!/^\S+@\S+\.\S+$/.test(v)) { S.erro = 'Digite um e-mail válido.'; return telaLogin(); }
         S.email = v; S.erro = ''; S.ocupado = true; telaLogin();
-        try { await ALTA.pedirCodigo(v); S.passo = 'codigo'; } catch (x) { S.erro = x.message; }
+        try { await ALTA.pedirCodigo(v); S.passo = 'codigo'; }
+        catch (x) {
+          // a resposta não voltou, mas o código normalmente já foi enviado: deixa digitar
+          if (x.codigo === 'tempo') { S.passo = 'codigo'; S.erro = 'O servidor demorou para confirmar. Se o código chegou no seu e-mail, digite-o acima. Se não chegar em 1 minuto, clique em “Reenviar código”.'; }
+          else S.erro = x.message;
+        }
         S.ocupado = false; telaLogin();
       });
     }
@@ -282,12 +287,12 @@ body.azul .toast{background:#e9eef8;color:#071427}
           if (volta && /^\/[\w\-\/\.]*$/.test(volta)) { location.replace(volta); return; }
           history.replaceState(null, '', location.pathname);
           return telaInicio();
-        } catch (x) { S.erro = x.message; }
+        } catch (x) { S.erro = x.codigo === 'tempo' ? 'O servidor demorou para responder. Peça um novo código em “Reenviar código” e tente de novo.' : x.message; }
         S.ocupado = false; telaLogin();
       });
       $('#outro').addEventListener('click', () => { S.passo = 'email'; S.erro = ''; telaLogin(); });
       $('#reenviar').addEventListener('click', async () => {
-        S.erro = ''; try { await ALTA.pedirCodigo(S.email); S.erro = 'Novo código enviado.'; } catch (x) { S.erro = x.message; } telaLogin();
+        S.erro = ''; try { await ALTA.pedirCodigo(S.email); S.erro = 'Novo código enviado.'; } catch (x) { S.erro = x.codigo === 'tempo' ? 'Pedido feito. Confira o e-mail em instantes (use sempre o código mais recente).' : x.message; } telaLogin();
       });
     }
   }

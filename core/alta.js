@@ -13,20 +13,36 @@
 
   function configurado() { return !!CFG.api && /^(https:\/\/|http:\/\/(localhost|127\.0\.0\.1)[:/])/.test(CFG.api); }
 
+  // Às vezes a resposta do Google fica presa no caminho (a ação já foi feita, mas a resposta não chega).
+  // Por isso algumas ações têm tempo máximo de espera e as leituras tentam de novo.
+  const TEMPO = { pedirCodigo: 15000, entrar: 30000, eu: 30000, ler: 45000, mudancas: 45000 };
+  const REPETE = { eu: 1, ler: 1, mudancas: 1 };
   async function api(acao, dados) {
+    for (let n = 0; ; n++) {
+      try { return await api1(acao, dados); }
+      catch (x) { if (x.codigo !== 'tempo' || n >= (REPETE[acao] || 0)) throw x; }
+    }
+  }
+  async function api1(acao, dados) {
     if (!configurado()) { const e = new Error('A plataforma ainda não foi ligada à planilha (config.js).'); e.code = e.codigo = 'config'; throw e; }
     const s = lerSessao();
-    let r;
+    let r, j;
+    const ctl = window.AbortController ? new AbortController() : null;
+    const ms = TEMPO[acao];
+    let estourou = false;
+    const tm = ms && ctl ? setTimeout(() => { estourou = true; ctl.abort(); }, ms) : null;
+    const tempo = () => { const e = new Error('O servidor demorou para responder. Tente de novo.'); e.code = e.codigo = 'tempo'; return e; };
     try {
       r = await fetch(CFG.api, {
+        signal: ctl ? ctl.signal : undefined,
         method: 'POST',
         headers: { 'Content-Type': 'text/plain;charset=utf-8' },
         body: JSON.stringify(Object.assign({ acao: acao, token: s && s.token }, dados || {})),
         redirect: 'follow'
       });
-    } catch (x) { const e = new Error('Sem conexão com o servidor. Verifique a internet.'); e.code = e.codigo = 'rede'; throw e; }
-    let j;
-    try { j = await r.json(); } catch (x) { const e = new Error('Resposta inesperada do servidor.'); e.code = e.codigo = 'resposta'; throw e; }
+    } catch (x) { clearTimeout(tm); if (estourou) throw tempo(); const e = new Error('Sem conexão com o servidor. Verifique a internet.'); e.code = e.codigo = 'rede'; throw e; }
+    try { j = await r.json(); } catch (x) { clearTimeout(tm); if (estourou) throw tempo(); const e = new Error('Resposta inesperada do servidor.'); e.code = e.codigo = 'resposta'; throw e; }
+    clearTimeout(tm);
     if (j && j.erro) {
       const e = new Error(j.erro);
       e.codigo = j.codigo;

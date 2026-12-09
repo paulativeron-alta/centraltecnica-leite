@@ -731,6 +731,12 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .dt-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.78rem;font-weight:700;background:var(--alta-deep,#17305C);color:#fff}
 .dt.is-off .dt-n{background:var(--muted,#64748b)}
 @media(max-width:520px){.dts-g{grid-template-columns:1fr}}
+.cal-d.is-pas{opacity:.6;cursor:pointer}
+.dts-info{margin:0;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:.88rem;color:var(--ink)}
+.hot-dica{margin:-4px 0 4px!important}
+.termos-l{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.9rem;line-height:1.45;color:var(--ink)}
+.termos-l b{font-weight:600}
+.termos>.ch{justify-self:start}
 
 </style>
 </head>
@@ -2837,6 +2843,13 @@ const TRANSP_ROT={Técnico:'Transporte sob responsabilidade do técnico (a)',Com
 const TRECHO=[['Mesma','O aeroporto já é na cidade do atendimento',''],['Técnico','Transporte sob responsabilidade do técnico (a)','Carro alugado, táxi ou aplicativo'],['Comercial','Transporte sob responsabilidade da equipe comercial','O regional ou o distrital busca no aeroporto']];
 const HOSP_RESP=[['Solicitante','Quem está solicitando','A equipe comercial faz a reserva'],['Técnico','O técnico solicitado','O próprio técnico faz a reserva']];
 const HOSP_ROT={Solicitante:'reserva feita por quem solicitou',Técnico:'reserva feita pelo técnico'};
+const TERMOS=[
+  '<b>Prazo de resposta:</b> a solicitação será respondida pela gestão em um prazo mínimo de 1 semana (7 dias). Por isso, envie o pedido com antecedência.',
+  '<b>Cancelamento ou remarcação:</b> deve ser comunicado à gestão com pelo menos 15 dias de antecedência da data do atendimento.',
+  '<b>Confirmação:</b> o atendimento só está confirmado depois do e-mail de confirmação da gestão. Não confirme a visita com o cliente antes disso.',
+  '<b>Técnico de preferência:</b> é uma sugestão. A gestão define o técnico conforme a agenda e a necessidade do atendimento.',
+  '<b>Informações do pedido:</b> os dados informados (clientes, cidades, datas, deslocamento e hospedagem) estão corretos e completos. Qualquer mudança deve ser avisada à gestão.'
+];
 const precisaDesl=d=>!soOnline(d)&&['Técnico','Comercial','Aéreo'].includes(d.transporte);
 const tecsDisp=()=>sortN(S.tec).filter(t=>!SEM_REL_2026.includes(t.id));
 const ddmm=x=>x?x.slice(8)+'/'+x.slice(5,7):'';
@@ -3052,6 +3065,7 @@ function faltasNova(d){
     }
     if(!d.semHosp){if(!(d.cidadesHosp||[]).length)f.push(['qd','Cidade de hospedagem']);if(!d.hospResp)f.push(['qd','Quem reserva a hospedagem'])}
   }
+  if(!d.termosOk)f.push(['qd','Aceitar os termos e condições']);
   return f;
 }
 const etapaOk=(f,e)=>!f.some(x=>x[0]===e);
@@ -3087,8 +3101,7 @@ function calNova(d){
     if(sel){const v=(oc[sel]||{})[ds];c=v==='o'?'c-o':v==='p'?'c-p':(f||w)?'c-f':'c-l';t=v==='o'?'Ocupado':v==='p'?'Parcial':f?'Feriado':w?'':'Livre'}
     else{const lv=tecs.filter(x=>!(oc[x.id]||{})[ds]).length;c=(f||w)?'c-f':lv===0?'c-o':lv<tecs.length/2?'c-p':'c-l';t=(f||w)?(f?'Feriado':''):`${lv} livre${lv===1?'':'s'}`}
     const noP=pA&&ds>=pA&&ds<=pB;
-    if(pas)t='';
-    cel+=`<button type="button" class="cal-d ${c}${pas?' is-pas':''}${noP?' in-p':''}${S.f.cdia===ds?' is-sel':''}" data-cdia="${ds}" ${pas?'disabled':''} aria-label="${esc(`${DSEM_X[wdia(ds)]}, ${i} de ${nomeMes}: ${t||'fim de semana'}`)}"><b>${i}</b><span>${t}</span></button>`;
+    cel+=`<button type="button" class="cal-d ${c}${pas?' is-pas':''}${noP?' in-p':''}${S.f.cdia===ds?' is-sel':''}" data-cdia="${ds}" aria-label="${esc(`${DSEM_X[wdia(ds)]}, ${i} de ${nomeMes}: ${t||'fim de semana'}`)}"><b>${i}</b><span>${t}</span></button>`;
   }
   let det='';
   if(S.f.cdia&&S.f.cdia.startsWith(mes)){
@@ -3197,13 +3210,14 @@ function nova(){
       qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
       qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${tecsDisp().map(t=>chx('checkbox','tecPrefs',t.id,esc(t.nome),(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
       /* datas em ordem: ida → início → fim → volta */
-      const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" min="${esc(min||hoje())}" value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
-      const seq=on?[['dataInicio','Início dos atendimentos',hoje(),false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]
-        :[['dataIda','Data de ida',hoje(),false,'Dia em que o técnico viaja'],['dataInicio','Início dos atendimentos',d.dataIda,!d.dataIda],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio],['dataVolta','Data de volta',d.dataFim,!d.dataFim,'Dia em que o técnico volta']];
+      const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" ${min?`min="${esc(min)}"`:''} value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
+      const seq=on?[['dataInicio','Início dos atendimentos','',false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]
+        :[['dataIda','Data de ida','',false,'Dia em que o técnico viaja'],['dataInicio','Início dos atendimentos',d.dataIda,!d.dataIda],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio],['dataVolta','Data de volta',d.dataFim,!d.dataFim,'Dia em que o técnico volta']];
       const {a:al,livres}=alertasNova(d);
       qd+=`<div class="blk dts"><h4 class="blk-t">Datas</h4><p class="dts-nota"><b>Preencha na ordem, da primeira à última data.</b> Sempre que possível, programe os deslocamentos e os atendimentos de segunda a sexta-feira, durante o dia, evitando viagens à noite e nos fins de semana.</p>
         <div class="dts-g">${seq.map(([k,l,mn,dis,dc],i)=>dt(k,l,mn,dis,dc,i+1)).join('')}</div>
         ${al.length?`<div class="aten" role="alert"><b>Ponto${al.length>1?'s':''} de atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
+        ${(d.dataIda||d.dataInicio)&&(d.dataIda||d.dataInicio)<hoje()?`<p class="dts-info"><b>Datas anteriores a hoje.</b> Este pedido vai registrar um atendimento que já aconteceu. Tudo bem: preencha normalmente para a gestão formalizar.</p>`:''}
         ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;
       if(!on){
         qd+=`<div class="blk"><h4 class="blk-t">Deslocamento</h4>`+grupo('Como o técnico vai chegar',true,`<div class="chs chs-3">${TRANSP.map(([v,l,x])=>chx('radio','transporte',v,l,d.transporte===v,x)).join('')}</div>`);
@@ -3241,12 +3255,15 @@ function nova(){
             ${ch.length?`<div class="chips">${ch.map((c,i)=>`<span class="chip">${esc(c)}<input type="hidden" name="cidadesHosp" value="${esc(c)}"><button type="button" class="chip-x" data-hdel="${i}" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}</div>`:''}
             <div class="hosp-add">${cbCidade('cbNHosp','','',v=>{const x=lerNova($('#fnova'));v=String(v||'').trim();if(v&&!x.cidadesHosp.includes(v))x.cidadesHosp.push(v);S.draft=x;rr()},ch.length?'Adicionar outra cidade…':'Digite o nome da cidade…')}
             ${sug.map(c=>`<button type="button" class="btn small" data-hadd="${esc(c)}">+ ${esc(c)} (destino)</button>`).join('')}</div>
-            ${ch.length?`<div class="ext ext-l">${ch.map(c=>{const lh=linkHotel(c,ent,sai);return `<a class="btn ext-b" href="${lh}" target="_blank" rel="noopener">Hotéis em ${esc(c.split('/')[0])} no Booking.com</a>`}).join('')}</div>`:''}</div>
-          <div class="hoteis"><p class="fd-l">Sugestões de hotel <span class="fd-x">opcional · até 3 opções; cole o link de cada uma se tiver</span></p>${[0,1,2].map(i=>{const h=(d.hoteis||[])[i]||{};return `<div class="hotel"><span class="h-n">${i+1}ª opção</span><input class="field" name="hotelNome" aria-label="Nome do hotel, ${i+1}ª opção" placeholder="Nome do hotel" value="${esc(h.nome||'')}"><input class="field" name="hotelLink" type="url" aria-label="Link do hotel, ${i+1}ª opção" placeholder="Link" value="${esc(h.link||'')}"></div>`}).join('')}</div>`;
+            <div class="ext ext-l">${ch.length?ch.map(c=>{const lh=linkHotel(c,ent,sai);return `<a class="btn ext-b" href="${lh}" target="_blank" rel="noopener">Pesquisar hotéis em ${esc(c.split('/')[0])} no Booking.com</a>`}).join(''):`<a class="btn ext-b is-off" aria-disabled="true">Pesquisar hotéis no Booking.com</a><span class="fd-h">Escolha a cidade de hospedagem para abrir a pesquisa.</span>`}</div></div>
+          <div class="hoteis"><p class="fd-l">Sugestões de hotel <span class="fd-x">opcional · até 3 opções</span></p><p class="fd-h hot-dica">Para sugerir um hotel: clique em “Pesquisar hotéis no Booking.com”, abra o hotel escolhido, copie o endereço da página (a barra lá em cima do navegador) e cole no campo ao lado do nome do hotel.</p>${[0,1,2].map(i=>{const h=(d.hoteis||[])[i]||{};return `<div class="hotel"><span class="h-n">${i+1}ª opção</span><input class="field" name="hotelNome" aria-label="Nome do hotel, ${i+1}ª opção" placeholder="Nome do hotel" value="${esc(h.nome||'')}"><input class="field" name="hotelLink" type="url" aria-label="Link do hotel, ${i+1}ª opção" placeholder="Cole aqui o link do Booking.com" value="${esc(h.link||'')}"></div>`}).join('')}</div>`;
         }
         qd+=`</div>`;
       }else qd+=`<p class="note-on">Como todas as demandas são on-line, não há deslocamento nem hospedagem.</p>`;
     }
+  }
+  if(ok2&&d.agendaOk){
+    qd+=`<div class="blk termos"><h4 class="blk-t">Termos e condições</h4><ol class="termos-l">${TERMOS.map(t=>`<li>${t}</li>`).join('')}</ol>${chx('checkbox','termosOk','1','<span>Li e estou de acordo com os termos acima <em class="obr">*</em></span>',d.termosOk)}</div>`;
   }
   const sec=(n,id,t,desc,body,bloq)=>`<section class="st${bloq?' is-bloq':''}" id="st-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${bloq?'Aparece quando a etapa anterior estiver completa.':desc}</p></div>${bloq?'<span class="st-lock" aria-hidden="true">🔒</span>':''}</header>${bloq?'':`<div class="st-b">${body}</div>`}</section>`;
   return `<div class="nv-top"><h2>Solicitar agenda técnica</h2><p>Preencha uma etapa de cada vez: a próxima aparece quando a anterior estiver completa. O resumo ao lado mostra o que já está pronto e o que falta.</p></div>
@@ -3271,7 +3288,7 @@ function lerNova(f){
   d.tl=vis('tl')?fd.getAll('tl'):(d0.tl||[]);d.tc=vis('tc')?fd.getAll('tc'):(d0.tc||[]);d.swOpc=vis('swOpc')?fd.getAll('swOpc'):(d.tl.includes('sw')?(d0.swOpc||[]):[]);
   if(!d.tl.includes('gen'))d.genOpc='';
   d.tecPrefs=vis('tecPrefs')?fd.getAll('tecPrefs'):(d0.tecPrefs||[]);
-  d.agendaOk=vis('agendaOk')?fd.has('agendaOk'):!!d0.agendaOk;d.semHosp=vis('semHosp')?fd.has('semHosp'):!!d0.semHosp;
+  d.agendaOk=vis('agendaOk')?fd.has('agendaOk'):!!d0.agendaOk;d.termosOk=vis('termosOk')?fd.has('termosOk'):!!d0.termosOk;d.semHosp=vis('semHosp')?fd.has('semHosp'):!!d0.semHosp;
   d.cidadesHosp=vis('cidadesHosp')||f.querySelector('[data-cb="cbNHosp"]')?fd.getAll('cidadesHosp').map(String):(d0.cidadesHosp||[]);
   const hn=fd.getAll('hotelNome'),hl=fd.getAll('hotelLink');
   d.hoteis=hn.length?[0,1,2].map(i=>({nome:(hn[i]||'').toString().trim(),link:(hl[i]||'').toString().trim()})):(d0.hoteis||[{},{},{}]);
@@ -3282,7 +3299,7 @@ function lerNova(f){
 }
 function bindNova(){
   const f=$('#fnova');if(!f)return;
-  const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc','hospResp'];
+  const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc','hospResp','termosOk'];
   const rr=()=>{const y=window.scrollY,nx=document.activeElement&&f.contains(document.activeElement)?document.activeElement.name:'';render();window.scrollTo(0,y);if(nx){const el=$(`#fnova [name="${nx}"]:not([type=hidden])`);if(el&&el.type!=='radio'&&el.type!=='checkbox')el.focus()}};
   f.addEventListener('change',e=>{
     if(e.target.id==='calTec'){S.f.ctec=e.target.value;S.f.cdia='';rr();return}
@@ -3306,7 +3323,7 @@ function bindNova(){
     const on=soOnline(d),n=diasEntre(d.dataInicio,d.dataFim),desl=precisaDesl(d),al=alertasNova(d).a;
     const doc={v:2,solTipo:d.solTipo,gerenteNome:d.gerenteNome,gerenteEmail:d.gerenteEmail,gerenteTelefone:d.gerenteTelefone,regional:d.regional,distrital:d.distrital||regInfo(d.regional)?.distrital||'',
       perfis:d.perfis,demandas:d.demandas,tipo:d.demandas.map(demandaTxt).join(' · '),temas:temasDe(d),genOpc:d.genOpc||'',swOpc:d.swOpc,objetivo:d.objetivo,clientesPrev:d.clientesPrev,
-      urgencia:d.urgencia,tecPrefs:d.tecPrefs,tecPref:d.tecPrefs[0]||'',dataInicio:d.dataInicio,dataFim:d.dataFim,dataSugerida:d.dataInicio,duracao:n===1?'1 dia':n+' dias',agendaConsultada:true,
+      urgencia:d.urgencia,tecPrefs:d.tecPrefs,tecPref:d.tecPrefs[0]||'',dataInicio:d.dataInicio,dataFim:d.dataFim,dataSugerida:d.dataInicio,duracao:n===1?'1 dia':n+' dias',agendaConsultada:true,termosAceitos:true,termosVersao:'2026-12',
       ...(al.length?{avisosAgenda:al.map(x=>x.replace(/<[^>]+>/g,''))}:{}),
       ...(on?{online:true}:{transporte:d.transporte,dataIda:d.dataIda,dataVolta:d.dataVolta,
         ...(desl?{cidadeChegada:d.cidadeChegada,obsTrajeto:d.obsTrajeto,
@@ -3335,7 +3352,7 @@ function dlV2(s){
     ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo sugerido',s.vooLink],['Observações do trajeto',s.obsTrajeto],
     ['Hospedagem',s.semHospedagem?'Não precisa':s.cidadeHospedagem?`${s.cidadeHospedagem}${s.hospResp?` (${HOSP_ROT[s.hospResp]||s.hospResp})`:''}${hot?'\n'+hot:''}`:''],
     ['Pontos de atenção na agenda (no envio)',(s.avisosAgenda||[]).join('\n')],
-    ['Agenda consultada pelo solicitante',s.agendaConsultada?'Sim':'']];
+    ['Agenda consultada pelo solicitante',s.agendaConsultada?'Sim':''],['Termos e condições',s.termosAceitos?'Aceitos pelo solicitante':'']];
 }
 
 /* ================= Disponibilidade dos técnicos (para quem solicita) ================= */

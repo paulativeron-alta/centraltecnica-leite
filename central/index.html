@@ -656,6 +656,81 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .ch-r.is-on .ch-box::after{width:9px;height:5px;border-radius:0;background:none;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .perna{display:grid;gap:14px;padding:14px 16px;border-radius:12px;border:1px dashed color-mix(in srgb,var(--alta,#295097) 40%,var(--line));background:color-mix(in srgb,var(--alta,#295097) 3%,var(--surface))}
 .nv .cb .cb-in{padding-left:36px;padding-right:34px}
+/* ===== Melhorias v.4 (09/12): etapas em cascata, agenda no formulário, datas em ordem ===== */
+.st.is-bloq{background:transparent;border-style:dashed}
+.st.is-bloq .st-h{border-bottom:0;opacity:.62}
+.st.is-bloq .st-n{background:var(--muted,#64748b)}
+.st-lock{margin-left:auto;font-size:18px;opacity:.7}
+.obr-aviso{flex-basis:100%;margin:2px 0 0;font-size:.84rem;font-weight:600;color:var(--bad,#c0392b)}
+.det.det-x{border-left-color:var(--bad,#c0392b);background:color-mix(in srgb,var(--bad,#c0392b) 6%,var(--surface))}
+.ag-alert.ag-in{grid-template-columns:minmax(0,1fr);gap:14px}
+.ag-alert.ag-in>.ch{grid-column:1}
+/* calendário */
+.cal{background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:14px;display:grid;gap:12px}
+.cal-top{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px}
+.cal-top .fd-l{white-space:nowrap}
+.cal-sel{flex:1 1 220px;max-width:320px;font-size:1rem!important}
+.cal-nav{display:flex;align-items:center;gap:8px;margin-left:auto}
+.cal-nav b{min-width:150px;text-align:center;font-family:var(--f-display);font-size:1.02rem}
+.cal-nav .btn{min-width:44px;min-height:40px;font-size:1.2rem;padding:0 12px}
+.cal-g{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cal-h{text-align:center;font-size:.8rem;font-weight:700;color:var(--muted);padding:2px 0}
+.cal-d{appearance:none;font:inherit;display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-height:58px;padding:6px 7px;border-radius:8px;border:1px solid transparent;cursor:pointer;text-align:left;color:var(--ink);min-width:0}
+.cal-d b{font-size:1rem;line-height:1}
+.cal-d span{font-size:.72rem;line-height:1.15;color:color-mix(in srgb,var(--ink) 75%,transparent);overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.cal .c-l{background:#e6f6ec;border-color:#a7dcba}
+.cal .c-p{background:#fdf1c7;border-color:#ecd27a}
+.cal .c-o{background:#fde2e1;border-color:#f3a6a3}
+.cal .c-f{background:var(--sunk,#eef1f5);border-color:transparent}
+.cal-d:hover{filter:brightness(.97)}
+.cal-d:focus-visible{outline:3px solid var(--sel);outline-offset:1px}
+.cal-d.is-pas{opacity:.42;cursor:default}
+.cal-d.in-p{box-shadow:inset 0 -4px 0 var(--alta,#295097)}
+.cal-d.is-sel{outline:3px solid var(--alta-deep,#17305C);outline-offset:1px}
+.cal-v{min-height:0}
+.cal-leg{display:flex;flex-wrap:wrap;gap:6px 16px;margin:0;font-size:.8rem;color:var(--muted)}
+.cal-leg span{display:inline-flex;align-items:center;gap:6px}
+.cal-leg i,.cal-det i{display:inline-block;width:12px;height:12px;border-radius:3px;border:1px solid}
+.cal-leg i.c-sel{background:var(--surface);border:0;box-shadow:inset 0 -4px 0 var(--alta,#295097)}
+.cal-dica{margin:0;font-size:.86rem;color:var(--muted)}
+.cal-det{border-top:1px solid var(--line);padding-top:10px;display:grid;gap:4px;font-size:.9rem}
+.cal-det p{margin:0;display:flex;gap:8px;align-items:baseline}
+.cal-det i{flex:none;transform:translateY(1px)}
+/* datas em ordem */
+.dts-nota{margin:0;padding:10px 14px;border-radius:10px;background:var(--sel-bg);font-size:.9rem;line-height:1.45;color:var(--ink)}
+.dts-g{display:grid;align-items:start;gap:10px}
+.dts-4{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr) 14px minmax(0,1fr)}
+.dts-2{grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);max-width:520px}
+.dts-s{align-self:center;margin-top:22px;color:var(--muted);font-weight:800;text-align:center}
+.dt{display:grid;gap:6px;min-width:0}
+.dt.is-off{opacity:.5}
+.dt .fd-h{font-size:.78rem}
+.aten{border:1px solid #ecd27a;border-left:4px solid #c99a06;background:#fff8e1;border-radius:0 10px 10px 0;padding:12px 14px;font-size:.9rem}
+.aten b{color:#7a5a00}
+.aten ul{margin:6px 0;padding-left:18px;display:grid;gap:3px}
+.aten p{margin:0;color:var(--muted);font-size:.84rem}
+.rs-a{border:1px solid color-mix(in srgb,var(--gold,#d7c36e) 60%,transparent);border-radius:10px;padding:10px 12px;font-size:.84rem;background:rgba(215,195,110,.10)}
+.rs-a b{color:var(--gold,#d7c36e)}
+.rs-a ul{margin:6px 0 0;padding-left:16px;display:grid;gap:3px;color:#e8eef8}
+.rs-a ul b{color:#fff}
+/* hospedagem */
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 5px 5px 12px;border-radius:999px;background:var(--sel-bg);border:1px solid var(--sel);font-weight:600;font-size:.9rem;color:var(--ink)}
+.chip-x{appearance:none;border:0;background:var(--surface);width:26px;height:26px;border-radius:50%;cursor:pointer;font-size:1.05rem;line-height:1;color:var(--muted)}
+.chip-x:hover{color:var(--bad,#c0392b)}
+.hosp-add{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.hosp-add .cb{flex:1 1 280px}
+.ext-l{margin-top:4px}
+@media(max-width:760px){.dts-4{grid-template-columns:repeat(2,minmax(0,1fr))}.dts-4 .dts-s{display:none}.cal-nav{margin-left:0}}
+@media(max-width:520px){.cal{padding:10px}.cal-g{gap:3px}.cal-d{min-height:48px;padding:4px}.cal-d span{font-size:.62rem}.dts-2{grid-template-columns:1fr}.dts-2 .dts-s{display:none}}
+.nv .chs-w{max-width:none;grid-template-columns:repeat(2,minmax(0,1fr))}
+.dt>.fd-l{min-height:2.6em;display:flex;align-items:flex-end}
+@media(max-width:760px){.dt>.fd-l{min-height:0}}
+.dts-g{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px;max-width:640px}
+.dt>.fd-l{min-height:0;display:flex;align-items:center;gap:8px}
+.dt-n{flex:none;width:22px;height:22px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-size:.78rem;font-weight:700;background:var(--alta-deep,#17305C);color:#fff}
+.dt.is-off .dt-n{background:var(--muted,#64748b)}
+@media(max-width:520px){.dts-g{grid-template-columns:1fr}}
 
 </style>
 </head>
@@ -787,7 +862,7 @@ function cbOpen(id,q){
   const w=cbEl(id),c=CBS[id];if(!w||!c)return;
   const toks=norm(q).split(/\s+/).filter(Boolean);
   let it=cbOptions(c).filter(o=>{const q=o.q||norm(o.l+' '+o.s);return toks.every(t=>q.includes(t))});
-  if(toks.length){const t0=toks.join(' ');it.sort((a,b)=>(norm(b.l).includes(t0)?1:0)-(norm(a.l).includes(t0)?1:0))}
+  if(toks.length){const t0=toks.join(' '),rk=o=>{const l=norm(o.l);return l.startsWith(t0)?2:l.includes(t0)?1:0};it.sort((a,b)=>rk(b)-rk(a))}
   const total=it.length;it=it.slice(0,80);
   if(c.allLabel&&!toks.length)it.unshift({v:'',l:c.allLabel,s:''});
   CB.id=id;CB.items=it;const cur=w.dataset.value;
@@ -833,7 +908,7 @@ Resumo da Solicitação – Regional ${s.regional||''}${s.distrital?` · Distrit
 - Tipo de demanda: ${s.tipo||''}
 - Temas principais: ${temas}
 - Objetivo e descrição breve da solicitação: ${s.objetivo||''}
-${s.v===2?[`- Perfil: ${(s.perfis||[]).join(' e ')}`,s.dataInicio?`- Período dos atendimentos: ${fmtD(s.dataInicio)} a ${fmtD(s.dataFim)}`:'',s.online?'- Atendimento on-line':s.dataIda?`- Deslocamento: ${({Técnico:'transporte sob responsabilidade do técnico (a)',Comercial:'transporte sob responsabilidade da equipe comercial'})[s.transporte]||s.transporte||''}${s.aeroporto?` (aeroporto ${s.aeroporto})`:''}, ida ${fmtD(s.dataIda)} e volta ${fmtD(s.dataVolta)}${s.horaChegada?`, chegada até ${s.horaChegada}`:''}`:''].filter(Boolean).join('\n'):PERGUNTAS.map(([k,l])=>`- ${l} ${sn(s[k])}`).join('\n')}
+${s.v===2?[`- Perfil: ${(s.perfis||[]).join(' e ')}`,s.dataInicio?`- Período dos atendimentos: ${fmtD(s.dataInicio)} a ${fmtD(s.dataFim)}`:'',s.online?'- Atendimento on-line':s.dataIda?`- Deslocamento: ${({Técnico:'transporte sob responsabilidade do técnico (a)',Comercial:'transporte sob responsabilidade da equipe comercial'})[s.transporte]||s.transporte||''}${s.aeroporto?` (aeroporto ${s.aeroporto})`:''}, ida ${fmtD(s.dataIda)} e volta ${fmtD(s.dataVolta)}${s.horaChegada?`, chegada até ${s.horaChegada}`:''}`:'',s.online?'':s.semHospedagem?'- Hospedagem: não precisa':s.cidadeHospedagem?`- Hospedagem: ${s.cidadeHospedagem}${s.hospResp?` (${s.hospResp==='Técnico'?'reserva feita pelo técnico':'reserva feita por quem solicitou'})`:''}`:''].filter(Boolean).join('\n'):PERGUNTAS.map(([k,l])=>`- ${l} ${sn(s[k])}`).join('\n')}
 - Urgência: ${s.urgencia||''}${s.dataSugerida?`, com data sugerida para ${fmtD(s.dataSugerida)}`:''}
 - Duração estimada: ${s.duracao||''}
 - Cidade de chegada: ${s.cidadeChegada||''}
@@ -2745,11 +2820,13 @@ function cttRegDist(reg,dist){
   return (r?contatoCard('Regional '+reg,r.representante||'Representante não cadastrado',r.email,r.telefone):'')+(d?contatoCard('Distrital',d.nome,d.email,d.telefone):'');
 }
 
+
 /* ---- peças visuais do formulário ---- */
 const chx=(type,name,value,label,on,sub)=>`<label class="ch ch-${type==='radio'?'r':'c'}${on?' is-on':''}"><input type="${type}" name="${name}" value="${esc(value)}"${on?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${label}${sub?`<small>${sub}</small>`:''}</span></label>`;
 const fd=(id,label,req,ctrl,hint,cls='')=>`<div class="fd ${cls}"><label class="fd-l" for="${id}">${label}${req?' <em class="obr" aria-label="obrigatório">*</em>':''}</label>${ctrl}${hint?`<p class="fd-h">${hint}</p>`:''}</div>`;
 const grupo=(label,req,body,hint,cls='')=>`<fieldset class="gp ${cls}"><legend class="fd-l">${label}${req?' <em class="obr" aria-label="obrigatório">*</em>':''}${hint?` <span class="fd-x">${hint}</span>`:''}</legend>${body}</fieldset>`;
 const inp=(name,val,attrs='')=>`<input class="field" id="n_${name}" name="${name}" value="${esc(val??'')}" ${attrs}>`;
+const avisoObr=t=>`<p class="obr-aviso" role="note">${t}</p>`;
 function contatoCard(tit,nome,email,tel){
   if(!nome)return '';
   return `<div class="ctt"><span class="ctt-t">${esc(tit)}</span><b>${esc(nome)}</b><span class="ctt-l">${email?esc(email):'<i>e-mail não cadastrado</i>'}</span><span class="ctt-l">${tel?esc(tel):'<i>telefone não cadastrado</i>'}</span></div>`;
@@ -2758,55 +2835,307 @@ const tecsSel=d=>(d.tecPrefs||[]).map(id=>byId(S.tec,id)).filter(Boolean);
 const TRANSP=[['Técnico','Transporte sob responsabilidade do técnico (a)','Carro próprio ou outro meio, por conta do técnico'],['Comercial','Transporte sob responsabilidade da equipe comercial','O regional ou o distrital busca o técnico'],['Aéreo','Aéreo','Voo até o aeroporto mais próximo']];
 const TRANSP_ROT={Técnico:'Transporte sob responsabilidade do técnico (a)',Comercial:'Transporte sob responsabilidade da equipe comercial',Aéreo:'Aéreo'};
 const TRECHO=[['Mesma','O aeroporto já é na cidade do atendimento',''],['Técnico','Transporte sob responsabilidade do técnico (a)','Carro alugado, táxi ou aplicativo'],['Comercial','Transporte sob responsabilidade da equipe comercial','O regional ou o distrital busca no aeroporto']];
+const HOSP_RESP=[['Solicitante','Quem está solicitando','A equipe comercial faz a reserva'],['Técnico','O técnico solicitado','O próprio técnico faz a reserva']];
+const HOSP_ROT={Solicitante:'reserva feita por quem solicitou',Técnico:'reserva feita pelo técnico'};
 const precisaDesl=d=>!soOnline(d)&&['Técnico','Comercial','Aéreo'].includes(d.transporte);
+const tecsDisp=()=>sortN(S.tec).filter(t=>!SEM_REL_2026.includes(t.id));
+const ddmm=x=>x?x.slice(8)+'/'+x.slice(5,7):'';
+const DSEM_X=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
+const wdia=x=>new Date(x+'T12:00').getDay();
 
+/* ---- aeroportos com voos comerciais no Brasil (fonte: OurAirports, nomes em português) ---- */
+const AEROPORTOS=`CNF|Belo Horizonte (Confins)|MG|Internacional Tancredo Neves
+PLU|Belo Horizonte|MG|Pampulha – Carlos Drummond de Andrade
+UDI|Uberlândia|MG|Ten. Cel. Aviador César Bombonato
+UBA|Uberaba|MG|Mário de Almeida Franco
+AAX|Araxá|MG|Romeu Zema
+POJ|Patos de Minas|MG|Pedro Pereira dos Santos
+PYT|Paracatu|MG|Pedro Rabelo de Souza
+MOC|Montes Claros|MG|Mário Ribeiro
+GVR|Governador Valadares|MG|Coronel Altino Machado
+IPN|Ipatinga|MG|Usiminas
+JDF|Juiz de Fora|MG|Francisco Álvares de Assis
+IZA|Juiz de Fora (Goianá)|MG|Regional da Zona da Mata – Presidente Itamar Franco
+VAG|Varginha|MG|Major Brigadeiro Trompowsky
+DIQ|Divinópolis|MG|Brigadeiro Cabral
+GRU|São Paulo (Guarulhos)|SP|Internacional de Guarulhos – Gov. André Franco Montoro
+CGH|São Paulo|SP|Congonhas
+VCP|Campinas|SP|Internacional de Viracopos
+RAO|Ribeirão Preto|SP|Leite Lopes
+SJP|São José do Rio Preto|SP|Prof. Eriberto Manoel Reino
+FRC|Franca|SP|Ten. Lund Presotto
+ARU|Araçatuba|SP|de Araçatuba
+AQA|Araraquara|SP|de Araraquara
+JTC|Bauru (Arealva)|SP|Moussa Nakhl Tobias
+MII|Marília|SP|Frank Miloye Milenkovich
+PPB|Presidente Prudente|SP|de Presidente Prudente
+SJK|São José dos Campos|SP|Professor Urbano Ernesto Stumpf
+SOD|Sorocaba|SP|de Sorocaba
+GIG|Rio de Janeiro|RJ|Internacional do Galeão – Tom Jobim
+SDU|Rio de Janeiro|RJ|Santos Dumont
+CAW|Campos dos Goytacazes|RJ|Bartolomeu Lisandro
+CFB|Cabo Frio|RJ|de Cabo Frio
+VIX|Vitória|ES|Eurico de Aguiar Salles
+GUZ|Guarapari|ES|de Guarapari
+BSB|Brasília|DF|Internacional Presidente Juscelino Kubitschek
+GYN|Goiânia|GO|Santa Genoveva
+CLV|Caldas Novas|GO|Nelson Ribeiro Guimarães
+RVD|Rio Verde|GO|General Leite de Castro
+CGB|Cuiabá (Várzea Grande)|MT|Internacional Marechal Rondon
+ROO|Rondonópolis|MT|Maestro Marinho Franco
+OPS|Sinop|MT|Presidente João Batista Figueiredo
+SMT|Sorriso|MT|Regional Adolino Bedin
+LVR|Lucas do Rio Verde|MT|Bom Futuro
+AFL|Alta Floresta|MT|Piloto Osvaldo Marques Dias
+TGQ|Tangará da Serra|MT|de Tangará da Serra
+CGR|Campo Grande|MS|Internacional de Campo Grande
+DOU|Dourados|MS|de Dourados
+TJL|Três Lagoas|MS|Plínio Alarcom
+CMG|Corumbá|MS|Internacional de Corumbá
+PMG|Ponta Porã|MS|Internacional de Ponta Porã
+BYO|Bonito|MS|de Bonito
+CWB|Curitiba (São José dos Pinhais)|PR|Internacional Afonso Pena
+LDB|Londrina|PR|Governador José Richa
+MGF|Maringá|PR|Regional Sílvio Name Júnior
+CAC|Cascavel|PR|Coronel Adalberto Mendes da Silva
+IGU|Foz do Iguaçu|PR|Internacional das Cataratas
+PGZ|Ponta Grossa|PR|Comandante Antonio Amilton Beraldo
+GPB|Guarapuava|PR|Tancredo Thomas de Faria
+TOW|Toledo|PR|Luiz Dalcanale Filho
+PTO|Pato Branco|PR|Juvenal Loureiro Cardoso
+FBE|Francisco Beltrão|PR|Paulo Abdala
+UMU|Umuarama|PR|Orlando de Carvalho
+UVI|União da Vitória|PR|José Cleto
+GGJ|Guaíra|PR|de Guaíra
+FLN|Florianópolis|SC|Internacional Hercílio Luz
+NVT|Navegantes|SC|Ministro Victor Konder
+JOI|Joinville|SC|Lauro Carneiro de Loyola
+XAP|Chapecó|SC|Serafin Enoss Bertaso
+JCB|Joaçaba|SC|Santa Terezinha
+LAJ|Lages|SC|de Lages
+CCM|Criciúma (Forquilhinha)|SC|Diomício Freitas
+JJG|Jaguaruna|SC|Regional Sul – Humberto Ghizzo Bortoluzzi
+POA|Porto Alegre|RS|Internacional Salgado Filho
+CXJ|Caxias do Sul|RS|Hugo Cantergiani
+PFB|Passo Fundo|RS|Lauro Kurtz
+RIA|Santa Maria|RS|de Santa Maria
+GEL|Santo Ângelo|RS|de Santo Ângelo
+SRA|Santa Rosa|RS|Luís Alberto Lehr
+PET|Pelotas|RS|João Simões Lopes Neto
+URG|Uruguaiana|RS|Rubem Berta
+BGX|Bagé|RS|Comandante Gustavo Kraemer
+CEL|Canela|RS|de Canela
+SSA|Salvador|BA|Internacional Deputado Luís Eduardo Magalhães
+VDC|Vitória da Conquista|BA|Glauber Rocha
+IOS|Ilhéus|BA|Jorge Amado
+BPS|Porto Seguro|BA|de Porto Seguro
+BRA|Barreiras|BA|de Barreiras
+LEC|Lençóis|BA|Horácio de Mattos
+PAV|Paulo Afonso|BA|de Paulo Afonso
+TXF|Teixeira de Freitas|BA|9 de Maio
+UNA|Una|BA|Comandatuba
+VAL|Valença|BA|de Valença
+AJU|Aracaju|SE|Santa Maria
+MCZ|Maceió|AL|Internacional Zumbi dos Palmares
+REC|Recife|PE|Internacional dos Guararapes – Gilberto Freyre
+PNZ|Petrolina|PE|Senador Nilo Coelho
+CAU|Caruaru|PE|de Caruaru
+SET|Serra Talhada|PE|Santa Magalhães
+FEN|Fernando de Noronha|PE|de Fernando de Noronha
+JPA|João Pessoa|PB|Internacional Presidente Castro Pinto
+CPV|Campina Grande|PB|Presidente João Suassuna
+CJZ|Cajazeiras|PB|Pedro Vieira Moreira
+NAT|Natal (São Gonçalo do Amarante)|RN|Internacional Governador Aluízio Alves
+MVF|Mossoró|RN|Dix-Sept Rosado
+FOR|Fortaleza|CE|Internacional Pinto Martins
+JDO|Juazeiro do Norte|CE|Orlando Bezerra de Menezes
+JJD|Cruz (Jericoacoara)|CE|Comandante Ariston Pessoa
+THE|Teresina|PI|Senador Petrônio Portella
+PHB|Parnaíba|PI|Prefeito Dr. João Silva Filho
+SLZ|São Luís|MA|Internacional Marechal Cunha Machado
+IMP|Imperatriz|MA|Prefeito Renato Moreira
+PMW|Palmas|TO|Brigadeiro Lysias Rodrigues
+AUX|Araguaína|TO|de Araguaína
+BEL|Belém|PA|Internacional de Belém – Val de Cans
+STM|Santarém|PA|Maestro Wilson Fonseca
+MAB|Marabá|PA|João Correa da Rocha
+CKS|Parauapebas|PA|Carajás
+ATM|Altamira|PA|de Altamira
+ITB|Itaituba|PA|de Itaituba
+TUR|Tucuruí|PA|de Tucuruí
+JPE|Paragominas|PA|Nagib Demachki
+TMT|Oriximiná|PA|Trombetas
+OPP|Salinópolis|PA|de Salinópolis
+BVS|Breves|PA|de Breves
+GGF|Almeirim|PA|de Almeirim
+MCP|Macapá|AP|Internacional Alberto Alcolumbre
+MAO|Manaus|AM|Internacional Eduardo Gomes
+TFF|Tefé|AM|de Tefé
+TBT|Tabatinga|AM|Internacional de Tabatinga
+SJL|São Gabriel da Cachoeira|AM|de São Gabriel da Cachoeira
+MNX|Manicoré|AM|de Manicoré
+BAZ|Barcelos|AM|de Barcelos
+RBB|Borba|AM|de Borba
+CAF|Carauari|AM|de Carauari
+LBR|Lábrea|AM|de Lábrea
+IRZ|Santa Isabel do Rio Negro|AM|Tapuruquara
+BVB|Boa Vista|RR|Internacional Atlas Brasil Cantanhede
+PVH|Porto Velho|RO|Internacional Governador Jorge Teixeira de Oliveira
+JPR|Ji-Paraná|RO|de Ji-Paraná
+BVH|Vilhena|RO|Brigadeiro Camarão
+OAL|Cacoal|RO|de Cacoal
+RBR|Rio Branco|AC|Internacional Plácido de Castro
+CZS|Cruzeiro do Sul|AC|de Cruzeiro do Sul`.split('\n').map(l=>{const[i,c,u,n]=l.split('|');const nome='Aeroporto '+n;return{iata:i,cid:c,uf:u,v:`${c}/${u} – ${nome} (${i})`,l:`${c}/${u}`,s:`${nome} · ${i}`,q:norm(`${c} ${u} ${n} ${i}`)}}).sort((a,b)=>a.l.localeCompare(b.l,'pt-BR'));
+const aeroInfo=v=>AEROPORTOS.find(a=>a.v===v);
+/* cidade (Cidade/UF) do aeroporto escolhido, para rotas e hospedagem */
+const aeroCidade=v=>{const a=aeroInfo(v);if(!a)return v||'';return a.cid.replace(/\s*\(.*\)$/,'')+'/'+a.uf};
+
+/* ---- cidades do Brasil (IBGE), guardadas na planilha em cad/ref/cidades ---- */
+const CID_LS='cat-cidades-v1';
+let _cidP=null;
+function montarCidades(porUF){const l=[];for(const[uf,s] of Object.entries(porUF||{}))for(const c of String(s).split('|'))if(c)l.push(c+'/'+uf);l.sort((a,b)=>a.localeCompare(b,'pt-BR'));return l.map(v=>({v,l:v,s:'',q:norm(v.replace('/',' '))}))}
+function carregarCidades(){
+  if(S.cidades||_cidP)return _cidP;
+  try{const c=JSON.parse(localStorage.getItem(CID_LS)||'null');if(c&&c.porUF){S.cidades=montarCidades(c.porUF);atualizarDlCidades();return null}}catch(_){}
+  _cidP=S.db.doc('cad/ref/cidades').get().then(s=>{const d=s.exists&&s.data();if(d&&d.porUF){S.cidades=montarCidades(d.porUF);try{localStorage.setItem(CID_LS,JSON.stringify({porUF:d.porUF}))}catch(_){}atualizarDlCidades()}else S.cidades=null;_cidP=null}).catch(()=>{_cidP=null});
+  return _cidP;
+}
+/* lista do navegador para os outros campos de cidade (cadastro do técnico, relatório) */
+function atualizarDlCidades(){
+  if(!S.cidades||document.getElementById('dl_cid'))return;
+  const dl=document.createElement('datalist');dl.id='dl_cid';dl.innerHTML=S.cidades.map(c=>`<option value="${esc(c.v)}">`).join('');document.body.appendChild(dl);
+}
+const CAMPOS_CIDADE='#k_tcid,[data-ck="cidade"],#n_cidadeChegada,#n_cidadeHospedagem';
+document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.(CAMPOS_CIDADE)){i.setAttribute('list','dl_cid');i.setAttribute('autocomplete','off');if(!S.cidades)carregarCidades()}},true);
+
+/* novas listas no campo de seleção com busca */
+cbOptions=(base=>c=>{
+  if(c.kind==='tecSol'){const gp=new Set((S.gp||[]).map(g=>String(g.email||'').toLowerCase()).filter(Boolean)),gn=new Set((S.gp||[]).map(g=>norm(g.nome)));
+    return sortN(S.tec).filter(t=>!gp.has(String(t.email||'').toLowerCase())&&!gn.has(norm(t.nome))).map(t=>({v:t.nome,l:t.nome,s:t.cidadeBase||''}))}
+  if(c.kind==='cid')return S.cidades||[];
+  if(c.kind==='aero')return AEROPORTOS;
+  return base(c);
+})(cbOptions);
+const cbCidade=(id,name,value,onPick,ph)=>cb(id,{kind:'cid',name,value,placeholder:ph||'Digite o nome da cidade…',livre:!S.cidades,onPick});
+
+/* ---- o que falta, por etapa ---- */
 function faltasNova(d){
-  const f=[],on=soOnline(d),temas=temasDe(d);
+  const f=[],on=soOnline(d),pf=d.perfis||[];
   if(!d.solTipo)f.push(['quem','Quem está solicitando']);
   else{if(!d.gerenteNome)f.push(['quem','Seu nome']);if(!/^\S+@\S+\.\S+$/.test(d.gerenteEmail||''))f.push(['quem','Seu e-mail']);if(!d.gerenteTelefone)f.push(['quem','Seu telefone']);if(!d.regional)f.push(['quem','Regional'])}
-  if(!(d.perfis||[]).length)f.push(['dem','Perfil']);
-  if(!(d.demandas||[]).length)f.push(['dem','Tipo de demanda']);
-  (d.demandas||[]).forEach(x=>{const D=DEMANDAS.find(y=>y.k===x.k);D.sub.forEach(s=>{if(!x[s])f.push(['dem',`${SUB_ROT[s]} de ${D.l}`])})});
-  if(!temas.length&&!((d.tl||[]).length||(d.tc||[]).length))f.push(['dem','Temas']);
-  if((d.tl||[]).includes('gen')&&!d.genOpc)f.push(['dem','Opção de Genética']);
-  if((d.tl||[]).includes('sw')&&!(d.swOpc||[]).length)f.push(['dem','Qual software']);
-  if(!d.objetivo)f.push(['dem','Objetivo']);
+  if(!pf.length)f.push(['dem','Perfil','perfil']);
+  else{
+    const sl=pf.includes('Leite')?(d.tl||[]):[],sc=pf.includes('Corte')?(d.tc||[]):[];
+    if(pf.includes('Leite')&&!sl.length)f.push(['dem',pf.length>1?'Tema de Leite':'Temas','tema']);
+    if(pf.includes('Corte')&&!sc.length)f.push(['dem',pf.length>1?'Tema de Corte':'Temas','tema']);
+    if(sl.includes('gen')&&!d.genOpc)f.push(['dem','Genética: Leite Europeu, Tropical ou Ambos','tema']);
+    if(sl.includes('sw')&&!(d.swOpc||[]).length)f.push(['dem','Softwares: qual software','tema']);
+  }
+  if(!(d.demandas||[]).length)f.push(['dem','Tipo de demanda','tipo']);
+  (d.demandas||[]).forEach(x=>{const D=DEMANDAS.find(y=>y.k===x.k);D.sub.forEach(s=>{if(!x[s])f.push(['dem',`${D.l}: ${SUB_ROT[s].toLowerCase()}`,'tipo'])})});
+  if(!d.objetivo)f.push(['dem','Objetivo','obj']);
   if(!d.agendaOk)f.push(['qd','Confirmar a consulta à agenda']);
   if(!d.urgencia)f.push(['qd','Urgência']);
+  if(!on&&!d.dataIda)f.push(['qd','Data de ida']);
   if(!d.dataInicio)f.push(['qd','Início dos atendimentos']);if(!d.dataFim)f.push(['qd','Fim dos atendimentos']);
-  if(d.dataInicio&&d.dataFim&&d.dataFim<d.dataInicio)f.push(['qd','Fim antes do início']);
+  if(!on&&!d.dataVolta)f.push(['qd','Data de volta']);
   if(!on){
     if(!d.transporte)f.push(['qd','Transporte']);
     if(precisaDesl(d)){
-      if(!d.dataIda)f.push(['qd','Data de ida']);if(!d.dataVolta)f.push(['qd','Data de volta']);
-      if(d.dataIda&&d.dataInicio&&d.dataIda>d.dataInicio)f.push(['qd','Ida depois do início']);
-      if(d.dataVolta&&d.dataFim&&d.dataVolta<d.dataFim)f.push(['qd','Volta antes do fim']);
-      if(!d.cidadeChegada)f.push(['qd','Cidade de destino']);
-      if(d.transporte==='Comercial'){if(!d.buscaNome)f.push(['qd','Quem vai buscar o técnico']);if(!d.localEncontro)f.push(['qd','Local de encontro']);if(!d.horaSaida)f.push(['qd','Horário de saída'])}
+      const tp=d.transporte;
+      if(tp!=='Aéreo'&&!d.cidadeChegada)f.push(['qd','Cidade de destino']);
+      if(tp==='Comercial'){if(!d.buscaNome)f.push(['qd','Quem vai buscar o técnico']);if(!d.localEncontro)f.push(['qd','Local de encontro']);if(!d.horaSaida)f.push(['qd','Horário de saída'])}
       else if(!d.horaChegada)f.push(['qd','Horário de chegada']);
-      if(d.transporte==='Aéreo'){if(!d.aeroporto)f.push(['qd','Aeroporto de chegada']);if(!d.vooIda||!d.vooVolta)f.push(['qd','Voos sugeridos']);if(!d.trechoFinal)f.push(['qd','Trecho do aeroporto ao destino']);
+      if(tp==='Aéreo'){if(!d.aeroporto)f.push(['qd','Aeroporto de chegada']);if(!d.trechoFinal)f.push(['qd','Trecho do aeroporto ao destino']);
+        if(d.trechoFinal&&d.trechoFinal!=='Mesma'&&!d.cidadeChegada)f.push(['qd','Cidade do atendimento']);
         if(d.trechoFinal==='Comercial'){if(!d.buscaNome)f.push(['qd','Quem busca no aeroporto']);if(!d.horaBusca)f.push(['qd','Horário da busca no aeroporto'])}}
     }
-    if(!d.semHosp){if(!d.cidadeHospedagem)f.push(['qd','Cidade de hospedagem']);if(!(d.hoteis||[]).filter(h=>h.nome).length)f.push(['qd','Sugestão de hotel'])}
+    if(!d.semHosp){if(!(d.cidadesHosp||[]).length)f.push(['qd','Cidade de hospedagem']);if(!d.hospResp)f.push(['qd','Quem reserva a hospedagem'])}
   }
   return f;
 }
+const etapaOk=(f,e)=>!f.some(x=>x[0]===e);
+const etapasNova=d=>{const x=faltasNova(d);return [etapaOk(x,'quem'),etapaOk(x,'dem'),!x.some(y=>y[2]==='tipo'||y[2]==='tema'||y[2]==='perfil')].join()};
+
+/* ---- disponibilidade: pontos de atenção para as datas escolhidas ---- */
+function periodoNova(d){const a=d.dataIda||d.dataInicio,b=d.dataVolta||d.dataFim;if(!a||!b||b<a)return[];const o=[];for(let x=a;x<=b&&o.length<120;x=addDias(x,1))o.push(x);return o}
+const listaDias=l=>l.length<=4?l.map(ddmm).join(', ').replace(/, ([^,]*)$/,' e $1'):`${l.slice(0,3).map(ddmm).join(', ')} e mais ${l.length-3} dias`;
+function alertasNova(d){
+  const dias=periodoNova(d),a=[];if(!dias.length)return{a,livres:null};
+  const oc=ocupacaoDe(),fer={};[...new Set(dias.map(x=>+x.slice(0,4)))].forEach(y=>Object.assign(fer,agFeriados(y)));
+  for(const t of tecsSel(d)){const o=dias.filter(x=>(oc[t.id]||{})[x]==='o'),p=dias.filter(x=>(oc[t.id]||{})[x]==='p');
+    if(o.length)a.push(`<b>${esc(t.nome)}</b> está ocupado(a) em ${listaDias(o)}.`);
+    if(p.length)a.push(`<b>${esc(t.nome)}</b> tem compromisso parcial em ${listaDias(p)}.`)}
+  const fds=dias.filter(x=>[0,6].includes(wdia(x)));if(fds.length)a.push(`O período inclui fim de semana: ${fds.map(x=>`${DSEM_X[wdia(x)]} ${ddmm(x)}`).slice(0,4).join(', ')}.`);
+  const fr=dias.filter(x=>fer[x]);if(fr.length)a.push(`O período inclui feriado: ${fr.map(x=>`${ddmm(x)} (${fer[x].join(', ')})`).join(', ')}.`);
+  const livres=tecsDisp().filter(t=>dias.every(x=>!(oc[t.id]||{})[x]));
+  return{a,livres};
+}
+
+/* ---- calendário de disponibilidade dentro do formulário ---- */
+function calNova(d){
+  const mes=S.f.cmes||(d.dataIda||d.dataInicio||hoje()).slice(0,7);const[y,mm]=mes.split('-').map(Number);
+  const tecs=tecsDisp(),sel=S.f.ctec&&byId(S.tec,S.f.ctec)?S.f.ctec:'',oc=ocupacaoDe(),fer=agFeriados(y),hj=hoje();
+  const n=new Date(y,mm,0).getDate(),ini=new Date(y,mm-1,1).getDay();
+  const nav=k=>{const x=new Date(y,mm-1+k,1);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`};
+  const nomeMes=(m=>m[0].toUpperCase()+m.slice(1))(new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
+  const per=periodoNova(d),pA=per[0],pB=per[per.length-1];
+  let cel='';for(let i=0;i<ini;i++)cel+='<span class="cal-v" aria-hidden="true"></span>';
+  for(let i=1;i<=n;i++){
+    const ds=`${mes}-${String(i).padStart(2,'0')}`,w=[0,6].includes(wdia(ds)),f=fer[ds],pas=ds<hj;
+    let c,t;
+    if(sel){const v=(oc[sel]||{})[ds];c=v==='o'?'c-o':v==='p'?'c-p':(f||w)?'c-f':'c-l';t=v==='o'?'Ocupado':v==='p'?'Parcial':f?'Feriado':w?'':'Livre'}
+    else{const lv=tecs.filter(x=>!(oc[x.id]||{})[ds]).length;c=(f||w)?'c-f':lv===0?'c-o':lv<tecs.length/2?'c-p':'c-l';t=(f||w)?(f?'Feriado':''):`${lv} livre${lv===1?'':'s'}`}
+    const noP=pA&&ds>=pA&&ds<=pB;
+    if(pas)t='';
+    cel+=`<button type="button" class="cal-d ${c}${pas?' is-pas':''}${noP?' in-p':''}${S.f.cdia===ds?' is-sel':''}" data-cdia="${ds}" ${pas?'disabled':''} aria-label="${esc(`${DSEM_X[wdia(ds)]}, ${i} de ${nomeMes}: ${t||'fim de semana'}`)}"><b>${i}</b><span>${t}</span></button>`;
+  }
+  let det='';
+  if(S.f.cdia&&S.f.cdia.startsWith(mes)){
+    const ds=S.f.cdia,fe=fer[ds],w=wdia(ds);
+    const L=tecs.filter(x=>!(oc[x.id]||{})[ds]),P=tecs.filter(x=>(oc[x.id]||{})[ds]==='p'),O=tecs.filter(x=>(oc[x.id]||{})[ds]==='o');
+    const nm=l=>l.map(x=>esc(x.nome)).join(', ')||'ninguém';
+    det=`<div class="cal-det" role="status"><b>${DSEM_X[w][0].toUpperCase()+DSEM_X[w].slice(1)}, ${ddmm(ds)}${fe?' · feriado: '+esc(fe.join(', ')):''}</b>
+      <p><i class="c-l"></i>Livres: ${nm(L)}</p>${P.length?`<p><i class="c-p"></i>Compromisso parcial: ${nm(P)}</p>`:''}${O.length?`<p><i class="c-o"></i>Ocupados: ${nm(O)}</p>`:''}</div>`;
+  }
+  return `<div class="cal" id="calNova">
+    <div class="cal-top"><label class="fd-l" for="calTec">Ver a agenda de</label>
+      <select class="field cal-sel" id="calTec"><option value="">Todos os técnicos</option>${tecs.map(t=>`<option value="${t.id}"${sel===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select>
+      <div class="cal-nav"><button class="btn" type="button" data-cmes="${nav(-1)}" aria-label="Mês anterior">‹</button><b>${nomeMes}</b><button class="btn" type="button" data-cmes="${nav(1)}" aria-label="Próximo mês">›</button></div></div>
+    <div class="cal-g" role="group" aria-label="Disponibilidade em ${nomeMes}">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<span class="cal-h">${x}</span>`).join('')}${cel}</div>
+    <p class="cal-leg">${sel?'<span><i class="c-l"></i>Livre</span><span><i class="c-p"></i>Compromisso parcial</span><span><i class="c-o"></i>Ocupado</span>':'<span><i class="c-l"></i>Maioria livre</span><span><i class="c-p"></i>Poucos livres</span><span><i class="c-o"></i>Ninguém livre</span>'}<span><i class="c-f"></i>Fim de semana ou feriado</span>${pA?'<span><i class="c-sel"></i>Datas do seu pedido</span>':''}</p>
+    ${det||`<p class="cal-dica">Toque em um dia para ver quem está livre.</p>`}
+  </div>`;
+}
+document.addEventListener('click',e=>{
+  const m=e.target.closest?.('[data-cmes]');if(m){S.f.cmes=m.dataset.cmes;S.f.cdia='';const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const c=e.target.closest?.('[data-cdia]');if(c){S.f.cdia=S.f.cdia===c.dataset.cdia?'':c.dataset.cdia;const y=window.scrollY;render();window.scrollTo(0,y)}
+});
+
+/* ---- quadradinhos: clicar de novo numa opção marcada desmarca (vale para toda a Central) ---- */
+(()=>{let era=null;
+  document.addEventListener('pointerdown',e=>{const l=e.target.closest?.('label');const r=e.target.matches?.('input[type=radio]')?e.target:(l&&(l.control||l.querySelector('input[type=radio]')));era=r&&r.type==='radio'&&r.checked?r:null},true);
+  document.addEventListener('click',e=>{const r=e.target;if(!(r instanceof HTMLInputElement)||r.type!=='radio'){return}if(era===r&&e.detail!==0){r.checked=false;era=null;r.dispatchEvent(new Event('change',{bubbles:true}))}else era=null},true);
+})();
 
 function resumoNova(d){
-  const tl=tecsSel(d),on=soOnline(d),temas=temasDe(d),fal=faltasNova(d);
+  const tl=tecsSel(d),on=soOnline(d),temas=temasDe(d),fal=faltasNova(d),al=alertasNova(d).a;
   const lin=(k,v)=>v?`<div class="rs-l"><dt>${k}</dt><dd>${v}</dd></div>`:'';
-  const per=d.dataInicio&&d.dataFim&&d.dataFim>=d.dataInicio?`${fmtD(d.dataInicio)} a ${fmtD(d.dataFim)}<small>${diasEntre(d.dataInicio,d.dataFim)} dia${diasEntre(d.dataInicio,d.dataFim)>1?'s':''} de atendimento</small>`:'';
+  const per=d.dataInicio&&d.dataFim&&d.dataFim>=d.dataInicio?`${fmtD(d.dataInicio)} a ${fmtD(d.dataFim)}<small>${diasEntre(d.dataInicio,d.dataFim)} dia${diasEntre(d.dataInicio,d.dataFim)>1?'s':''} de atendimento${d.dataIda&&d.dataVolta?` · ida ${ddmm(d.dataIda)}, volta ${ddmm(d.dataVolta)}`:''}</small>`:'';
   const orig=tl[0]?.cidadeBase||'';
   const ic={Técnico:'🚗',Comercial:'🚙',Aéreo:'✈'};
-  const pernas=d.transporte==='Aéreo'?[orig||'Cidade do técnico','✈',d.aeroporto,...(d.trechoFinal&&d.trechoFinal!=='Mesma'&&d.cidadeChegada?[d.trechoFinal==='Comercial'?'🚙':'🚗',d.cidadeChegada]:[])]:[d.transporte==='Comercial'?(d.localEncontro||orig||'Local de encontro'):(orig||'Cidade do técnico'),ic[d.transporte]||'→',d.cidadeChegada];
+  const aer=d.aeroporto?aeroInfo(d.aeroporto):null,aerT=aer?`${aer.cid} (${aer.iata})`:d.aeroporto;
+  const pernas=d.transporte==='Aéreo'?[orig||'Cidade do técnico','✈',aerT,...(d.trechoFinal&&d.trechoFinal!=='Mesma'&&d.cidadeChegada?[d.trechoFinal==='Comercial'?'🚙':'🚗',d.cidadeChegada]:[])]:[d.transporte==='Comercial'?(d.localEncontro||orig||'Local de encontro'):(orig||'Cidade do técnico'),ic[d.transporte]||'→',d.cidadeChegada];
   const rota=on?'<span class="rota-x">On-line, sem deslocamento</span>':(d.transporte&&(d.cidadeChegada||d.aeroporto))?`<span class="rota">${pernas.filter(Boolean).map((x,k)=>k%2?`<i aria-hidden="true">${x}</i>`:`<span>${esc(x)}</span>`).join('')}</span><small>${esc(TRANSP_ROT[d.transporte]||'')}${d.transporte==='Comercial'&&d.buscaNome?' · busca: '+esc(d.buscaNome):''}${d.trechoFinal==='Comercial'&&d.buscaNome?' · busca no aeroporto: '+esc(d.buscaNome):''}</small>`:d.transporte?`<span class="rota-x">${esc(TRANSP_ROT[d.transporte])}</span>`:'';
-  const hot=d.semHosp?'Não precisa':(d.hoteis||[]).filter(h=>h.nome).length?`${(d.hoteis||[]).filter(h=>h.nome).length} sugest${(d.hoteis||[]).filter(h=>h.nome).length>1?'ões':'ão'} em ${esc(d.cidadeHospedagem||'')}`:'';
+  const ch=d.cidadesHosp||[];
+  const hot=d.semHosp?'Não precisa':ch.length?`${ch.map(esc).join(', ')}${d.hospResp?`<small>${esc(HOSP_ROT[d.hospResp])}</small>`:''}`:'';
   const total=fal.length;
   return `<aside class="rs" aria-label="Resumo do pedido"><div class="rs-in">
     <p class="rs-k">Resumo do pedido</p>
     <dl>${lin('Solicitante',d.gerenteNome?esc(d.gerenteNome):'')}${lin('Regional',d.regional?esc(d.regional)+(d.distrital?`<small>Distrital ${esc(d.distrital)}</small>`:''):'')}
-    ${lin('Demanda',(d.demandas||[]).map(x=>esc(demandaTxt(x))).join('<br>'))}${lin('Temas',temas.map(esc).join('<br>'))}
+    ${lin('Temas',temas.map(esc).join('<br>'))}${lin('Demanda',(d.demandas||[]).map(x=>esc(demandaTxt(x))).join('<br>'))}
     ${lin(tl.length>1?'Técnicos':'Técnico',tl.map(t=>esc(t.nome)).join('<br>'))}${lin('Período',per)}${lin('Deslocamento',rota)}${lin('Hospedagem',on?'':hot)}</dl>
+    ${al.length?`<div class="rs-a"><b>Ponto${al.length>1?'s':''} de atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
     ${total?`<div class="rs-f"><b>${total===1?'Falta 1 item':`Faltam ${total} itens`}</b><ul>${fal.slice(0,6).map(([,t])=>`<li>${esc(t)}</li>`).join('')}${total>6?`<li>e mais ${total-6}</li>`:''}</ul></div>`:'<div class="rs-ok">Tudo preenchido. Revise e envie.</div>'}
     <button class="btn primary rs-b" type="submit" id="nsend">Enviar solicitação</button>
     <p class="ferr" id="nerr" hidden></p>
@@ -2816,16 +3145,19 @@ function resumoNova(d){
 function nova(){
   if(!S.canWrite)return `<div class="empty"><b>Seu acesso é só para consulta</b><p>Peça à gestão acesso de Colaborador para enviar solicitações.</p></div>`;
   if(S.enviado)return `<div class="section done-card"><div class="ok">✓</div><h2>Solicitação enviada</h2><p class="muted" style="margin:0;max-width:52ch">A gestão vai avaliar e reservar o técnico. Você recebe a confirmação por e-mail e acompanha o andamento em "Minhas solicitações".</p><div style="display:flex;gap:8px;flex-wrap:wrap;justify-content:center"><button class="btn primary" type="button" data-act="ver" data-id="${S.enviado}">Ver solicitação</button><button class="btn" type="button" data-act="outra">Fazer outra solicitação</button></div></div>`;
+  carregarCidades();
   const p=S.perfil?.papel==='rep'?S.perfil:{};
-  if(!S.draft){S.draft={solTipo:p.regional?'reg':'',regional:p.regional||'',distrital:p.distrital||'',gerenteNome:p.nome||'',gerenteEmail:p.email||'',perfis:['Leite'],demandas:[],tl:[],tc:[],swOpc:[],tecPrefs:[],hoteis:[{},{},{}]}}
+  if(!S.draft){S.draft={solTipo:p.regional?'reg':'',regional:p.regional||'',distrital:p.distrital||'',gerenteNome:p.nome||'',gerenteEmail:p.email||'',perfis:['Leite'],demandas:[],tl:[],tc:[],swOpc:[],tecPrefs:[],cidadesHosp:[],hoteis:[{},{},{}]}}
   const d=S.draft,st=d.solTipo,on=soOnline(d),tl=tecsSel(d),orig=tl[0]?.cidadeBase||'';
+  const fal=faltasNova(d),ok1=etapaOk(fal,'quem'),ok2=ok1&&etapaOk(fal,'dem');S._etapas=etapasNova(d);
+  const rr=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
   /* 1 · quem */
   let quem=grupo('Você é',true,`<div class="chs chs-3">${SOL_TIPOS.map(([k,l])=>chx('radio','solTipo',k,l,st===k)).join('')}</div>`);
   if(st){
-    const nomeCb=st==='gp'?cb('cbNGp',{kind:'gp',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const g=(S.gp||[]).find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:g.email||'',gerenteTelefone:g.telefone||''};render()}})
-      :st==='tec'?cb('cbNTec',{kind:'tec',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const t=S.tec.find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:t.email||'',gerenteTelefone:t.telefone||''};render()}})
+    const nomeCb=st==='gp'?cb('cbNGp',{kind:'gp',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const g=(S.gp||[]).find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:g.email||'',gerenteTelefone:g.telefone||''};rr()}})
+      :st==='tec'?cb('cbNTec',{kind:'tecSol',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const t=S.tec.find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:t.email||'',gerenteTelefone:t.telefone||''};rr()}})
       :inp('gerenteNome',d.gerenteNome);
-    const regCb=cb('cbNReg',{kind:'reg',name:'regional',value:d.regional,placeholder:'Digite a regional ou o representante…',onPick:rg=>{const r=regInfo(rg)||{};const x={...lerNova($('#fnova')),regional:rg,distrital:r.distrital||''};if(st==='reg'){x.gerenteNome=r.representante||'';x.gerenteEmail=r.email||'';x.gerenteTelefone=r.telefone||''}S.draft=x;render()}});
+    const regCb=cb('cbNReg',{kind:'reg',name:'regional',value:d.regional,placeholder:'Digite a regional ou o representante…',onPick:rg=>{const r=regInfo(rg)||{};const x={...lerNova($('#fnova')),regional:rg,distrital:r.distrital||''};if(st==='reg'){x.gerenteNome=r.representante||'';x.gerenteEmail=r.email||'';x.gerenteTelefone=r.telefone||''}S.draft=x;rr()}});
     const regFd=fd('cbNReg','Regional',true,regCb,st==='reg'?'':'Para qual regional é o atendimento.');
     const nomeFd=fd(st==='reg'?'n_gerenteNome':st==='gp'?'cbNGp':'cbNTec','Seu nome',true,nomeCb);
     const contato=`<div class="row2">${fd('n_gerenteEmail','E-mail',true,inp('gerenteEmail',d.gerenteEmail,'type="email" placeholder="nome@altagenetics.com"'))}${fd('n_gerenteTelefone','Telefone',true,inp('gerenteTelefone',d.gerenteTelefone,'type="tel" placeholder="(00) 00000-0000"'))}</div>`;
@@ -2833,109 +3165,157 @@ function nova(){
     quem+=`<input type="hidden" name="distrital" value="${esc(d.distrital||'')}">`;
     if(d.regional)quem+=`<div class="ctts">${cttRegDist(d.regional,d.distrital)}</div>`;
   }
-  /* 2 · demanda */
-  const pf=d.perfis||[];
-  let dem=grupo('Perfil',true,`<div class="chs chs-2">${['Leite','Corte'].map(x=>chx('checkbox','perfis',x,x,pf.includes(x))).join('')}</div>`,'pode marcar os dois');
-  const demSel=(d.demandas||[]);
-  dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k);return `<div class="det"><span class="det-t">${D.l}</span><div class="det-o">${D.sub.map(sk=>`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}</div></div>`}).join('')}`,'pode marcar mais de um');
-  if(pf.length){
-    const bloco=(lista,pre,sel,tit)=>`${tit?`<p class="sub-t">${tit}</p>`:''}<div class="chs chs-4">${lista.map(T=>chx('checkbox',pre,T.k,T.l,(sel||[]).includes(T.k))).join('')}</div>`;
-    let tb='';
-    if(pf.includes('Leite')){tb+=bloco(TEMAS_LEITE,'tl',d.tl,pf.length>1?'Leite':'');
-      if((d.tl||[]).includes('gen'))tb+=`<div class="det"><span class="det-t">Genética</span><div class="det-o"><div class="seg">${['Leite Europeu','Leite Tropical','Ambos'].map(o=>chx('radio','genOpc',o,o,d.genOpc===o)).join('')}</div></div></div>`;
-      if((d.tl||[]).includes('sw'))tb+=`<div class="det"><span class="det-t">Softwares</span><div class="det-o"><div class="seg">${['DCU','MyDC','Alta Gestão'].map(o=>chx('checkbox','swOpc',o,o,(d.swOpc||[]).includes(o))).join('')}</div></div></div>`}
-    if(pf.includes('Corte'))tb+=bloco(TEMAS_CORTE,'tc',d.tc,pf.length>1?'Corte':'');
-    dem+=grupo('Temas',true,tb,'pode marcar mais de um');
-  }
-  dem+=fd('n_objetivo','Objetivo e descrição breve',true,`<textarea class="field" id="n_objetivo" name="objetivo" rows="3" placeholder="Ex.: visitar dois clientes em Chapecó e fazer uma palestra para a cooperativa.">${esc(d.objetivo||'')}</textarea>`);
-  dem+=fd('n_clientesPrev','Clientes a visitar',false,`<textarea class="field" id="n_clientesPrev" name="clientesPrev" rows="2" placeholder="Nome de faturamento, cidade e contato de cada um.">${esc(d.clientesPrev||'')}</textarea>`,'Opcional, mas ajuda a gestão a escolher o técnico.');
-  /* 3 · quando e onde */
-  let qd=`<div class="ag-alert"><div class="ag-ic" aria-hidden="true">📅</div><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>A agenda abre em outra aba. O que você já preencheu aqui continua salvo.</span></div><a class="btn ag-btn" href="?area=rep&tab=disp" target="_blank" rel="noopener">Ver disponibilidade dos técnicos</a>${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
-  qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
-  qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${sortN(S.tec).filter(t=>!SEM_REL_2026.includes(t.id)).map(t=>chx('checkbox','tecPrefs',t.id,esc(t.nome),(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
-  qd+=`<div class="row2">${fd('n_dataInicio','Início dos atendimentos',true,`<input class="field" type="date" id="n_dataInicio" name="dataInicio" min="${hoje()}" value="${esc(d.dataInicio||'')}">`)}${fd('n_dataFim','Fim dos atendimentos',true,`<input class="field" type="date" id="n_dataFim" name="dataFim" min="${esc(d.dataInicio||hoje())}" value="${esc(d.dataFim||'')}">`)}</div>`;
-  if(!on){
-    qd+=`<div class="blk"><h4 class="blk-t">Deslocamento</h4>`+grupo('Como o técnico vai chegar',true,`<div class="chs chs-3">${TRANSP.map(([v,l,x])=>chx('radio','transporte',v,l,d.transporte===v,x)).join('')}</div>`);
-    if(precisaDesl(d)){
-      const tp=d.transporte,r=regInfo(d.regional)||{},di=distInfo(d.distrital)||{};
-      const saida=tl.length?`<p class="fd-h">Saindo de ${tl.map(t=>`<b>${esc(t.cidadeBase||'cidade não cadastrada')}</b> (${esc(primeiroNome(t.nome))})`).join(', ')}.</p>`:`<p class="fd-h">Marque um técnico de preferência para já vermos a cidade de saída.</p>`;
-      const sugBusca=[r.representante,di.nome].filter(Boolean);
-      const busca=(rot,hora,horaRot,extra)=>`<div class="row2">${fd('n_buscaNome',rot,true,inp('buscaNome',d.buscaNome,`placeholder="${esc(sugBusca.length?'Ex.: '+sugBusca.join(' ou '):'Nome de quem busca')}" list="dl_busca"`)+`<datalist id="dl_busca">${sugBusca.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`)}${extra}</div>`;
-      qd+=`<div class="row2">${fd('n_dataIda',tp==='Comercial'?'Saída (ida)':'Ida',true,`<input class="field" type="date" id="n_dataIda" name="dataIda" min="${hoje()}" max="${esc(d.dataInicio||'')}" value="${esc(d.dataIda||'')}">`,'Dia em que o técnico viaja.')}${fd('n_dataVolta','Volta',true,`<input class="field" type="date" id="n_dataVolta" name="dataVolta" min="${esc(d.dataFim||hoje())}" value="${esc(d.dataVolta||'')}">`)}</div>`;
-      if(tp==='Técnico'){const lr=linkRota(orig,d.cidadeChegada);
-        qd+=`<div class="row2">${fd('n_cidadeChegada','Cidade de destino',true,inp('cidadeChegada',d.cidadeChegada,'placeholder="Ex.: Chapecó/SC"'))}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no dia da ida.')}</div>
-        <div class="ext">${saida}<a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>
-        ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Estrada de terra, pedágio, ponto de referência…"'))}`}
-      if(tp==='Comercial'){
-        qd+=busca('Quem vai buscar o técnico','','',fd('n_localEncontro','Local de encontro',true,inp('localEncontro',d.localEncontro||orig,'placeholder="Ex.: Uberaba/MG, posto na saída da cidade"')))
-          +`<div class="row2">${fd('n_horaSaida','Horário de saída',true,inp('horaSaida',d.horaSaida,'type="time"'))}${fd('n_cidadeChegada','Cidade de destino',true,inp('cidadeChegada',d.cidadeChegada,'placeholder="Ex.: Chapecó/SC"'))}</div>
-          ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Telefone de quem busca, ponto de referência…"'))}`}
-      if(tp==='Aéreo'){const lv=linkVoo(orig,d.aeroporto||d.cidadeChegada,d.dataIda,d.dataVolta);
-        qd+=`<div class="row2">${fd('n_aeroporto','Aeroporto de chegada',true,inp('aeroporto',d.aeroporto,'placeholder="Ex.: Chapecó/SC (XAP)"'))}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no local do atendimento.')}</div>
-        <div class="ext">${saida}<a class="btn ext-b${lv?'':' is-off'}" ${lv?`href="${lv}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Pesquisar voos no Google Flights</a>${lv?'':'<span class="fd-h">Preencha o aeroporto para gerar a pesquisa.</span>'}</div>
-        <div class="row2">${fd('n_vooIda','Voo de ida sugerido',true,inp('vooIda',d.vooIda,'placeholder="Companhia, nº do voo e horário de chegada"'))}${fd('n_vooVolta','Voo de volta sugerido',true,inp('vooVolta',d.vooVolta,'placeholder="Companhia, nº do voo e horário"'))}</div>
-        ${fd('n_vooLink','Link do voo escolhido',false,inp('vooLink',d.vooLink,'type="url" placeholder="Cole o link do Google Flights"'))}
-        <div class="perna">${grupo('Do aeroporto até o local do atendimento, como o técnico segue?',true,`<div class="chs chs-3">${TRECHO.map(([v,l,x])=>chx('radio','trechoFinal',v,l,d.trechoFinal===v,x)).join('')}</div>`)}
-        ${d.trechoFinal&&d.trechoFinal!=='Mesma'?`<div class="row2">${fd('n_cidadeChegada','Cidade do atendimento',true,inp('cidadeChegada',d.cidadeChegada,'placeholder="Ex.: Xanxerê/SC"'))}${d.trechoFinal==='Comercial'?fd('n_horaBusca','Horário da busca no aeroporto',true,inp('horaBusca',d.horaBusca,'type="time"')):''}</div>`:d.trechoFinal==='Mesma'?`<input type="hidden" name="cidadeChegada" value="${esc(d.aeroporto||d.cidadeChegada||'')}">`:''}
-        ${d.trechoFinal==='Técnico'?(()=>{const lr=linkRota(d.aeroporto,d.cidadeChegada);return `<div class="ext"><span class="fd-h">Trecho do aeroporto até a cidade do atendimento.</span><a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>`})():''}
-        ${d.trechoFinal==='Comercial'?busca('Quem vai buscar no aeroporto','','',fd('n_obsTrajeto','Ponto de encontro no aeroporto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Ex.: saída do desembarque"'))):''}</div>`}
+  /* 2 · demanda: perfil → temas → tipo de demanda → objetivo */
+  let dem='';
+  if(ok1){
+    const pf=d.perfis||[];
+    dem+=grupo('Perfil',true,`<div class="chs chs-2">${['Leite','Corte'].map(x=>chx('checkbox','perfis',x,x,pf.includes(x))).join('')}</div>`,'pode marcar os dois');
+    const okTema=pf.length&&!fal.some(x=>x[2]==='tema'||x[2]==='perfil');
+    if(pf.length){
+      const bloco=(lista,pre,sel,tit)=>`${tit?`<p class="sub-t">${tit}</p>`:''}<div class="chs chs-4">${lista.map(T=>chx('checkbox',pre,T.k,T.l,(sel||[]).includes(T.k))).join('')}</div>`;
+      let tb='';
+      if(pf.includes('Leite')){tb+=bloco(TEMAS_LEITE,'tl',d.tl,pf.length>1?'Leite':'');
+        if((d.tl||[]).includes('gen'))tb+=`<div class="det${d.genOpc?'':' det-x'}"><span class="det-t">Genética <em class="obr">*</em></span><div class="det-o"><div class="seg">${['Leite Europeu','Leite Tropical','Ambos'].map(o=>chx('radio','genOpc',o,o,d.genOpc===o)).join('')}</div>${d.genOpc?'':avisoObr('Escolha uma opção para continuar.')}</div></div>`;
+        if((d.tl||[]).includes('sw'))tb+=`<div class="det${(d.swOpc||[]).length?'':' det-x'}"><span class="det-t">Softwares <em class="obr">*</em></span><div class="det-o"><div class="seg">${['DCU','MyDC','Alta Gestão'].map(o=>chx('checkbox','swOpc',o,o,(d.swOpc||[]).includes(o))).join('')}</div>${(d.swOpc||[]).length?'':avisoObr('Escolha uma opção para continuar.')}</div></div>`}
+      if(pf.includes('Corte'))tb+=bloco(TEMAS_CORTE,'tc',d.tc,pf.length>1?'Corte':'');
+      dem+=grupo('Tema',true,tb,'pode marcar mais de um');
     }
-    qd+=`</div>`;
-    const ent=d.dataIda||d.dataInicio,sai=d.dataVolta||d.dataFim,lh=linkHotel(d.cidadeHospedagem||d.cidadeChegada,ent,sai);
-    qd+=`<div class="blk"><h4 class="blk-t">Hospedagem</h4>${chx('checkbox','semHosp','1','Não precisa de hospedagem',d.semHosp,'Ida e volta no mesmo dia, ou o técnico fica em casa')}`;
-    if(!d.semHosp)qd+=`<div class="row2">${fd('n_cidadeHospedagem','Cidade de hospedagem',true,inp('cidadeHospedagem',d.cidadeHospedagem,'placeholder="Ex.: Chapecó/SC"'))}<div class="ext ext-c"><a class="btn ext-b${lh?'':' is-off'}" ${lh?`href="${lh}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Pesquisar hotéis no Booking.com</a></div></div>
-      <div class="hoteis"><p class="fd-l">Sugestões de hotel <em class="obr">*</em> <span class="fd-x">até 3 opções; cole o link de cada uma se tiver</span></p>${[0,1,2].map(i=>{const h=(d.hoteis||[])[i]||{};return `<div class="hotel"><span class="h-n">${i+1}ª opção</span><input class="field" name="hotelNome" aria-label="Nome do hotel, ${i+1}ª opção" placeholder="Nome do hotel" value="${esc(h.nome||'')}"><input class="field" name="hotelLink" type="url" aria-label="Link do hotel, ${i+1}ª opção" placeholder="Link" value="${esc(h.link||'')}"></div>`}).join('')}</div>`;
-    qd+=`</div>`;
-  }else qd+=`<p class="note-on">Como todas as demandas são on-line, não há deslocamento nem hospedagem.</p>`;
-  const sec=(n,id,t,desc,body)=>`<section class="st" id="st-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${desc}</p></div></header><div class="st-b">${body}</div></section>`;
-  return `<div class="nv-top"><h2>Solicitar agenda técnica</h2><p>Três etapas, uns cinco minutos. O resumo ao lado mostra o que já está pronto e o que falta.</p></div>
+    if(okTema){
+      const demSel=(d.demandas||[]);
+      dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k),falta=D.sub.some(sk=>!x[sk]);return `<div class="det${falta?' det-x':''}"><span class="det-t">${D.l} <em class="obr">*</em></span><div class="det-o">${D.sub.map(sk=>`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}${falta?avisoObr('Escolha uma opção em cada linha para continuar.'):''}</div></div>`}).join('')}`,'pode marcar mais de um');
+      if(!fal.some(x=>x[2]==='tipo')){
+        dem+=fd('n_objetivo','Objetivo e descrição breve',true,`<textarea class="field" id="n_objetivo" name="objetivo" rows="3" placeholder="Ex.: visitar dois clientes em Chapecó e fazer uma palestra para a cooperativa.">${esc(d.objetivo||'')}</textarea>`);
+        dem+=fd('n_clientesPrev','Clientes a visitar',false,`<textarea class="field" id="n_clientesPrev" name="clientesPrev" rows="2" placeholder="Nome de faturamento, cidade e contato de cada um.">${esc(d.clientesPrev||'')}</textarea>`,'Opcional, mas ajuda a gestão a escolher o técnico.');
+      }
+    }
+  }
+  /* 3 · quando e onde */
+  let qd='';
+  if(ok2){
+    qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos. Toque em um dia para ver os nomes.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
+    if(d.agendaOk){
+      qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
+      qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${tecsDisp().map(t=>chx('checkbox','tecPrefs',t.id,esc(t.nome),(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
+      /* datas em ordem: ida → início → fim → volta */
+      const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" min="${esc(min||hoje())}" value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
+      const seq=on?[['dataInicio','Início dos atendimentos',hoje(),false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]
+        :[['dataIda','Data de ida',hoje(),false,'Dia em que o técnico viaja'],['dataInicio','Início dos atendimentos',d.dataIda,!d.dataIda],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio],['dataVolta','Data de volta',d.dataFim,!d.dataFim,'Dia em que o técnico volta']];
+      const {a:al,livres}=alertasNova(d);
+      qd+=`<div class="blk dts"><h4 class="blk-t">Datas</h4><p class="dts-nota"><b>Preencha na ordem, da primeira à última data.</b> Sempre que possível, programe os deslocamentos e os atendimentos de segunda a sexta-feira, durante o dia, evitando viagens à noite e nos fins de semana.</p>
+        <div class="dts-g">${seq.map(([k,l,mn,dis,dc],i)=>dt(k,l,mn,dis,dc,i+1)).join('')}</div>
+        ${al.length?`<div class="aten" role="alert"><b>Ponto${al.length>1?'s':''} de atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
+        ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;
+      if(!on){
+        qd+=`<div class="blk"><h4 class="blk-t">Deslocamento</h4>`+grupo('Como o técnico vai chegar',true,`<div class="chs chs-3">${TRANSP.map(([v,l,x])=>chx('radio','transporte',v,l,d.transporte===v,x)).join('')}</div>`);
+        if(precisaDesl(d)){
+          const tp=d.transporte,r=regInfo(d.regional)||{},di=distInfo(d.distrital)||{};
+          const saida=tl.length?`<p class="fd-h">Saindo de ${tl.map(t=>`<b>${esc(t.cidadeBase||'cidade não cadastrada')}</b> (${esc(primeiroNome(t.nome))})`).join(', ')}.</p>`:`<p class="fd-h">Marque um técnico de preferência para já vermos a cidade de saída.</p>`;
+          const sugBusca=[r.representante,di.nome].filter(Boolean);
+          const busca=(rot,extra)=>`<div class="row2">${fd('n_buscaNome',rot,true,inp('buscaNome',d.buscaNome,`placeholder="${esc(sugBusca.length?'Ex.: '+sugBusca.join(' ou '):'Nome de quem busca')}" list="dl_busca"`)+`<datalist id="dl_busca">${sugBusca.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`)}${extra}</div>`;
+          const cidDest=(rot,ph)=>fd('cbNCid',rot,true,cbCidade('cbNCid','cidadeChegada',d.cidadeChegada,()=>{S.draft=lerNova($('#fnova'));rr()},ph));
+          if(tp==='Técnico'){const lr=linkRota(orig,d.cidadeChegada);
+            qd+=`<div class="row2">${cidDest('Cidade de destino')}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no dia da ida.')}</div>
+            <div class="ext">${saida}<a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>
+            ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Estrada de terra, pedágio, ponto de referência…"'))}`}
+          if(tp==='Comercial'){
+            qd+=busca('Quem vai buscar o técnico',fd('n_localEncontro','Local de encontro',true,inp('localEncontro',d.localEncontro||orig,'placeholder="Ex.: Uberaba/MG, posto na saída da cidade"')))
+              +`<div class="row2">${fd('n_horaSaida','Horário de saída',true,inp('horaSaida',d.horaSaida,'type="time"'))}${cidDest('Cidade de destino')}</div>
+              ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Telefone de quem busca, ponto de referência…"'))}`}
+          if(tp==='Aéreo'){const ai=aeroInfo(d.aeroporto),lv=linkVoo(orig,ai?`${aeroCidade(d.aeroporto)} (${ai.iata})`:d.aeroporto,d.dataIda,d.dataVolta);
+            qd+=`<div class="row2">${fd('cbNAer','Aeroporto de chegada',true,cb('cbNAer',{kind:'aero',name:'aeroporto',value:d.aeroporto,placeholder:'Digite a cidade ou o nome do aeroporto…',onPick:()=>{S.draft=lerNova($('#fnova'));rr()}}),'Procure pela cidade, pelo nome ou pela sigla (ex.: Uberlândia, Confins, UDI).')}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no local do atendimento.')}</div>
+            <div class="ext">${saida}<a class="btn ext-b${lv?'':' is-off'}" ${lv?`href="${lv}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Pesquisar voos no Google Flights</a>${lv?'':'<span class="fd-h">Escolha o aeroporto para gerar a pesquisa.</span>'}</div>
+            ${fd('n_vooLink','Link do voo sugerido',false,inp('vooLink',d.vooLink,'type="url" placeholder="Cole o link do Google Flights, se quiser"'),'Opcional.')}
+            <div class="perna">${grupo('Do aeroporto até o local do atendimento, como o técnico segue?',true,`<div class="chs chs-3">${TRECHO.map(([v,l,x])=>chx('radio','trechoFinal',v,l,d.trechoFinal===v,x)).join('')}</div>`)}
+            ${d.trechoFinal&&d.trechoFinal!=='Mesma'?`<div class="row2">${cidDest('Cidade do atendimento')}${d.trechoFinal==='Comercial'?fd('n_horaBusca','Horário da busca no aeroporto',true,inp('horaBusca',d.horaBusca,'type="time"')):''}</div>`:d.trechoFinal==='Mesma'?`<input type="hidden" name="cidadeChegada" value="${esc(aeroCidade(d.aeroporto))}">`:''}
+            ${d.trechoFinal==='Técnico'?(()=>{const lr=linkRota(aeroCidade(d.aeroporto),d.cidadeChegada);return `<div class="ext"><span class="fd-h">Trecho do aeroporto até a cidade do atendimento.</span><a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>`})():''}
+            ${d.trechoFinal==='Comercial'?busca('Quem vai buscar no aeroporto',fd('n_obsTrajeto','Ponto de encontro no aeroporto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Ex.: saída do desembarque"'))):''}</div>`}
+        }
+        qd+=`</div>`;
+        /* hospedagem */
+        const ent=d.dataIda||d.dataInicio,sai=d.dataVolta||d.dataFim,ch=d.cidadesHosp||[];
+        qd+=`<div class="blk"><h4 class="blk-t">Hospedagem</h4>${chx('checkbox','semHosp','1','Não precisa de hospedagem',d.semHosp,'Ida e volta no mesmo dia, ou o técnico fica em casa')}`;
+        if(!d.semHosp){
+          const sug=[d.cidadeChegada].filter(c=>c&&!ch.includes(c));
+          qd+=grupo('Quem reserva a hospedagem?',true,`<div class="chs chs-2 chs-w">${HOSP_RESP.map(([v,l,x])=>chx('radio','hospResp',v,l,d.hospResp===v,x)).join('')}</div>`);
+          qd+=`<div class="fd"><span class="fd-l">Cidades de hospedagem <em class="obr">*</em> <span class="fd-x">pode escolher mais de uma, quando houver rota</span></span>
+            ${ch.length?`<div class="chips">${ch.map((c,i)=>`<span class="chip">${esc(c)}<input type="hidden" name="cidadesHosp" value="${esc(c)}"><button type="button" class="chip-x" data-hdel="${i}" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}</div>`:''}
+            <div class="hosp-add">${cbCidade('cbNHosp','','',v=>{const x=lerNova($('#fnova'));v=String(v||'').trim();if(v&&!x.cidadesHosp.includes(v))x.cidadesHosp.push(v);S.draft=x;rr()},ch.length?'Adicionar outra cidade…':'Digite o nome da cidade…')}
+            ${sug.map(c=>`<button type="button" class="btn small" data-hadd="${esc(c)}">+ ${esc(c)} (destino)</button>`).join('')}</div>
+            ${ch.length?`<div class="ext ext-l">${ch.map(c=>{const lh=linkHotel(c,ent,sai);return `<a class="btn ext-b" href="${lh}" target="_blank" rel="noopener">Hotéis em ${esc(c.split('/')[0])} no Booking.com</a>`}).join('')}</div>`:''}</div>
+          <div class="hoteis"><p class="fd-l">Sugestões de hotel <span class="fd-x">opcional · até 3 opções; cole o link de cada uma se tiver</span></p>${[0,1,2].map(i=>{const h=(d.hoteis||[])[i]||{};return `<div class="hotel"><span class="h-n">${i+1}ª opção</span><input class="field" name="hotelNome" aria-label="Nome do hotel, ${i+1}ª opção" placeholder="Nome do hotel" value="${esc(h.nome||'')}"><input class="field" name="hotelLink" type="url" aria-label="Link do hotel, ${i+1}ª opção" placeholder="Link" value="${esc(h.link||'')}"></div>`}).join('')}</div>`;
+        }
+        qd+=`</div>`;
+      }else qd+=`<p class="note-on">Como todas as demandas são on-line, não há deslocamento nem hospedagem.</p>`;
+    }
+  }
+  const sec=(n,id,t,desc,body,bloq)=>`<section class="st${bloq?' is-bloq':''}" id="st-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${bloq?'Aparece quando a etapa anterior estiver completa.':desc}</p></div>${bloq?'<span class="st-lock" aria-hidden="true">🔒</span>':''}</header>${bloq?'':`<div class="st-b">${body}</div>`}</section>`;
+  return `<div class="nv-top"><h2>Solicitar agenda técnica</h2><p>Preencha uma etapa de cada vez: a próxima aparece quando a anterior estiver completa. O resumo ao lado mostra o que já está pronto e o que falta.</p></div>
   <form class="nv" id="fnova" novalidate><div class="nv-grid"><div class="nv-main">
-   ${sec(1,'quem','Quem está solicitando','Seus dados e a regional que vai receber o atendimento.',quem)}
-   ${sec(2,'dem','A demanda','O que precisa ser feito e sobre quais temas.',dem)}
-   ${sec(3,'qd','Quando e onde','Datas, técnicos, deslocamento e hospedagem.',qd)}
+   ${sec(1,'quem','Quem está solicitando','Seus dados e a regional que vai receber o atendimento.',quem,false)}
+   ${sec(2,'dem','A demanda','Perfil, temas e o que precisa ser feito.',dem,!ok1)}
+   ${sec(3,'qd','Quando e onde','Agenda, datas, técnicos, deslocamento e hospedagem.',qd,!ok2)}
   </div>${resumoNova(d)}</div></form>`;
 }
 
 function lerNova(f){
   const d0=S.draft||{};if(!f)return d0;
   const fd=new FormData(f),g=k=>(fd.get(k)??'').toString().trim(),d={};
-  d.solTipo=g('solTipo');
-  for(const k of ['regional','distrital','gerenteNome','gerenteEmail','gerenteTelefone','objetivo','clientesPrev','urgencia','dataIda','dataInicio','dataFim','dataVolta','transporte','cidadeChegada','horaChegada','vooIda','vooVolta','vooLink','obsTrajeto','cidadeHospedagem','genOpc','aeroporto','trechoFinal','buscaNome','localEncontro','horaSaida','horaBusca'])d[k]=fd.has(k)?g(k):(d0[k]??'');
-  d.perfis=fd.getAll('perfis');
-  const dem=fd.getAll('dem');d.demandas=DEMANDAS.filter(D=>dem.includes(D.k)).map(D=>{const x={k:D.k};D.sub.forEach(s=>{x[s]=(fd.get(`dem_${D.k}_${s}`)||'').toString()});return x});
-  d.tl=fd.getAll('tl');d.tc=fd.getAll('tc');d.swOpc=fd.getAll('swOpc');d.tecPrefs=fd.getAll('tecPrefs');
-  d.agendaOk=fd.has('agendaOk');d.semHosp=fd.has('semHosp');
+  d.solTipo=fd.has('solTipo')?g('solTipo'):(f.querySelector('[name="solTipo"]')?'':(d0.solTipo||''));
+  for(const k of ['regional','distrital','gerenteNome','gerenteEmail','gerenteTelefone','objetivo','clientesPrev','urgencia','dataIda','dataInicio','dataFim','dataVolta','transporte','cidadeChegada','horaChegada','vooLink','obsTrajeto','genOpc','aeroporto','trechoFinal','buscaNome','localEncontro','horaSaida','horaBusca','hospResp']){
+    const el=f.querySelector(`[name="${k}"]`);
+    d[k]=fd.has(k)?g(k):(el&&!el.disabled?'':(d0[k]??''));
+  }
+  const vis=n=>!!f.querySelector(`[name="${n}"]`);
+  d.perfis=vis('perfis')?fd.getAll('perfis'):(d0.perfis||[]);
+  const dem=fd.getAll('dem');d.demandas=vis('dem')?DEMANDAS.filter(D=>dem.includes(D.k)).map(D=>{const x={k:D.k};D.sub.forEach(s=>{x[s]=(fd.get(`dem_${D.k}_${s}`)||'').toString()});return x}):(d0.demandas||[]);
+  d.tl=vis('tl')?fd.getAll('tl'):(d0.tl||[]);d.tc=vis('tc')?fd.getAll('tc'):(d0.tc||[]);d.swOpc=vis('swOpc')?fd.getAll('swOpc'):(d.tl.includes('sw')?(d0.swOpc||[]):[]);
+  if(!d.tl.includes('gen'))d.genOpc='';
+  d.tecPrefs=vis('tecPrefs')?fd.getAll('tecPrefs'):(d0.tecPrefs||[]);
+  d.agendaOk=vis('agendaOk')?fd.has('agendaOk'):!!d0.agendaOk;d.semHosp=vis('semHosp')?fd.has('semHosp'):!!d0.semHosp;
+  d.cidadesHosp=vis('cidadesHosp')||f.querySelector('[data-cb="cbNHosp"]')?fd.getAll('cidadesHosp').map(String):(d0.cidadesHosp||[]);
   const hn=fd.getAll('hotelNome'),hl=fd.getAll('hotelLink');
   d.hoteis=hn.length?[0,1,2].map(i=>({nome:(hn[i]||'').toString().trim(),link:(hl[i]||'').toString().trim()})):(d0.hoteis||[{},{},{}]);
+  /* datas sempre em ordem: se uma data anterior mudou e passou da seguinte, a seguinte é apagada */
+  const ord=soOnline(d)?['dataInicio','dataFim']:['dataIda','dataInicio','dataFim','dataVolta'];
+  for(let i=1;i<ord.length;i++){if(!d[ord[i-1]]||(d[ord[i]]&&d[ord[i]]<d[ord[i-1]]))d[ord[i]]=''}
   return d;
 }
 function bindNova(){
   const f=$('#fnova');if(!f)return;
-  const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc'];
-  const rr=()=>{const y=window.scrollY,a=document.activeElement?.name;render();window.scrollTo(0,y)};
+  const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc','hospResp'];
+  const rr=()=>{const y=window.scrollY,nx=document.activeElement&&f.contains(document.activeElement)?document.activeElement.name:'';render();window.scrollTo(0,y);if(nx){const el=$(`#fnova [name="${nx}"]:not([type=hidden])`);if(el&&el.type!=='radio'&&el.type!=='checkbox')el.focus()}};
   f.addEventListener('change',e=>{
+    if(e.target.id==='calTec'){S.f.ctec=e.target.value;S.f.cdia='';rr();return}
     S.draft=lerNova(f);
     if(e.target.name==='solTipo'){const st=S.draft.solTipo;S.draft={...S.draft,gerenteNome:'',gerenteEmail:'',gerenteTelefone:''};if(st==='reg'&&S.draft.regional){const r=regInfo(S.draft.regional)||{};S.draft.gerenteNome=r.representante||'';S.draft.gerenteEmail=r.email||'';S.draft.gerenteTelefone=r.telefone||''}}
+    if(e.target.name==='dataInicio'&&!S.f.cmes)S.f.cmes='';
     if(reRender.includes(e.target.name)||/^dem_/.test(e.target.name))rr();
+    else if(S._etapas!==etapasNova(S.draft))setTimeout(rr,0);
+    else{const r=$('.rs');if(r)r.outerHTML=resumoNova(S.draft)}
   });
   f.addEventListener('input',e=>{if(e.target.matches('.cb-in'))return;S.draft=lerNova(f)});
-  f.addEventListener('focusout',e=>{if(['cidadeChegada','cidadeHospedagem','aeroporto','buscaNome','gerenteNome','gerenteEmail','gerenteTelefone','objetivo','horaChegada','vooIda','vooVolta','hotelNome'].includes(e.target.name)){S.draft=lerNova(f);const r=$('.rs');if(r){r.outerHTML=resumoNova(S.draft)}if(['cidadeChegada','cidadeHospedagem','aeroporto'].includes(e.target.name))setTimeout(()=>{if(!f.contains(document.activeElement)||document.activeElement===document.body)rr();else{const nx=document.activeElement.name;rr();const el=nx&&$(`#fnova [name="${nx}"]`);if(el)el.focus()}},0)}});
+  f.addEventListener('focusout',e=>{if(['buscaNome','gerenteNome','gerenteEmail','gerenteTelefone','objetivo','horaChegada','hotelNome','localEncontro','horaSaida','horaBusca'].includes(e.target.name)){S.draft=lerNova(f);const r=$('.rs');if(r){r.outerHTML=resumoNova(S.draft)}}});
+  f.addEventListener('click',e=>{
+    const del=e.target.closest('[data-hdel]');if(del){const x=lerNova(f);x.cidadesHosp.splice(+del.dataset.hdel,1);S.draft=x;rr();return}
+    const add=e.target.closest('[data-hadd]');if(add){const x=lerNova(f);if(!x.cidadesHosp.includes(add.dataset.hadd))x.cidadesHosp.push(add.dataset.hadd);S.draft=x;rr()}
+  });
   f.addEventListener('submit',async e=>{
     e.preventDefault();const d=lerNova(f);S.draft=d;const fal=faltasNova(d);
     if(fal.length){const r=$('.rs');if(r)r.outerHTML=resumoNova(d);const err=$('#nerr');err.textContent='Complete os itens da lista para enviar.';err.hidden=false;const alvo=$('#st-'+fal[0][0]);if(alvo)alvo.scrollIntoView({block:'start',behavior:'smooth'});return}
     const b=$('#nsend'),err=$('#nerr');b.disabled=true;b.textContent='Enviando…';
-    const on=soOnline(d),n=diasEntre(d.dataInicio,d.dataFim),desl=precisaDesl(d);
+    const on=soOnline(d),n=diasEntre(d.dataInicio,d.dataFim),desl=precisaDesl(d),al=alertasNova(d).a;
     const doc={v:2,solTipo:d.solTipo,gerenteNome:d.gerenteNome,gerenteEmail:d.gerenteEmail,gerenteTelefone:d.gerenteTelefone,regional:d.regional,distrital:d.distrital||regInfo(d.regional)?.distrital||'',
       perfis:d.perfis,demandas:d.demandas,tipo:d.demandas.map(demandaTxt).join(' · '),temas:temasDe(d),genOpc:d.genOpc||'',swOpc:d.swOpc,objetivo:d.objetivo,clientesPrev:d.clientesPrev,
       urgencia:d.urgencia,tecPrefs:d.tecPrefs,tecPref:d.tecPrefs[0]||'',dataInicio:d.dataInicio,dataFim:d.dataFim,dataSugerida:d.dataInicio,duracao:n===1?'1 dia':n+' dias',agendaConsultada:true,
-      ...(on?{online:true}:{transporte:d.transporte,
-        ...(desl?{dataIda:d.dataIda,dataVolta:d.dataVolta,cidadeChegada:d.cidadeChegada,obsTrajeto:d.obsTrajeto,
+      ...(al.length?{avisosAgenda:al.map(x=>x.replace(/<[^>]+>/g,''))}:{}),
+      ...(on?{online:true}:{transporte:d.transporte,dataIda:d.dataIda,dataVolta:d.dataVolta,
+        ...(desl?{cidadeChegada:d.cidadeChegada,obsTrajeto:d.obsTrajeto,
           ...(d.transporte==='Comercial'?{buscaNome:d.buscaNome,localEncontro:d.localEncontro,horaSaida:d.horaSaida}:{horaChegada:d.horaChegada}),
-          ...(d.transporte==='Aéreo'?{aeroporto:d.aeroporto,vooIda:d.vooIda,vooVolta:d.vooVolta,vooLink:d.vooLink,trechoFinal:d.trechoFinal,...(d.trechoFinal==='Comercial'?{buscaNome:d.buscaNome,horaBusca:d.horaBusca}:{})}:{})}:{}),
-        ...(d.semHosp?{semHospedagem:true}:{cidadeHospedagem:d.cidadeHospedagem,hoteis:(d.hoteis||[]).filter(h=>h.nome)})}),
+          ...(d.transporte==='Aéreo'?{aeroporto:d.aeroporto,vooLink:d.vooLink,trechoFinal:d.trechoFinal,...(d.trechoFinal==='Comercial'?{buscaNome:d.buscaNome,horaBusca:d.horaBusca}:{})}:{})}:{}),
+        ...(d.semHosp?{semHospedagem:true}:{cidadesHospedagem:d.cidadesHosp,cidadeHospedagem:d.cidadesHosp.join(', '),hospResp:d.hospResp,hoteis:(d.hoteis||[]).filter(h=>h.nome)})}),
       status:'Solicitada',criadoEm:Date.now(),atualizadoEm:Date.now(),codigo:'AT-'+Date.now().toString(36).slice(-5).toUpperCase()};
     if(S.uid)doc.criadoPor=S.uid;
-    try{const ref=await S.db.collection(P_SOL).add(doc);S.draft=null;S.enviado=ref.id;render();window.scrollTo(0,0)}
+    try{const ref=await S.db.collection(P_SOL).add(doc);S.draft=null;S.f.cmes='';S.f.cdia='';S.enviado=ref.id;render();window.scrollTo(0,0)}
     catch(x){b.disabled=false;b.textContent='Enviar solicitação';err.textContent=x?.code==='invalid_argument'?'Você não tem permissão para enviar. Peça acesso de Colaborador à gestão.':'Não foi possível enviar agora. Verifique a conexão e tente de novo.';err.hidden=false}
   });
 }
@@ -2947,13 +3327,14 @@ function dlV2(s){
   const hot=(s.hoteis||[]).map((h,i)=>`${i+1}. ${h.nome}${h.link?' — '+h.link:''}`).join('\n');
   return [['Solicitante é',rot],['Telefone do solicitante',s.gerenteTelefone],['Perfil',(s.perfis||[]).join(' e ')],
     ['Período dos atendimentos',s.dataInicio?`${fmtD(s.dataInicio)} a ${fmtD(s.dataFim)}`:''],
-    ['Técnicos de preferência',(s.tecPrefs||[]).length>1?s.tecPrefs.map(tecNome).join(', '):''],['Deslocamento',s.online?'Atendimento on-line':s.transporte?`${({Técnico:'Transporte sob responsabilidade do técnico (a)',Comercial:'Transporte sob responsabilidade da equipe comercial'})[s.transporte]||s.transporte}${s.dataIda?`\nIda ${fmtD(s.dataIda)} e volta ${fmtD(s.dataVolta)}`:''}`:''],
+    ['Técnicos de preferência',(s.tecPrefs||[]).length>1?s.tecPrefs.map(tecNome).join(', '):''],['Deslocamento',s.online?'Atendimento on-line':s.transporte?`${TRANSP_ROT[s.transporte]||s.transporte}${s.dataIda?`\nIda ${fmtD(s.dataIda)} e volta ${fmtD(s.dataVolta)}`:''}`:''],
     ['Quem busca o técnico',s.transporte==='Comercial'&&s.buscaNome?`${s.buscaNome}${s.localEncontro?' · encontro em '+s.localEncontro:''}${s.horaSaida?' · saída às '+s.horaSaida:''}`:''],
     ['Aeroporto de chegada',s.aeroporto],
     ['Do aeroporto ao destino',s.transporte==='Aéreo'&&s.trechoFinal?({Mesma:'O aeroporto já é na cidade do atendimento',Técnico:'Transporte sob responsabilidade do técnico (a)',Comercial:`Equipe comercial busca: ${s.buscaNome||''}${s.horaBusca?' às '+s.horaBusca:''}`})[s.trechoFinal]:''],
     ['Chegar até',s.horaChegada?`${s.horaChegada} em ${s.cidadeChegada||''}`:''],
-    ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo',s.vooLink],['Observações do trajeto',s.obsTrajeto],
-    ['Hospedagem',s.semHospedagem?'Não precisa':s.cidadeHospedagem?`${s.cidadeHospedagem}${hot?'\n'+hot:''}`:''],
+    ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo sugerido',s.vooLink],['Observações do trajeto',s.obsTrajeto],
+    ['Hospedagem',s.semHospedagem?'Não precisa':s.cidadeHospedagem?`${s.cidadeHospedagem}${s.hospResp?` (${HOSP_ROT[s.hospResp]||s.hospResp})`:''}${hot?'\n'+hot:''}`:''],
+    ['Pontos de atenção na agenda (no envio)',(s.avisosAgenda||[]).join('\n')],
     ['Agenda consultada pelo solicitante',s.agendaConsultada?'Sim':'']];
 }
 
@@ -3024,7 +3405,7 @@ render();
     db.doc('bases/integra').onSnapshot(d=>{S.integra=d.exists?d.data():null;S.integraIx=S.integra?indexar(S.integra.lista):null;render()},()=>{});
   }
   db.doc('cad/pessoas').onSnapshot(d=>{S.gp=(d.exists?d.data():{}).gestoresPasta||[];if(S.tab==='nova')render()},()=>{});
-  db.doc('cad/ocupacao').onSnapshot(d=>{S.ocup=d.exists?d.data():null;if(S.tab==='disp')render()},()=>{});
+  db.doc('cad/ocupacao').onSnapshot(d=>{S.ocup=d.exists?d.data():null;if(S.tab==='disp')render();else if(S.tab==='nova'&&document.getElementById('calNova')){const ae=document.activeElement;if(!ae||!ae.closest||!ae.closest('#fnova')||!/^(INPUT|TEXTAREA)$/.test(ae.tagName)||['checkbox','radio'].includes(ae.type)){const y=window.scrollY;render();window.scrollTo(0,y)}}},()=>{});
   db.doc(P_EST).onSnapshot(d=>{const x=d.exists?d.data():{};S.reg=x.regionais||[];S.dist=x.distritais||[];S.loaded.reg=1;onData()},()=>{S.loaded.reg=1;render();toast('Falha ao sincronizar. Recarregue a página.')});
   db.doc(P_CFG).onSnapshot(d=>{S.cfg=d.exists?d.data():{};S.loaded.cfg=1;render()},()=>{S.loaded.cfg=1;render()});
 })();

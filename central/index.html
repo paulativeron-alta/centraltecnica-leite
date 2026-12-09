@@ -737,6 +737,13 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .termos-l{margin:0;padding-left:20px;display:grid;gap:8px;font-size:.9rem;line-height:1.45;color:var(--ink)}
 .termos-l b{font-weight:600}
 .termos>.ch{justify-self:start}
+.lemb-off{padding:12px 14px;border-radius:10px;background:#fff8e1;border:1px solid #ecd27a;border-left:4px solid #c99a06;font-size:.92rem}
+.lemb-regras{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:14px}
+.lemb-regras h3{margin:0 0 4px;font-size:1rem}
+.lemb-regras p{margin:0;color:var(--muted);font-size:.9rem;line-height:1.45}
+.linkish{appearance:none;border:0;background:none;padding:0;font:inherit;font-weight:600;color:var(--accent);cursor:pointer;text-align:left}
+@media(max-width:700px){.lemb-regras{grid-template-columns:1fr}}
+.f .opts label,.opts label{display:flex!important;flex-direction:row;align-items:center;grid-template-columns:none}
 
 </style>
 </head>
@@ -836,7 +843,7 @@ function etapa(s){
 }
 const ETAPAS=['Solicitada','Agendada','Relatório pendente','Concluída','Não agendada','Cancelada'];
 const MOT_NAOAG=['Sem técnico disponível no período','Fora dos objetivos da equipe técnica','Solicitação duplicada','Outro motivo'];
-const MOT_TROCA=['Técnico sugerido sem agenda no período','Outro técnico mais indicado para o tema','Outro motivo'];
+const MOT_TROCA=['Técnico sugerido sem agenda no período','Outro técnico mais indicado para o tema ou localidade','Outro motivo'];
 const encerrada=s=>s.status==='Cancelada'||s.status==='Não agendada';
 const stCls=e=>e==='Relatório pendente'?'st-Pendente':e==='Não agendada'?'st-NaoAg':'st-'+e;
 const atrasoRel=s=>{const fim=s.agendamento?.fim||s.agendamento?.inicio;return fim?difDias(fim,hoje())-cfg().prazoRel:0};
@@ -1754,11 +1761,13 @@ function openSol(id,modo){
   let corpo='';
   if(modo==='agendar')corpo=formAgendar(s);
   else if(modo==='naoag')corpo=`<div class="box"><b>Não agendar esta solicitação</b><form class="f" id="fnaoag" data-id="${s.id}" novalidate><fieldset class="full"><legend>Motivo <span class="req">*</span></legend><div class="opts">${MOT_NAOAG.map((m,i)=>`<label><input type="radio" name="motivo" id="na_${i}" value="${m}"> ${m}</label>`).join('')}</div></fieldset><label class="full">Observação para o solicitante<textarea class="field" id="na_obs" name="obs" placeholder="Ex.: sugerimos remarcar para a segunda quinzena de novembro."></textarea></label>${chkEmail()}<p class="ferr" id="naerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn primary" type="submit">Confirmar</button></div></div></form></div>`;
+  else if(modo==='desagendar')corpo=`<div class="box"><b>Voltar para aguardando agendamento</b><p class="aviso-canc">O aceite e o agendamento com ${esc(tecNome(s.agendamento?.tecnicoId))} (${fmtD(s.agendamento?.inicio)}${s.agendamento?.fim&&s.agendamento.fim!==s.agendamento.inicio?' a '+fmtD(s.agendamento.fim):''}) serão desfeitos. A solicitação volta para a lista de pedidos aguardando agendamento, e a visita sai da agenda do técnico. Nenhum e-mail é enviado.</p><form class="f" id="fdesag" data-id="${s.id}" novalidate><label class="full">Motivo (opcional)<textarea class="field" id="dg_motivo" name="motivo" placeholder="Ex.: aceite feito por engano"></textarea></label><p class="ferr" id="dgerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn primary" type="submit">Confirmar</button></div></div></form></div>`;
   else if(modo==='cancelar')corpo=`<div class="box"><b>Cancelar esta solicitação</b>${s.relatorio?'<p class="aviso-canc">Esta solicitação já tem relatório. Ao cancelar, o relatório deixa de contar nos indicadores, mas fica guardado aqui. Se for engano, use <b>Reabrir</b> para voltar como estava.</p>':''}<form class="f" id="fcanc" data-id="${s.id}" novalidate><fieldset class="full"><legend>Cancelamento por necessidade de quem? <span class="req">*</span></legend><div class="opts">${ORIGENS.map((o,i)=>`<label><input type="radio" name="origem" id="xo_${i}" value="${o}"> ${o}</label>`).join('')}</div></fieldset><label class="full">Motivo <span class="req">*</span><textarea class="field" id="x_motivo" name="motivo"></textarea></label>${s.relatorio?'':chkEmail(s.agendamento?.tecnicoId?'Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico':'')}<p class="ferr" id="xerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn danger" type="submit">Confirmar cancelamento</button></div></div></form></div>`;
   else{
     const ac=[];
     if(gest&&e==='Solicitada')ac.push(`<button class="btn primary" type="button" data-act="agendar" data-id="${s.id}">Dar aceite e agendar</button>`,`<button class="btn" type="button" data-act="naoag" data-id="${s.id}">Não agendar</button>`);
     if(gest&&(e==='Agendada'||e==='Relatório pendente'))ac.push(`<button class="btn" type="button" data-act="agendar" data-id="${s.id}">Reagendar</button>`);
+    if(gest&&(e==='Agendada'||e==='Relatório pendente')&&!s.relatorio?.enviadoEm)ac.push(`<button class="btn" type="button" data-act="desagendar" data-id="${s.id}">Voltar para aguardando agendamento</button>`);
     if((souTec||gest)&&(e==='Relatório pendente'||(e==='Agendada'&&hoje()>=a.inicio)))ac.push(`<button class="btn primary" type="button" data-act="relatorio" data-id="${s.id}">Preencher relatório</button>`);
     if((souTec||gest)&&e==='Concluída')ac.push(`<button class="btn" type="button" data-act="relatorio" data-id="${s.id}">${r?.enviadoEm?'Editar relatório':'Preencher relatório'}</button>`);
     if(gest&&r?.acaoGestao&&!r?.acaoVista)ac.push(`<button class="btn" type="button" data-act="acaovista" data-id="${s.id}">Marcar ação como tratada</button>`);
@@ -1852,7 +1861,7 @@ document.addEventListener('click',async e=>{
    case'fechar':return closeSheet();
    case'perfil':return openPerfil();
    case'ver':return openSol(id);
-   case'agendar':case'cancelar':case'naoag':return openSol(id,a);
+   case'agendar':case'cancelar':case'naoag':case'desagendar':return openSol(id,a);
    case'relatorio':return openRelatorio(id);
    case'outra':S.enviado=null;render();return;
    case'cad':return openCad(t.dataset.tipo,id);
@@ -1913,6 +1922,10 @@ document.addEventListener('submit',async e=>{
   if(f.id==='fnaoag'){const id=f.dataset.id,err=$('#naerr'),mot=new FormData(f).get('motivo'),obs=f.elements.obs.value.trim();
     if(!mot)return erro(err,'Escolha o motivo.');if(mot==='Outro motivo'&&!obs)return erro(err,'Descreva o motivo na observação.');
     try{await S.db.collection(P_SOL).doc(id).update({status:'Não agendada',naoAg:{motivo:mot,obs,em:Date.now(),por:S.uid||null},emailEnviadoEm:null,atualizadoEm:Date.now()});await posAcao(id,{...byId(S.sol,id),status:'Não agendada',naoAg:{motivo:mot,obs,em:Date.now()}},f,'Solicitação marcada como não agendada')}catch(x){erro(err,'Não foi possível salvar.')}return}
+  if(f.id==='fdesag'){const id=f.dataset.id,s0=byId(S.sol,id),err=$('#dgerr'),m=f.elements.motivo.value.trim();
+    const hist=[...(s0.agendamentosDesfeitos||[]),{em:Date.now(),por:S.uid||null,motivo:m,agendamento:s0.agendamento||null}];
+    try{await S.db.collection(P_SOL).doc(id).update({status:'Solicitada',agendamento:null,agendamentosDesfeitos:hist,emailEnviadoEm:null,atualizadoEm:Date.now()});closeSheet();render();toast('A solicitação voltou para aguardando agendamento')}
+    catch(x){erro(err,'Não foi possível desfazer o agendamento. Verifique a conexão.')}return}
   if(f.id==='fcanc'){const id=f.dataset.id,m=f.elements.motivo.value.trim(),err=$('#xerr'),og=new FormData(f).get('origem');
     if(!og)return erro(err,'Informe se o cancelamento foi por necessidade da equipe técnica ou comercial.');
     if(!m)return erro(err,'Escreva o motivo do cancelamento.');
@@ -2245,8 +2258,8 @@ function tinicio(){
 
 /* ---------- 1. Solicitações ---------- */
 function gsol(){
-  const sub=S.sub.gsol==='ind'?'ind':'acomp';
-  return titulo(1,'Solicitações','Acompanhe cada pedido até o relatório e veja os indicadores das solicitações.')+subnav('gsol',[['acomp','Acompanhamento'],['ind','Indicadores']])+(sub==='acomp'?gsolAcomp():gsolInd());
+  const sub=['ind','lemb'].includes(S.sub.gsol)?S.sub.gsol:'acomp';
+  return titulo(1,'Solicitações','Acompanhe cada pedido até o relatório e veja os indicadores das solicitações.')+subnav('gsol',[['acomp','Acompanhamento'],['ind','Indicadores'],['lemb','Lembretes automáticos']])+(sub==='acomp'?gsolAcomp():sub==='lemb'?gsolLemb():gsolInd());
 }
 const ESTAG=[['Todas','Todas','solicitações','var(--accent)'],['Solicitada','Aguardando agendamento','aguardando aceite e agendamento','var(--s-sol)'],['Agendada','Agendadas','atendimentos agendados','var(--s-ag)'],['Relatório pendente','Realizadas','atendimentos realizados, sem relatório','var(--c3)'],['Concluída','Concluídas','atendimentos concluídos, com relatório','var(--s-ok)']];
 function noPeriodoA(s){if(S.f.aper==='tudo')return true;const d=tsDia(s.criadoEm),h=hoje();const ini=S.f.aper==='ano'?h.slice(0,4)+'-01-01':S.f.aper==='mes'?h.slice(0,8)+'01':addDias(h,-(+S.f.aper)+1);return d>=ini}
@@ -2771,6 +2784,31 @@ async function posAcao(id,obj,f,msg){
 window.__central={get S(){return S},openSol:(...a)=>openSol(...a),etapa:s=>etapa(s),agVisitas:()=>agVisitas(),dispensaRel:s=>dispensaRel(s)};
 
 document.addEventListener('change',e=>{if(e.target.id==='ford'){S.f.ord=e.target.value;S.f.lim=60;render()}});
+
+/* ================= Lembretes automáticos (prévia; o envio é feito pelo servidor quando for ligado) ================= */
+const LEMB_PRAZO_REL=7,LEMB_ANTEC=7;
+function lembPrevia(){
+  const hj=hoje(),seg=(()=>{let d=hj;for(let i=0;i<7;i++){if(new Date(d+'T12:00').getDay()===1)return d;d=addDias(d,1)}return d})();
+  const ativa=s=>s.status!=='Cancelada'&&s.status!=='Não agendada'&&s.agendamento?.tecnicoId&&s.agendamento?.inicio&&!s.relatorio?.enviadoEm;
+  const antes=S.sol.filter(s=>ativa(s)&&s.agendamento.inicio>hj&&difDias(hj,s.agendamento.inicio)<=LEMB_ANTEC+7).map(s=>{
+    const a=s.agendamento,t=byId(S.tec,a.tecnicoId)||{},r=regInfo(s.regional)||{},di=distInfo(s.distrital||r.distrital)||{};
+    const envio=addDias(a.inicio,-LEMB_ANTEC)<=hj?addDias(hj,1):addDias(a.inicio,-LEMB_ANTEC);
+    return{s,envio,para:t.email||'',nome:t.nome||tecNome(a.tecnicoId),cc:[r.email,di.email].filter(Boolean)}}).sort((x,y)=>x.envio<y.envio?-1:1);
+  const porTec={};
+  S.sol.forEach(s=>{if(!ativa(s)||s.status==='Concluída'||(typeof dispensaRel==='function'&&(()=>{const a=s.agendamento,fim=a.fim||a.inicio;return String(a.inicio).startsWith('2026')&&(ehOnline(s)||SEM_REL_2026.includes(a.tecnicoId))})()))return;
+    const fim=s.agendamento.fim||s.agendamento.inicio,atr=difDias(fim,seg)-LEMB_PRAZO_REL;if(atr<0)return;(porTec[s.agendamento.tecnicoId]=porTec[s.agendamento.tecnicoId]||[]).push({s,atr})});
+  return{seg,antes,rel:Object.entries(porTec).map(([id,l])=>({id,t:byId(S.tec,id)||{},l})).sort((a,b)=>b.l.length-a.l.length)};
+}
+function gsolLemb(){
+  const P=lembPrevia(),ddm=x=>fmtD(x).slice(0,5);
+  return `<section class="panel lemb-st"><div class="lemb-off"><b>Desligados.</b> Nenhum e-mail automático está sendo enviado. Esta página mostra o que <i>seria</i> enviado, para você conferir antes de ligar.</div>
+   <div class="lemb-regras"><div><h3>1 semana antes do atendimento</h3><p>Um e-mail ao técnico, com cópia para o regional e o distrital, com período, local, demanda, temas e contato do solicitante. Se o agendamento for feito com menos de 1 semana, o lembrete vai no dia seguinte ao aceite.</p></div>
+   <div><h3>Toda segunda-feira: relatórios em atraso</h3><p>O prazo do relatório é de ${LEMB_PRAZO_REL} dias depois do fim do atendimento. Passado o prazo, o técnico recebe toda segunda-feira um e-mail com a lista do que falta, com cópia para a gestão, até entregar.</p></div></div></section>
+  <section class="panel"><h3>Lembretes de atendimento nas próximas 2 semanas<span class="hint num">${P.antes.length}</span></h3>
+   ${P.antes.length?`<div class="tablewrap"><table><thead><tr><th>Envio</th><th>Atendimento</th><th>Para (técnico)</th><th>Cópia</th></tr></thead><tbody>${P.antes.map(x=>`<tr><td class="num">${ddm(x.envio)}</td><td><button class="linkish" type="button" data-act="ver" data-id="${x.s.id}">${esc(x.s.regional||'')}</button><br><small class="muted">${fmtD(x.s.agendamento.inicio)}${x.s.agendamento.fim&&x.s.agendamento.fim!==x.s.agendamento.inicio?' a '+fmtD(x.s.agendamento.fim):''}</small></td><td>${esc(x.nome)}<br><small class="muted">${esc(x.para||'sem e-mail cadastrado')}</small></td><td><small>${x.cc.map(esc).join('<br>')||'—'}</small></td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nenhum atendimento agendado nas próximas 2 semanas.</p>'}</section>
+  <section class="panel"><h3>Relatórios em atraso na segunda-feira, ${ddm(P.seg)}<span class="hint num">${P.rel.reduce((n,x)=>n+x.l.length,0)}</span></h3>
+   ${P.rel.length?`<div class="tablewrap"><table><thead><tr><th>Técnico</th><th>Relatórios</th><th>Maior atraso</th></tr></thead><tbody>${P.rel.map(x=>`<tr><td>${esc(x.t.nome||x.id)}<br><small class="muted">${esc(x.t.email||'sem e-mail cadastrado')}</small></td><td class="num">${x.l.length}</td><td class="num">${Math.max(...x.l.map(y=>y.atr))} dias</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nenhum relatório em atraso.</p>'}</section>`;
+}
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

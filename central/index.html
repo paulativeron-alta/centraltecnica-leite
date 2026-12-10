@@ -861,6 +861,17 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pipe-c b{color:#e8eef8}:root:not([data-theme="light"]) .pipe-c:first-child{background:color-mix(in srgb,#fff 4%,var(--surface))}}
 @media (max-width:820px){.pipe{border-radius:12px}.pipe-c{min-width:130px}}
 
+/* ===== Fora do fluxo: chips com contador (10/12) ===== */
+.pipe-x{gap:8px;margin:2px 0 18px;padding:10px 12px;border:1px dashed var(--line);border-radius:12px;background:color-mix(in srgb,var(--alta) 3%,transparent)}
+.pipe-x .px-l{font-size:.8rem;font-weight:600;color:var(--muted);margin-right:6px}
+.pxc{display:inline-flex;align-items:center;gap:8px;padding:5px 6px 5px 12px;border:1px solid var(--line);border-radius:999px;background:var(--surface);color:var(--ink,inherit);font:inherit;font-size:.86rem;font-weight:500;cursor:pointer}
+.pxc .num{min-width:28px;padding:2px 8px;border-radius:999px;background:color-mix(in srgb,var(--alta) 10%,var(--surface));color:var(--alta-deep);font-weight:700;text-align:center}
+.pxc:hover{border-color:var(--alta)}
+.pxc[aria-pressed="true"]{background:var(--alta-deep);border-color:var(--alta-deep);color:#fff}
+.pxc[aria-pressed="true"] .num{background:var(--gold);color:var(--alta-deep)}
+.pxc:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pxc .num{color:#e8eef8}}
+
 </style>
 </head>
 <body>
@@ -2457,7 +2468,7 @@ function gsolAcomp(){
   const lim=S.f.lim||60;
   const P=painelPartes();
   return `<div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
-  <div class="pipe-x">${[['Não agendada','Não agendadas'],['Cancelada','Canceladas'],['Remarcada','Remarcadas']].map(([k,t])=>`<button type="button" class="linkbtn" data-st="${k}" aria-pressed="${S.f.st===k}">${t}: <b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
+  <div class="pipe-x"><span class="px-l">Fora do fluxo</span>${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
   ${filtrosGest(false,true)}
   <div class="filters"><div class="seg" role="group" aria-label="Pedidos feitos">${[['tudo','Todo o período'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['mes','Este mês'],['ano','Este ano']].map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${S.f.aper===k}">${t}</button>`).join('')}</div>
    <input class="field" id="fq" type="search" placeholder="Buscar por representante, tema, cidade, técnico ou código" value="${esc(S.f.q)}"></div>
@@ -3024,7 +3035,7 @@ function rlista(){
   return `<div class="bar"><h2>Minhas solicitações</h2>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:""}</div>
   ${escopo?`<div class="filters">${escopo}</div>`:''}
   <div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
-  <div class="pipe-x">${[['Não agendada','Não agendadas'],['Cancelada','Canceladas'],['Remarcada','Remarcadas']].map(([k,t])=>`<button type="button" class="linkbtn" data-st="${k}" aria-pressed="${S.f.st===k}">${t}: <b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-rlimpar="1">✕ Limpar filtros</button>':''}</div>
+  <div class="pipe-x"><span class="px-l">Fora do fluxo</span>${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-rlimpar="1">✕ Limpar filtros</button>':''}</div>
   <div class="filters r-filtros">${fReg}${fTec}${fTema}</div>
   <div class="filters"><div class="seg" role="group" aria-label="Pedidos feitos">${[['tudo','Todo o período'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['mes','Este mês'],['ano','Este ano']].map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${(S.f.aper||'tudo')===k}">${t}</button>`).join('')}</div>
    <input class="field" id="fq" type="search" placeholder="Buscar por solicitante, tema, cidade, técnico ou código" value="${esc(S.f.q||'')}"></div>

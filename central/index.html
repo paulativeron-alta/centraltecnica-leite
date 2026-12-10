@@ -3414,7 +3414,7 @@ function nova(){
       qd+=`<div class="blk dts"><h4 class="blk-t">Datas</h4><p class="dts-nota"><b>Preencha na ordem, da primeira à última data.</b> Sempre que possível, programe os deslocamentos e os atendimentos de segunda a sexta-feira, durante o dia, evitando viagens à noite e nos fins de semana.</p>
         <div class="dts-g">${seq.map(([k,l,mn,dis,dc],i)=>dt(k,l,mn,dis,dc,i+1)).join('')}</div>
         ${al.length?`<div class="aten" role="alert"><b>Atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
-        ${(d.dataIda||d.dataInicio)&&(d.dataIda||d.dataInicio)<hoje()?`<p class="dts-info"><b>Datas anteriores a hoje.</b> Este pedido vai registrar um atendimento que já ocorreu. Preencha normalmente para formalizar à gestão técnica.</p>`:''}
+        ${(d.dataIda||d.dataInicio)&&(d.dataIda||d.dataInicio)<hoje()?`<p class="dts-info"><b>Datas anteriores a hoje.</b> Este pedido vai registrar um atendimento que já ocorreu. Preencha normalmente para formalizá-lo junto à gestão técnica.</p>`:''}
         ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;
       if(!on){
         qd+=`<div class="blk"><h4 class="blk-t">Deslocamento</h4>`+grupo('Como o técnico vai chegar',true,`<div class="chs chs-3">${TRANSP.map(([v,l,x])=>chx('radio','transporte',v,l,d.transporte===v,x)).join('')}</div>`);

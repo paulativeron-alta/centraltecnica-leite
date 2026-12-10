@@ -833,6 +833,33 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .cdd-o.is-on .ch-box{border-color:var(--sel);background:var(--sel)}
 .cdd-o.is-on .ch-box::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
 .cdd-o:has(input:focus-visible){outline:3px solid var(--sel);outline-offset:-2px}
+/* ===== Acompanhamento: etapas e linha do tempo nas cores da Alta (10/12) ===== */
+.pipe{gap:0;border:1px solid var(--line);border-radius:16px;background:var(--surface);overflow:hidden;padding:0;margin-bottom:10px;box-shadow:0 8px 24px -20px rgba(7,20,39,.45)}
+.pipe-seta{display:none}
+.pipe-c{border:0;border-radius:0;border-left:1px solid var(--line);border-top:0;padding:16px 18px 14px;background:transparent;position:relative;gap:4px;min-width:150px}
+.pipe-c:first-child{border-left:0;background:color-mix(in srgb,var(--alta-deep) 5%,var(--surface))}
+.pipe-c:not(:first-child)::after{content:"";position:absolute;left:-7px;top:50%;width:12px;height:12px;border-top:1px solid var(--line);border-right:1px solid var(--line);background:var(--surface);transform:translateY(-50%) rotate(45deg);z-index:1}
+.pipe-c .pipe-l{min-height:2.6em;font-size:.86rem;font-weight:600;color:var(--muted)}
+.pipe-c b{color:var(--alta-deep);font-size:2rem}
+.pipe-c small{font-size:.76rem}
+.pipe-c:hover{background:color-mix(in srgb,var(--alta) 6%,var(--surface))}
+.pipe-c[aria-pressed="true"]{background:var(--alta-deep);box-shadow:none;border-color:var(--line)}
+.pipe-c[aria-pressed="true"] .pipe-l{color:var(--gold)}
+.pipe-c[aria-pressed="true"] b{color:#fff}
+.pipe-c[aria-pressed="true"] small{color:#c9d5e8}
+.pipe-c[aria-pressed="true"]::before{content:"";position:absolute;left:0;right:0;bottom:0;height:3px;background:var(--gold)}
+.pipe-c[aria-pressed="true"]+.pipe-c::after,.pipe-c[aria-pressed="true"]::after{display:none}
+.pipe-c:focus-visible{outline:3px solid var(--gold);outline-offset:-3px}
+.pipe-x .linkbtn{color:var(--alta)}
+/* linha do tempo de cada solicitação */
+.tl li.ok i{background:var(--alta);border-color:var(--alta)}
+.tl li.ok:not(:first-child)::before{background:var(--alta)}
+.tl li.cur i{border-color:var(--gold);background:#fff;box-shadow:0 0 0 3px color-mix(in srgb,var(--gold) 35%,transparent)}
+.tl li.cur:not(:first-child)::before{background:linear-gradient(90deg,var(--alta),var(--gold))}
+.trows{border-radius:16px}
+.trow .t{color:var(--alta-deep)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .pipe-c b{color:#e8eef8}:root:not([data-theme="light"]) .pipe-c:first-child{background:color-mix(in srgb,#fff 4%,var(--surface))}}
+@media (max-width:820px){.pipe{border-radius:12px}.pipe-c{min-width:130px}}
 
 </style>
 </head>
@@ -2974,6 +3001,40 @@ document.addEventListener('click',async e=>{
   const d=e.target.closest?.('[data-bdesf]');if(d){try{await S.db.collection(P_BANCO).doc(d.dataset.bdesf).update({status:'A compensar',compensadoEm:null,atualizadoEm:Date.now()})}catch(_){}}
 });
 
+/* ================= Distritais e Regionais: acompanhamento no mesmo formato da gestão (10/12) ================= */
+function rlista(){
+  const em=String(ALTA.usuario()?.email||S.perfil?.email||'').toLowerCase();
+  const own=s=>(S.uid&&s.criadoPor===S.uid)||(em&&String(s.gerenteEmail||'').toLowerCase()===em);
+  const dist=papelPlat()==='distrital',rs=S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais();
+  if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}
+  let base=S.gestor?S.sol:S.f.rtodas?S.sol.filter(s=>rs.includes(s.regional)||own(s)):S.sol.filter(own);
+  if(S.f.rreg)base=base.filter(s=>s.regional===S.f.rreg);
+  if(S.f.rtec)base=base.filter(s=>(s.agendamento?.tecnicoId||s.tecPref||(s.tecPrefs||[])[0])===S.f.rtec||(!s.agendamento&&(s.tecPrefs||[]).includes(S.f.rtec)));
+  if(S.f.rtema)base=base.filter(s=>(s.temas||[]).includes(S.f.rtema));
+  base=base.filter(noPeriodoA);
+  const remarc=s=>(s.reagendamentos||[]).length>0;
+  let l;if(S.f.st==='Remarcada'){S.f.st='Todas';l=filtroLista(base).filter(remarc);S.f.st='Remarcada'}else l=filtroLista(base);
+  const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:base.filter(s=>etapa(s)===k).length;
+  const temFiltro=!!(S.f.rreg||S.f.rtec||S.f.rtema||S.f.q||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
+  l=ordenarAcomp(l);S.listaAcomp=l;const lim=S.f.lim||60;
+  const escopo=S.gestor?'':`<div class="seg" role="group" aria-label="Quais solicitações"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${!!S.f.rtodas}">${dist||rs.length>1?'Todas as regionais':'Toda a regional '+esc(rs[0]||'')}</button></div>`;
+  const fReg=(S.gestor||rs.length>1)&&(S.gestor||S.f.rtodas)?cb('cbRRegs',{kind:'rregs',value:S.f.rreg||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rreg=v;render()}}):'';
+  const fTec=cb('cbRTec',{kind:'tec',value:S.f.rtec?tecNome(S.f.rtec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.rtec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}});
+  const fTema=cb('cbRTema',{kind:'tema',value:S.f.rtema||'',allLabel:'Todos os temas',placeholder:'Temas · procurar…',onPick:v=>{S.f.rtema=v;render()}});
+  return `<div class="bar"><h2>Minhas solicitações</h2>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:""}</div>
+  ${escopo?`<div class="filters">${escopo}</div>`:''}
+  <div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
+  <div class="pipe-x">${[['Não agendada','Não agendadas'],['Cancelada','Canceladas'],['Remarcada','Remarcadas']].map(([k,t])=>`<button type="button" class="linkbtn" data-st="${k}" aria-pressed="${S.f.st===k}">${t}: <b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-rlimpar="1">✕ Limpar filtros</button>':''}</div>
+  <div class="filters r-filtros">${fReg}${fTec}${fTema}</div>
+  <div class="filters"><div class="seg" role="group" aria-label="Pedidos feitos">${[['tudo','Todo o período'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['mes','Este mês'],['ano','Este ano']].map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${(S.f.aper||'tudo')===k}">${t}</button>`).join('')}</div>
+   <input class="field" id="fq" type="search" placeholder="Buscar por solicitante, tema, cidade, técnico ou código" value="${esc(S.f.q||'')}"></div>
+  ${base.length||S.sol.length?`<div class="lista-ctl"><label class="ord-l">Ordenar por <select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><span class="muted num">${l.length} ${l.length===1?'solicitação':'solicitações'} na lista</span><button class="btn small" type="button" data-act="exportxl" ${l.length?'':'disabled'}>⬇ Exportar para Excel</button></div>`:''}
+  ${l.length?`<section class="panel trows">${l.slice(0,lim).map(x=>linhaAcomp(x).replace(/>Chegou</g,'>Aguardando agendamento<')).join('')}${l.length>lim?`<button class="btn small" type="button" data-act="mais" style="margin-top:10px">Mostrar mais ${Math.min(60,l.length-lim)} de ${l.length-lim}</button>`:''}</section>`:`<div class="empty"><b>${base.length?'Nada com esses filtros':'Nenhuma solicitação ainda'}</b><p>${base.length?'Tente limpar os filtros.':'Use "Solicitar agenda" para pedir um atendimento da equipe técnica.'}</p></div>`}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rlimpar]');if(b){Object.assign(S.f,{rreg:'',rtec:'',rtema:'',q:'',aper:'tudo',st:'Todas'});render()}});
+
+try{if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}}catch(_){}
+
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';
 const SOL_TIPOS=[['gp','Gestor ou Assessor de Pasta'],['tec','Técnico'],['reg','Distrital e Regional']];
@@ -3228,6 +3289,8 @@ cbOptions=(base=>c=>{
   if(c.kind==='tecSol'){const gp=new Set((S.gp||[]).map(g=>String(g.email||'').toLowerCase()).filter(Boolean)),gn=new Set((S.gp||[]).map(g=>norm(g.nome)));
     return sortN(S.tec).filter(t=>!gp.has(String(t.email||'').toLowerCase())&&!gn.has(norm(t.nome))).map(t=>({v:t.nome,l:t.nome,s:t.cidadeBase||''}))}
   if(c.kind==='cid')return S.cidades||[];
+  if(c.kind==='rregs')return (S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais()).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
+  if(c.kind==='tema')return [...new Set(S.sol.flatMap(x=>x.temas||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>({v:n,l:n,s:''}));
   if(c.kind==='aero')return AEROPORTOS;
   return base(c);
 })(cbOptions);

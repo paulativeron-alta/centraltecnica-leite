@@ -3427,11 +3427,11 @@ function nova(){
           if(tp==='Técnico'){const lr=linkRota(orig,d.cidadeChegada);
             qd+=`<div class="row2">${cidDest('Cidade de destino')}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no dia da ida.')}</div>
             <div class="ext">${saida}<a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>
-            ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Estrada de terra, pedágio, ponto de referência…"'))}`}
+            ${fd('n_obsTrajeto','Observações do deslocamento',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Estrada de terra, pedágio, ponto de referência…"'),'Opcional.')}`}
           if(tp==='Comercial'){
             qd+=busca('Quem vai buscar o técnico',fd('n_localEncontro','Local de encontro',true,inp('localEncontro',d.localEncontro||orig,'placeholder="Ex.: Uberaba/MG, posto na saída da cidade"')))
               +`<div class="row2">${fd('n_horaSaida','Horário de saída',true,inp('horaSaida',d.horaSaida,'type="time"'))}${cidDest('Cidade de destino')}</div>
-              ${fd('n_obsTrajeto','Observações do trajeto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Telefone de quem busca, ponto de referência…"'))}`}
+              ${fd('n_obsTrajeto','Observações do deslocamento',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Telefone de quem busca, ponto de referência…"'),'Opcional.')}`}
           if(tp==='Aéreo'){const ai=aeroInfo(d.aeroporto),lv=linkVoo(orig,ai?`${aeroCidade(d.aeroporto)} (${ai.iata})`:d.aeroporto,d.dataIda,d.dataVolta);
             qd+=`<div class="row2">${fd('cbNAer','Aeroporto de chegada',true,cb('cbNAer',{kind:'aero',name:'aeroporto',value:d.aeroporto,placeholder:'Digite a cidade ou o nome do aeroporto…',onPick:()=>{S.draft=lerNova($('#fnova'));rr()}}),'Procure pela cidade, pelo nome ou pela sigla (ex.: Uberlândia, Confins, UDI).')}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no local do atendimento.')}</div>
             <div class="ext">${saida}<a class="btn ext-b${lv?'':' is-off'}" ${lv?`href="${lv}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Pesquisar voos no Google Flights</a>${lv?'':'<span class="fd-h">Escolha o aeroporto para gerar a pesquisa.</span>'}</div>
@@ -3545,7 +3545,7 @@ function dlV2(s){
     ['Aeroporto de chegada',s.aeroporto],
     ['Do aeroporto ao destino',s.transporte==='Aéreo'&&s.trechoFinal?({Mesma:'O aeroporto já é na cidade do atendimento',Técnico:'Transporte sob responsabilidade do técnico (a)',Comercial:`Equipe comercial busca: ${s.buscaNome||''}${s.horaBusca?' às '+s.horaBusca:''}`})[s.trechoFinal]:''],
     ['Chegar até',s.horaChegada?`${s.horaChegada} em ${s.cidadeChegada||''}`:''],
-    ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo sugerido',s.vooLink],['Observações do trajeto',s.obsTrajeto],
+    ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo sugerido',s.vooLink],['Observações do deslocamento',s.obsTrajeto],
     ['Hospedagem',s.semHospedagem?'Não precisa':s.cidadeHospedagem?`${s.cidadeHospedagem}${s.hospResp?` (${HOSP_ROT[s.hospResp]||s.hospResp})`:''}${hot?'\n'+hot:''}`:''],
     ['Atenção na agenda (no envio)',(s.avisosAgenda||[]).join('\n')],
     ['Agenda consultada pelo solicitante',s.agendaConsultada?'Sim':''],['Termos e condições',s.termosAceitos?'Aceitos pelo solicitante':'']];

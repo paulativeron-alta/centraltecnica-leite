@@ -810,6 +810,29 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .bh-comp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
 .bh-comp .field{width:150px}
 .ok-t{color:#1d7a46}
+.cal-quem{display:grid;gap:8px}
+.cal-tecs{display:flex;flex-wrap:wrap;gap:6px}
+.ctec{appearance:none;font:inherit;font-size:.88rem;padding:7px 12px;border-radius:999px;border:1.5px solid var(--line);background:var(--surface);color:var(--ink);cursor:pointer;min-height:36px}
+.ctec:hover{border-color:var(--sel)}
+.ctec.is-on{background:var(--alta-deep,#17305C);border-color:var(--alta-deep,#17305C);color:#fff;font-weight:600}
+.ctec:focus-visible{outline:3px solid var(--sel);outline-offset:2px}
+.cal-top .cal-nav{margin-left:0}
+.cdd{position:relative;flex:1 1 260px;max-width:380px}
+.cdd-b{width:100%;display:flex;align-items:center;justify-content:space-between;gap:8px;text-align:left;cursor:pointer;font-size:1rem}
+.cdd-b span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cdd-b i{font-style:normal;color:var(--muted)}
+.cdd.is-open .cdd-b{border-color:var(--sel)}
+.cdd-l{position:absolute;z-index:40;left:0;right:0;top:calc(100% + 4px);background:var(--surface);border:1px solid var(--line);border-radius:12px;box-shadow:0 14px 34px -14px rgba(7,20,39,.35);padding:6px;max-height:340px;overflow:auto;display:grid;gap:2px}
+.cdd-o{display:flex;align-items:center;gap:10px;padding:9px 10px;border-radius:8px;cursor:pointer;font-size:.95rem}
+.cdd-o:hover{background:var(--sunk,#eef1f5)}
+.cdd-o input{position:absolute;opacity:0;pointer-events:none}
+.cdd-o .ch-box{flex:none}
+.cdd-o.is-on{font-weight:600}
+.cdd-ok{justify-self:end;margin:6px 4px 2px}
+.cdd-o .ch-box{border-radius:5px;margin-top:0}
+.cdd-o.is-on .ch-box{border-color:var(--sel);background:var(--sel)}
+.cdd-o.is-on .ch-box::after{content:"";width:9px;height:5px;border:2px solid #fff;border-top:0;border-right:0;transform:translateY(-1px) rotate(-45deg)}
+.cdd-o:has(input:focus-visible){outline:3px solid var(--sel);outline-offset:-2px}
 
 </style>
 </head>
@@ -3258,7 +3281,7 @@ function alertasNova(d){
 /* ---- calendário de disponibilidade dentro do formulário ---- */
 function calNova(d){
   const mes=S.f.cmes||(d.dataIda||d.dataInicio||hoje()).slice(0,7);const[y,mm]=mes.split('-').map(Number);
-  const tecs=tecsDisp(),sel=S.f.ctec&&byId(S.tec,S.f.ctec)?S.f.ctec:'',oc=ocupacaoDe(),fer=agFeriados(y),hj=hoje();
+  const todos=tecsDisp(),sels=(S.f.ctecs||[]).filter(id=>byId(S.tec,id)),tecs=sels.length?todos.filter(t=>sels.includes(t.id)):todos,sel=sels.length===1?sels[0]:'',grp=sels.length>1,oc=ocupacaoDe(),fer=agFeriados(y),hj=hoje();
   const n=new Date(y,mm,0).getDate(),ini=new Date(y,mm-1,1).getDay();
   const nav=k=>{const x=new Date(y,mm-1+k,1);return `${x.getFullYear()}-${String(x.getMonth()+1).padStart(2,'0')}`};
   const nomeMes=(m=>m[0].toUpperCase()+m.slice(1))(new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
@@ -3268,6 +3291,7 @@ function calNova(d){
     const ds=`${mes}-${String(i).padStart(2,'0')}`,w=[0,6].includes(wdia(ds)),f=fer[ds],pas=ds<hj;
     let c,t;
     if(sel){const v=(oc[sel]||{})[ds];c=v==='o'?'c-o':v==='p'?'c-p':(f||w)?'c-f':'c-l';t=v==='o'?'Ocupado':v==='p'?'Parcial':f?'Feriado':w?'':'Livre'}
+    else if(grp){const lv=tecs.filter(x=>!(oc[x.id]||{})[ds]).length;c=(f||w)?'c-f':lv===0?'c-o':lv<tecs.length?'c-p':'c-l';t=(f||w)?(f?'Feriado':''):lv===tecs.length?'Todos livres':`${lv} de ${tecs.length} livre${lv===1?'':'s'}`}
     else{const lv=tecs.filter(x=>!(oc[x.id]||{})[ds]).length;c=(f||w)?'c-f':lv===0?'c-o':lv<tecs.length/2?'c-p':'c-l';t=(f||w)?(f?'Feriado':''):`${lv} livre${lv===1?'':'s'}`}
     const noP=pA&&ds>=pA&&ds<=pB;
     cel+=`<button type="button" class="cal-d ${c}${pas?' is-pas':''}${noP?' in-p':''}${S.f.cdia===ds?' is-sel':''}" data-cdia="${ds}" aria-label="${esc(`${DSEM_X[wdia(ds)]}, ${i} de ${nomeMes}: ${t||'fim de semana'}`)}"><b>${i}</b><span>${t}</span></button>`;
@@ -3281,16 +3305,20 @@ function calNova(d){
       <p><i class="c-l"></i>Livres: ${nm(L)}</p>${P.length?`<p><i class="c-p"></i>Compromisso parcial: ${nm(P)}</p>`:''}${O.length?`<p><i class="c-o"></i>Ocupados: ${nm(O)}</p>`:''}</div>`;
   }
   return `<div class="cal" id="calNova">
-    <div class="cal-top"><label class="fd-l" for="calTec">Ver a agenda de</label>
-      <select class="field cal-sel" id="calTec"><option value="">Todos os técnicos</option>${tecs.map(t=>`<option value="${t.id}"${sel===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select>
+    <div class="cal-top"><span class="fd-l" id="calQL">Ver a agenda de</span>
+      <div class="cdd${S.f.cdrop?' is-open':''}"><button type="button" class="field cdd-b" data-cdrop="1" aria-haspopup="listbox" aria-expanded="${!!S.f.cdrop}" aria-labelledby="calQL"><span>${!sels.length?'Todos os técnicos':sels.length<=2?tecs.map(t=>esc(t.nome)).join(' e '):`${esc(tecs[0].nome)}, ${esc(tecs[1].nome)} e mais ${sels.length-2}`}</span><i aria-hidden="true">▾</i></button>
+        ${S.f.cdrop?`<div class="cdd-l" role="listbox" aria-multiselectable="true"><label class="cdd-o${sels.length?'':' is-on'}"><input type="checkbox" data-ctec=""${sels.length?'':' checked'}><span class="ch-box" aria-hidden="true"></span>Todos os técnicos</label>${todos.map(t=>`<label class="cdd-o${sels.includes(t.id)?' is-on':''}"><input type="checkbox" data-ctec="${t.id}"${sels.includes(t.id)?' checked':''}><span class="ch-box" aria-hidden="true"></span>${esc(t.nome)}</label>`).join('')}<button type="button" class="btn primary small cdd-ok" data-cdrop="0">Pronto</button></div>`:''}</div>
       <div class="cal-nav"><button class="btn" type="button" data-cmes="${nav(-1)}" aria-label="Mês anterior">‹</button><b>${nomeMes}</b><button class="btn" type="button" data-cmes="${nav(1)}" aria-label="Próximo mês">›</button></div></div>
     <div class="cal-g" role="group" aria-label="Disponibilidade em ${nomeMes}">${['Dom','Seg','Ter','Qua','Qui','Sex','Sáb'].map(x=>`<span class="cal-h">${x}</span>`).join('')}${cel}</div>
-    <p class="cal-leg">${sel?'<span><i class="c-l"></i>Livre</span><span><i class="c-p"></i>Compromisso parcial</span><span><i class="c-o"></i>Ocupado</span>':'<span><i class="c-l"></i>Maioria livre</span><span><i class="c-p"></i>Poucos livres</span><span><i class="c-o"></i>Ninguém livre</span>'}<span><i class="c-f"></i>Fim de semana ou feriado</span>${pA?'<span><i class="c-sel"></i>Datas do seu pedido</span>':''}</p>
+    <p class="cal-leg">${sel?'<span><i class="c-l"></i>Livre</span><span><i class="c-o"></i>Ocupado</span>':grp?'<span><i class="c-l"></i>Todos os escolhidos livres</span><span><i class="c-p"></i>Parte livre</span><span><i class="c-o"></i>Nenhum livre</span>':'<span><i class="c-l"></i>Maioria livre</span><span><i class="c-p"></i>Poucos livres</span><span><i class="c-o"></i>Ninguém livre</span>'}<span><i class="c-f"></i>Fim de semana ou feriado</span>${pA?'<span><i class="c-sel"></i>Datas do seu pedido</span>':''}</p>
     ${det||`<p class="cal-dica">Toque em um dia para ver quem está livre.</p>`}
   </div>`;
 }
 document.addEventListener('click',e=>{
   const m=e.target.closest?.('[data-cmes]');if(m){S.f.cmes=m.dataset.cmes;S.f.cdia='';const y=window.scrollY;render();window.scrollTo(0,y);return}
+  const dd=e.target.closest?.('[data-cdrop]');if(dd){S.f.cdrop=dd.dataset.cdrop==='1'?!S.f.cdrop:false;const y=window.scrollY;render();window.scrollTo(0,y);return}
+  if(S.f.cdrop&&!e.target.closest?.('.cdd')){S.f.cdrop=false;const y=window.scrollY;render();window.scrollTo(0,y)}
+  const ct=e.target.closest?.('input[data-ctec]');if(ct){e.preventDefault();const id=ct.dataset.ctec,l=S.f.ctecs||[];S.f.ctecs=!id?[]:l.includes(id)?l.filter(x=>x!==id):[...l,id];const y=window.scrollY,ls=document.querySelector('.cdd-l')?.scrollTop||0;render();window.scrollTo(0,y);const nl=document.querySelector('.cdd-l');if(nl)nl.scrollTop=ls;return}
   const c=e.target.closest?.('[data-cdia]');if(c){S.f.cdia=S.f.cdia===c.dataset.cdia?'':c.dataset.cdia;const y=window.scrollY;render();window.scrollTo(0,y)}
 });
 
@@ -3471,7 +3499,6 @@ function bindNova(){
   const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc','hospResp','termosOk'];
   const rr=()=>{const y=window.scrollY,nx=document.activeElement&&f.contains(document.activeElement)?document.activeElement.name:'';render();window.scrollTo(0,y);if(nx){const el=$(`#fnova [name="${nx}"]:not([type=hidden])`);if(el&&el.type!=='radio'&&el.type!=='checkbox')el.focus()}};
   f.addEventListener('change',e=>{
-    if(e.target.id==='calTec'){S.f.ctec=e.target.value;S.f.cdia='';rr();return}
     S.draft=lerNova(f);
     if(e.target.name==='solTipo'){const st=S.draft.solTipo;S.draft={...S.draft,gerenteNome:'',gerenteEmail:'',gerenteTelefone:''};if(st==='reg'&&S.draft.regional){const r=regInfo(S.draft.regional)||{};S.draft.gerenteNome=r.representante||'';S.draft.gerenteEmail=r.email||'';S.draft.gerenteTelefone=r.telefone||''}}
     if(e.target.name==='dataInicio'&&!S.f.cmes)S.f.cmes='';

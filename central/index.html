@@ -3448,7 +3448,7 @@ function nova(){
         if(!d.semHosp){
           const sug=[d.cidadeChegada].filter(c=>c&&!ch.includes(c));
           qd+=grupo('Quem reserva a hospedagem?',true,`<div class="chs chs-2 chs-w">${HOSP_RESP.map(([v,l,x])=>chx('radio','hospResp',v,l,d.hospResp===v,x)).join('')}</div>`);
-          qd+=`<div class="fd"><span class="fd-l">Cidades de hospedagem <em class="obr">*</em> <span class="fd-x">pode escolher mais de uma, quando houver rota</span></span>
+          qd+=`<div class="fd"><span class="fd-l">Cidades de hospedagem <em class="obr">*</em> <span class="fd-x">deve informar todas as cidades quando houver rota e hospedagem em mais de um local.</span></span>
             ${ch.length?`<div class="chips">${ch.map((c,i)=>`<span class="chip">${esc(c)}<input type="hidden" name="cidadesHosp" value="${esc(c)}"><button type="button" class="chip-x" data-hdel="${i}" aria-label="Tirar ${esc(c)}">×</button></span>`).join('')}</div>`:''}
             <div class="hosp-add">${cbCidade('cbNHosp','','',v=>{const x=lerNova($('#fnova'));v=String(v||'').trim();if(v&&!x.cidadesHosp.includes(v))x.cidadesHosp.push(v);S.draft=x;rr()},ch.length?'Adicionar outra cidade…':'Digite o nome da cidade…')}
             ${sug.map(c=>`<button type="button" class="btn small" data-hadd="${esc(c)}">+ ${esc(c)} (destino)</button>`).join('')}</div>

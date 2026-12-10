@@ -799,6 +799,17 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .rel-dia ol{margin:6px 0 0;padding-left:20px;display:grid;gap:6px;font-size:.9rem}
 @media(max-width:560px){.nota-g{grid-template-columns:repeat(6,minmax(0,1fr))}.dia{min-width:96px}}
 .prog{justify-self:start}
+/* banco de horas */
+.bh-saldo{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px}
+.bh-c{appearance:none;font:inherit;text-align:left;display:grid;gap:2px;padding:12px 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--surface);cursor:pointer;color:var(--ink)}
+.bh-c span{font-size:.86rem;color:#a15c00;font-weight:600}
+.bh-c.is-on{border-color:var(--alta-deep,#17305C);box-shadow:inset 0 -3px 0 var(--alta-deep,#17305C)}
+.bh-fil{display:flex;flex-wrap:wrap;gap:12px;margin-bottom:12px}
+.bh-fil label{display:grid;gap:4px;font-size:.85rem;font-weight:600;min-width:200px}
+.bh-h{width:80px}
+.bh-comp{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.bh-comp .field{width:150px}
+.ok-t{color:#1d7a46}
 
 </style>
 </head>
@@ -2550,12 +2561,13 @@ function agEquipe(){
    <div class="agleg">${AG_PRIO.filter(k=>k!=='aniversario').map(k=>`<span><i style="background:${AG_CAT[k][1]}"></i>${AG_CAT[k][0]}</span>`).join('')}</div></section>`;
 }
 function gagt(){
-  const sub=['cal','equipe','visitas'].includes(S.sub.gagt)?S.sub.gagt:'cal';
+  const sub=['cal','equipe','visitas','banco'].includes(S.sub.gagt)?S.sub.gagt:'cal';
   let corpo='';
   if(sub==='cal')corpo=agControles('cal')+agCalendario(agPessoaPadrao());
   if(sub==='equipe')corpo=agControles('equipe')+agEquipe();
   if(sub==='visitas')corpo=gagenda().replace(/<div class="bar"><h2>Agenda técnica<\/h2><\/div>/,'');
-  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. As visitas agendadas na Central entram sozinhas.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Visitas agendadas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
+  if(sub==='banco')corpo=gBanco();
+  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. As visitas agendadas na Central entram sozinhas.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Visitas agendadas'],['banco','Banco de horas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
 }
 /* Equipe técnica: minha agenda em calendário + visitas */
 function tagendaCal(){
@@ -2865,9 +2877,73 @@ function gsolLemb(){
    ${P.rel.length?`<div class="tablewrap"><table><thead><tr><th>Técnico</th><th>Relatórios</th><th>Maior atraso</th></tr></thead><tbody>${P.rel.map(x=>`<tr><td>${esc(x.t.nome||x.id)}<br><small class="muted">${esc(x.t.email||'sem e-mail cadastrado')}</small></td><td class="num">${x.l.length}</td><td class="num">${Math.max(...x.l.map(y=>y.atr))} dias</td></tr>`).join('')}</tbody></table></div>`:'<p class="muted">Nenhum relatório em atraso.</p>'}</section>`;
 }
 
+/* ================= Banco de horas (10/12): dias de fim de semana e feriado em atendimentos aceitos ================= */
+const P_BANCO='cad/bancohoras',BANCO_DESDE='2026-12-10',BANCO_HORAS_DIA=8;
+let _bancoT=null;
+function assinarBanco(){
+  if(!S.db||S.bancoSub||!S.gestor)return;
+  S.bancoSub=S.db.collection(P_BANCO).onSnapshot(sn=>{S.banco=sn.docs.map(d=>({id:d.id,...d.data()}));agendarBanco();if(S.tab==='gagt'&&S.sub.gagt==='banco')render()},()=>{});
+}
+function bancoEsperado(){
+  const o={};
+  for(const s of S.sol){
+    const a=s.agendamento;if(!a?.tecnicoId||!a.inicio||['Cancelada','Não agendada'].includes(s.status))continue;
+    const fim=a.fim||a.inicio;if(fim<BANCO_DESDE)continue;
+    let de=a.inicio,ate=fim;
+    if(s.dataIda&&s.dataIda<de&&difDias(s.dataIda,de)<=3)de=s.dataIda;
+    if(s.dataVolta&&s.dataVolta>ate&&difDias(ate,s.dataVolta)<=3)ate=s.dataVolta;
+    for(let d=de;d<=ate;d=addDias(d,1)){
+      const w=new Date(d+'T12:00').getDay(),fer=agFeriados(+d.slice(0,4))[d];
+      if(w!==0&&w!==6&&!fer)continue;
+      const motivo=fer?'Feriado: '+fer.join(', '):w===6?'Sábado':'Domingo';
+      o[`${s.id}_${d}`]={tecnicoId:a.tecnicoId,data:d,motivo,solId:s.id,codigo:s.codigo||'',regional:s.regional||'',viagem:d<a.inicio||d>fim};
+    }
+  }
+  return o;
+}
+function agendarBanco(){clearTimeout(_bancoT);_bancoT=setTimeout(reconciliarBanco,2500)}
+async function reconciliarBanco(){
+  if(!S.gestor||!S.db||!Array.isArray(S.banco)||!S.sol.length)return;
+  const esp=bancoEsperado(),tem=new Map(S.banco.map(x=>[x.id,x]));
+  for(const[id,e] of Object.entries(esp)){
+    const x=tem.get(id);
+    if(!x){try{await S.db.collection(P_BANCO).doc(id).set({...e,horas:BANCO_HORAS_DIA,status:'A compensar',auto:true,criadoEm:Date.now()})}catch(_){}}
+    else if(x.status==='A compensar'&&(x.tecnicoId!==e.tecnicoId||x.motivo!==e.motivo)){try{await S.db.collection(P_BANCO).doc(id).update({tecnicoId:e.tecnicoId,motivo:e.motivo,atualizadoEm:Date.now()})}catch(_){}}
+  }
+  for(const x of S.banco)if(x.auto&&x.status==='A compensar'&&!esp[x.id]){try{await S.db.collection(P_BANCO).doc(x.id).delete()}catch(_){}}
+}
+/* roda sozinho na sessão da gestão sempre que a tela é desenhada (com espera, para não repetir) */
+const _renderBanco=render;
+render=function(){const r=_renderBanco.apply(this,arguments);if(S.gestor){assinarBanco();if(Array.isArray(S.banco))agendarBanco()}return r};
+function gBanco(){
+  if(!Array.isArray(S.banco))return '<p class="mini-empty">Carregando o banco de horas…</p>';
+  const tecs=sortN(S.tec),f=S.f.btec||'',st=S.f.bst||'A compensar';
+  const l=S.banco.filter(x=>(!f||x.tecnicoId===f)&&(st==='Todos'||x.status===st)).sort((a,b)=>a.data<b.data?1:-1);
+  const saldo=tecs.map(t=>{const p=S.banco.filter(x=>x.tecnicoId===t.id&&x.status==='A compensar');return{t,n:p.length,h:p.reduce((s,x)=>s+(+x.horas||0),0)}}).filter(x=>x.n);
+  return `<section class="panel"><p class="muted" style="margin:0 0 12px;max-width:75ch">Quando a gestão aceita um atendimento com sábado, domingo ou feriado no período (incluindo os dias de ida e volta), cada um desses dias entra aqui como <b>${BANCO_HORAS_DIA} horas a compensar</b> para o técnico. Se o atendimento for cancelado, reagendado ou voltar para aguardando agendamento, a Central ajusta sozinha. Vale para atendimentos a partir de ${fmtD(BANCO_DESDE)}.</p>
+   ${saldo.length?`<div class="bh-saldo">${saldo.map(x=>`<button type="button" class="bh-c${f===x.t.id?' is-on':''}" data-bfil="${x.t.id}"><b>${esc(x.t.nome)}</b><span>${x.n} dia${x.n>1?'s':''} · ${x.h} h a compensar</span></button>`).join('')}</div>`:'<p class="mini-empty">Nenhum técnico com dias a compensar.</p>'}</section>
+  <section class="panel"><div class="bh-fil"><label>Técnico <select class="field" id="bTec"><option value="">Todos</option>${tecs.map(t=>`<option value="${t.id}"${f===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>
+   <label>Situação <select class="field" id="bSt">${['A compensar','Compensado','Todos'].map(o=>`<option${st===o?' selected':''}>${o}</option>`).join('')}</select></label></div>
+   ${l.length?`<div class="tablewrap"><table><thead><tr><th>Dia</th><th>Técnico</th><th>Atendimento</th><th>Horas</th><th>Situação</th></tr></thead><tbody>${l.map(x=>`<tr><td class="num">${fmtD(x.data)}<br><small class="muted">${esc(x.motivo)}${x.viagem?' · viagem':''}</small></td><td>${esc(tecNome(x.tecnicoId))}</td><td><button class="linkish" type="button" data-act="ver" data-id="${x.solId}">${esc(x.codigo||'')}</button><br><small class="muted">${esc(x.regional||'')}</small></td>
+     <td><input class="field bh-h" type="number" min="0" max="24" step="0.5" value="${esc(x.horas??BANCO_HORAS_DIA)}" data-bhoras="${x.id}" aria-label="Horas"></td>
+     <td>${x.status==='Compensado'?`<b class="ok-t">Compensado</b><br><small class="muted">folga em ${fmtD(x.compensadoEm)}</small><br><button class="linkish" type="button" data-bdesf="${x.id}">Desfazer</button>`:`<span class="bh-comp"><input class="field" type="date" data-bdata="${x.id}" aria-label="Dia da folga"><button class="btn small" type="button" data-bcomp="${x.id}">Marcar compensado</button></span>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada nesta lista.</p>'}</section>`;
+}
+document.addEventListener('change',async e=>{
+  const t=e.target;
+  if(t.id==='bTec'){S.f.btec=t.value;return render()}
+  if(t.id==='bSt'){S.f.bst=t.value;return render()}
+  if(t.dataset?.bhoras){try{await S.db.collection(P_BANCO).doc(t.dataset.bhoras).update({horas:+t.value||0,atualizadoEm:Date.now()});toast('Horas atualizadas')}catch(_){toast('Não foi possível salvar')}}
+});
+document.addEventListener('click',async e=>{
+  const f=e.target.closest?.('[data-bfil]');if(f){S.f.btec=S.f.btec===f.dataset.bfil?'':f.dataset.bfil;return render()}
+  const c=e.target.closest?.('[data-bcomp]');if(c){const id=c.dataset.bcomp,dt=document.querySelector(`[data-bdata="${id}"]`)?.value;if(!dt){toast('Escolha o dia da folga antes');return}
+    try{await S.db.collection(P_BANCO).doc(id).update({status:'Compensado',compensadoEm:dt,compensadoPor:S.uid||null,atualizadoEm:Date.now()});toast('Marcado como compensado')}catch(_){toast('Não foi possível salvar')}return}
+  const d=e.target.closest?.('[data-bdesf]');if(d){try{await S.db.collection(P_BANCO).doc(d.dataset.bdesf).update({status:'A compensar',compensadoEm:null,atualizadoEm:Date.now()})}catch(_){}}
+});
+
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';
-const SOL_TIPOS=[['gp','Gestor de Pasta'],['tec','Técnico'],['reg','Distrital e Regional']];
+const SOL_TIPOS=[['gp','Gestor ou Assessor de Pasta'],['tec','Técnico'],['reg','Distrital e Regional']];
 const DEMANDAS=[
   {k:'at',l:'Atendimento Técnico',sub:['modo']},
   {k:'trein',l:'Treinamento de Equipe Alta',sub:['modo']},
@@ -2944,7 +3020,7 @@ const TERMOS=[
   '<b>Informações do pedido:</b> os dados informados (clientes, cidades, datas, deslocamento e hospedagem) estão corretos e completos. Qualquer alteração deve ser comunicada à gestão.'
 ];
 const precisaDesl=d=>!soOnline(d)&&['Técnico','Comercial','Aéreo'].includes(d.transporte);
-const tecsDisp=()=>sortN(S.tec).filter(t=>!SEM_REL_2026.includes(t.id));
+const tecsDisp=()=>sortN(S.tec);
 const ddmm=x=>x?x.slice(8)+'/'+x.slice(5,7):'';
 const DSEM_X=['domingo','segunda-feira','terça-feira','quarta-feira','quinta-feira','sexta-feira','sábado'];
 const wdia=x=>new Date(x+'T12:00').getDay();
@@ -3173,8 +3249,8 @@ function alertasNova(d){
   for(const t of tecsSel(d)){const o=dias.filter(x=>(oc[t.id]||{})[x]==='o'),p=dias.filter(x=>(oc[t.id]||{})[x]==='p');
     if(o.length)a.push(`<b>${esc(t.nome)}</b> está ocupado(a) em ${listaDias(o)}.`);
     if(p.length)a.push(`<b>${esc(t.nome)}</b> tem compromisso parcial em ${listaDias(p)}.`)}
-  const fds=dias.filter(x=>[0,6].includes(wdia(x)));if(fds.length)a.push(`O período inclui fim de semana: ${fds.map(x=>`${DSEM_X[wdia(x)]} ${ddmm(x)}`).slice(0,4).join(', ')}.`);
-  const fr=dias.filter(x=>fer[x]);if(fr.length)a.push(`O período inclui feriado: ${fr.map(x=>`${ddmm(x)} (${fer[x].join(', ')})`).join(', ')}.`);
+  const fds=dias.filter(x=>[0,6].includes(wdia(x)));if(fds.length)a.push(`O período inclui fim de semana: ${fds.map(x=>`${DSEM_X[wdia(x)]} ${ddmm(x)}`).slice(0,4).join(', ')}. Se a gestão aceitar, esses dias entram no banco de horas do técnico.`);
+  const fr=dias.filter(x=>fer[x]);if(fr.length)a.push(`O período inclui feriado: ${fr.map(x=>`${ddmm(x)} (${fer[x].join(', ')})`).join(', ')}. Se a gestão aceitar, esses dias entram no banco de horas do técnico.`);
   const livres=tecsDisp().filter(t=>dias.every(x=>!(oc[t.id]||{})[x]));
   return{a,livres};
 }
@@ -3241,7 +3317,7 @@ function resumoNova(d){
     <dl>${lin('Solicitante',d.gerenteNome?esc(d.gerenteNome):'')}${lin('Regional',d.regional?esc(d.regional)+(d.distrital?`<small>Distrital ${esc(d.distrital)}</small>`:''):'')}
     ${lin('Temas',temas.map(esc).join('<br>'))}${lin('Demanda',(d.demandas||[]).map(x=>esc(demandaTxt(x))).join('<br>'))}
     ${lin(tl.length>1?'Técnicos':'Técnico',tl.map(t=>esc(t.nome)).join('<br>'))}${lin('Período',per)}${lin('Deslocamento',rota)}${lin('Hospedagem',on?'':hot)}</dl>
-    ${al.length?`<div class="rs-a"><b>Ponto${al.length>1?'s':''} de atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
+    ${al.length?`<div class="rs-a"><b>Atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
     ${total?`<div class="rs-f"><b>${total===1?'Falta 1 item':`Faltam ${total} itens`}</b><ul>${fal.slice(0,6).map(([,t])=>`<li>${esc(t)}</li>`).join('')}${total>6?`<li>e mais ${total-6}</li>`:''}</ul></div>`:'<div class="rs-ok">Tudo preenchido. Revise e envie.</div>'}
     <button class="btn primary rs-b" type="submit" id="nsend">Enviar solicitação</button>
     <p class="ferr" id="nerr" hidden></p>
@@ -3288,7 +3364,7 @@ function nova(){
     }
     if(okTema){
       const demSel=(d.demandas||[]);
-      dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k),falta=D.sub.some(sk=>!x[sk]);return `<div class="det${falta?' det-x':''}"><span class="det-t">${D.l} <em class="obr">*</em></span><div class="det-o">${D.sub.map(sk=>`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}${falta?avisoObr('Escolha uma opção em cada linha para continuar.'):''}</div></div>`}).join('')}`,'pode marcar mais de um');
+      dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k),falta=D.sub.some(sk=>!x[sk]);return `<div class="det${falta?' det-x':''}"><span class="det-t">${D.l} <em class="obr">*</em></span><div class="det-o">${D.sub.map((sk,j)=>j>0&&!x[D.sub[j-1]]?'':`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}${falta?avisoObr('Escolha uma opção para continuar.'):''}</div></div>`}).join('')}`,'pode marcar mais de um');
       if(!fal.some(x=>x[2]==='tipo')){
         dem+=fd('n_objetivo','Objetivo e descrição breve',true,`<textarea class="field" id="n_objetivo" name="objetivo" rows="3" placeholder="Ex.: visitar dois clientes em Chapecó e fazer uma palestra para a cooperativa.">${esc(d.objetivo||'')}</textarea>`);
         dem+=fd('n_clientesPrev','Clientes a visitar',false,`<textarea class="field" id="n_clientesPrev" name="clientesPrev" rows="2" placeholder="Nome de faturamento, cidade e contato de cada um.">${esc(d.clientesPrev||'')}</textarea>`,'Opcional, mas ajuda a gestão a escolher o técnico.');
@@ -3301,7 +3377,7 @@ function nova(){
     qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos. Toque em um dia para ver os nomes.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
     if(d.agendaOk){
       qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
-      qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${tecsDisp().map(t=>chx('checkbox','tecPrefs',t.id,esc(t.nome),(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
+      qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,esc(t.nome),(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
       /* datas em ordem: ida → início → fim → volta */
       const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" ${min?`min="${esc(min)}"`:''} value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
       const seq=on?[['dataInicio','Início dos atendimentos','',false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]
@@ -3309,7 +3385,7 @@ function nova(){
       const {a:al,livres}=alertasNova(d);
       qd+=`<div class="blk dts"><h4 class="blk-t">Datas</h4><p class="dts-nota"><b>Preencha na ordem, da primeira à última data.</b> Sempre que possível, programe os deslocamentos e os atendimentos de segunda a sexta-feira, durante o dia, evitando viagens à noite e nos fins de semana.</p>
         <div class="dts-g">${seq.map(([k,l,mn,dis,dc],i)=>dt(k,l,mn,dis,dc,i+1)).join('')}</div>
-        ${al.length?`<div class="aten" role="alert"><b>Ponto${al.length>1?'s':''} de atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
+        ${al.length?`<div class="aten" role="alert"><b>Atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
         ${(d.dataIda||d.dataInicio)&&(d.dataIda||d.dataInicio)<hoje()?`<p class="dts-info"><b>Datas anteriores a hoje.</b> Este pedido vai registrar um atendimento que já aconteceu. Tudo bem: preencha normalmente para a gestão formalizar.</p>`:''}
         ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;
       if(!on){
@@ -3433,7 +3509,7 @@ function bindNova(){
 /* linhas extras no detalhe da solicitação (formulário v2) */
 function dlV2(s){
   if(s.v!==2)return [];
-  const rot={gp:'Gestor de Pasta',tec:'Técnico',reg:'Distrital e Regional'}[s.solTipo]||'';
+  const rot={gp:'Gestor ou Assessor de Pasta',tec:'Técnico',reg:'Distrital e Regional'}[s.solTipo]||'';
   const hot=(s.hoteis||[]).map((h,i)=>`${i+1}. ${h.nome}${h.link?' — '+h.link:''}`).join('\n');
   return [['Solicitante é',rot],['Telefone do solicitante',s.gerenteTelefone],['Perfil',(s.perfis||[]).join(' e ')],
     ['Período dos atendimentos',s.dataInicio?`${fmtD(s.dataInicio)} a ${fmtD(s.dataFim)}`:''],
@@ -3444,12 +3520,13 @@ function dlV2(s){
     ['Chegar até',s.horaChegada?`${s.horaChegada} em ${s.cidadeChegada||''}`:''],
     ['Voo de ida sugerido',s.vooIda],['Voo de volta sugerido',s.vooVolta],['Link do voo sugerido',s.vooLink],['Observações do trajeto',s.obsTrajeto],
     ['Hospedagem',s.semHospedagem?'Não precisa':s.cidadeHospedagem?`${s.cidadeHospedagem}${s.hospResp?` (${HOSP_ROT[s.hospResp]||s.hospResp})`:''}${hot?'\n'+hot:''}`:''],
-    ['Pontos de atenção na agenda (no envio)',(s.avisosAgenda||[]).join('\n')],
+    ['Atenção na agenda (no envio)',(s.avisosAgenda||[]).join('\n')],
     ['Agenda consultada pelo solicitante',s.agendaConsultada?'Sim':''],['Termos e condições',s.termosAceitos?'Aceitos pelo solicitante':'']];
 }
 
 /* ================= Disponibilidade dos técnicos (para quem solicita) ================= */
-const OCUP_CATS={atendimento:'o',deslocamento:'o',treinamento:'o',evento:'o',ferias:'o',particular:'o',reuniao:'p',homeoffice:'p',outros:'p'};
+/* qualquer compromisso da agenda deixa o técnico ocupado, exceto aniversário (10/12) */
+const OCUP_CATS={atendimento:'o',deslocamento:'o',homeoffice:'o',ferias:'o',treinamento:'o',reuniao:'o',evento:'o',feriado:'o',livre:'o',particular:'o',outros:'o'};
 function ocupacaoDe(){
   /* visitas agendadas (todos podem ler) + resumo da agenda pessoal publicado pela gestão */
   const m={};const marca=(t,d,v)=>{const o=(m[t]=m[t]||{});if(o[d]!=='o')o[d]=v};
@@ -3461,7 +3538,7 @@ function disp(){
   const mes=S.f.dmes||hoje().slice(0,7);const[y,mm]=mes.split('-').map(Number);
   const n=new Date(y,mm,0).getDate(),dias=[...Array(n)].map((_,i)=>`${mes}-${String(i+1).padStart(2,'0')}`);
   const oc=ocupacaoDe(),fer=agFeriados(y);
-  const tecs=sortN(S.tec).filter(t=>!SEM_REL_2026.includes(t.id));
+  const tecs=sortN(S.tec);
   const nav=(k)=>{const d=new Date(y,mm-1+k,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
   const nomeMes=(m=>m[0].toUpperCase()+m.slice(1))(new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
   const wd=d=>new Date(d+'T12:00').getDay();

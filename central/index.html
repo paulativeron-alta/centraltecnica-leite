@@ -1132,15 +1132,25 @@ const listaRows=(arr,vazio,max=8,goto)=>arr.length?`<div class="rows">${arr.slic
 const ordAg=(a,b)=>(a.agendamento?.inicio||'').localeCompare(b.agendamento?.inicio||'');
 
 /* ================= REPRESENTANTE ================= */
+function minhasRegionais(){
+  const em=String(ALTA.usuario()?.email||'').toLowerCase(),p=S.perfil||{},has=v=>String(v||'').toLowerCase().split(/[\s,;\/]+/).includes(em);
+  let l=[];
+  if(papelPlat()==='distrital'){let ds=S.dist.filter(d=>has(d.email)).map(d=>d.nome);if(!ds.length&&p.distrital)ds=[p.distrital];l=S.reg.filter(r=>ds.includes(r.distrital)).map(r=>r.nome)}
+  else{l=S.reg.filter(r=>has(r.email)).map(r=>r.nome);if(!l.length&&p.regional)l=[p.regional]}
+  S.sol.forEach(s=>{if(s.regional&&!l.includes(s.regional)&&(papelPlat()==='distrital'||!l.length))l.push(s.regional)});
+  return [...new Set(l)].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+}
+document.addEventListener('change',e=>{if(e.target.id==='rRegSel'){S.f.rreg=e.target.value;render()}});
 function minhas(){
   if(S.gestor&&S.area==='rep')return S.f.reg?S.sol.filter(s=>s.regional===S.f.reg):S.sol;
   const p=S.perfil||{};
-  if(S.f.rtodas)return S.sol.filter(s=>s.regional===p.regional);
+  if(S.f.rtodas){const rs=minhasRegionais();return S.sol.filter(s=>rs.includes(s.regional)&&(!S.f.rreg||s.regional===S.f.rreg))}
   return S.sol.filter(s=>(S.uid&&s.criadoPor===S.uid)||(p.email&&s.gerenteEmail===p.email));
 }
 function escopoRep(){
   if(S.gestor)return `<div class="filters">${cbFiltroReg('cbRReg','reg')}</div>`;
-  return `<div class="filters"><div class="seg" role="group" aria-label="Escopo"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${S.f.rtodas}">Toda a regional ${esc(S.perfil?.regional||'')}</button></div></div>`;
+  const dist=papelPlat()==='distrital',rs=minhasRegionais();
+  return `<div class="filters"><div class="seg" role="group" aria-label="Escopo"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${S.f.rtodas}">${dist?'Todas do meu distrito':rs.length>1?'Todas das minhas regionais':'Toda a regional '+esc(rs[0]||S.perfil?.regional||'')}</button></div>${S.f.rtodas&&rs.length>1?`<select class="field" id="rRegSel" aria-label="Regional" style="max-width:320px"><option value="">Todas as regionais (${rs.length})</option>${rs.map(r=>`<option${S.f.rreg===r?' selected':''}>${esc(r)}</option>`).join('')}</select>`:''}</div>`;
 }
 function rinicio(){
   const l=minhas();
@@ -2901,7 +2911,7 @@ function gsolLemb(){
 }
 
 /* ================= Banco de horas (10/12): dias de fim de semana e feriado em atendimentos aceitos ================= */
-const P_BANCO='cad/bancohoras',BANCO_DESDE='2026-12-10',BANCO_HORAS_DIA=8;
+const P_BANCO='bases/bancohoras',BANCO_DESDE='2026-12-10',BANCO_HORAS_DIA=8;
 let _bancoT=null;
 function assinarBanco(){
   if(!S.db||S.bancoSub||!S.gestor)return;
@@ -2937,7 +2947,7 @@ async function reconciliarBanco(){
 }
 /* roda sozinho na sessão da gestão sempre que a tela é desenhada (com espera, para não repetir) */
 const _renderBanco=render;
-render=function(){const r=_renderBanco.apply(this,arguments);if(S.gestor){assinarBanco();if(Array.isArray(S.banco))agendarBanco()}return r};
+render=function(){const r=_renderBanco.apply(this,arguments);if(S.gestor){assinarBanco();if(Array.isArray(S.banco))agendarBanco();if(typeof assinarAgenda==='function')assinarAgenda();if(S.ag?.carregada&&typeof publicarOcupacao==='function')publicarOcupacao()}return r};
 function gBanco(){
   if(!Array.isArray(S.banco))return '<p class="mini-empty">Carregando o banco de horas…</p>';
   const tecs=sortN(S.tec),f=S.f.btec||'',st=S.f.bst||'A compensar';
@@ -3584,6 +3594,7 @@ function publicarOcupacao(){
   _ocupT=setTimeout(async()=>{
     const ini=hoje().slice(0,7)+'-01',fim=addDias(ini,400),porTec={};
     for(const t of S.tec){const o={};for(let d=ini;d<=fim;d=addDias(d,1)){let v='';for(const s of agBruto(t.id,d)){const c=OCUP_CATS[agParse(s).cat];if(c==='o'){v='o';break}if(c==='p')v='p'}if(v)o[d]=v}if(Object.keys(o).length)porTec[t.id]=o}
+    const av=agVisitas();for(const[t,o] of Object.entries(av))for(const d of Object.keys(o))if(d>=ini&&d<=fim)(porTec[t]=porTec[t]||{})[d]='o';
     const h=JSON.stringify(porTec);if(h===_ocupH||h===JSON.stringify(S.ocup?.porTec||{})){_ocupH=h;return}
     try{await S.db.doc('cad/ocupacao').set({porTec,atualizadoEm:Date.now()});_ocupH=h}catch(_){}
   },1500);

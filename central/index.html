@@ -925,6 +925,23 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .tb-ord{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:.86rem;font-weight:600;color:var(--muted)}
 .tb-ord select{width:auto;min-width:220px}
 @media(max-width:700px){.tb-ord{margin-left:0;width:100%}.tb-ord select{flex:1;min-width:0}.tb-x{width:100%}}
+/* ===== padronização visual (11/12): situação, linha do tempo, avisos e ajudas ===== */
+.chip.dot{background:color-mix(in srgb,var(--alta) 8%,var(--surface));color:var(--alta-deep);border:0}
+.chip.dot::before{display:block;background:var(--gold)}
+.chip.dot.st-Concluída::before{background:var(--alta)}
+.chip.dot.st-Cancelada::before,.chip.dot.st-NaoAg::before{background:var(--muted)}
+.chip.dot.st-Cancelada,.chip.dot.st-NaoAg{color:var(--muted)}
+.trow{grid-template-columns:minmax(0,1.25fr) minmax(300px,1.45fr) 200px}
+.trow .end{align-items:flex-end;text-align:right}
+@media (max-width:820px){.trow{grid-template-columns:minmax(0,1fr) auto}}
+.trows>[data-act="mais"]{display:block;margin:14px auto 2px}
+.tl-det{margin:12px 0 16px;padding:16px 10px 12px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.tl-det .tl li{font-size:.8rem}
+.tl-det .tl li small{font-size:.76rem}
+.nv .fd-x{display:block;margin-top:2px;font-weight:400}
+.ag-alert{background:var(--sel-bg);border-color:color-mix(in srgb,var(--alta) 22%,var(--line))}
+.chs-tec .ch{align-items:center}
+.nv legend .fd-x{margin-bottom:6px}
 
 </style>
 </head>
@@ -1974,7 +1991,7 @@ function openSol(id,modo){
      +`<h3>Solicitação</h3><dl class="dl">${dl.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join('')}</dl>`;
   }
   sheet(`<div class="head"><div class="grow"><h2>Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</h2><div class="chips"><span class="chip dot ${stCls(e)}">${e}</span>${s.urgencia==='Alta'&&e==='Solicitada'?'<span class="chip urg-Alta">Urgência alta</span>':''}<span class="chip">${esc(s.codigo||'')}</span></div></div><button class="x" type="button" data-act="fechar" aria-label="Fechar">×</button></div>
-   ${!encerrada(s)?`<div class="timeline">${passos.map(([n,d],i)=>`<div class="st ${i<=idx?'on':''}"><b>${n}</b>${i<=idx?d:'—'}</div>`).join('')}</div>`:''}${corpo}`);
+   ${!encerrada(s)?`<div class="tl-det">${linhaTempo(s)}</div>`:''}${corpo}`);
 }
 function relResumoV1(s){
   const r=s.relatorio;
@@ -3550,7 +3567,7 @@ function nova(){
   /* 3 · quando e onde */
   let qd='';
   if(ok2){
-    qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos. Toque em um dia para ver os nomes.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
+    qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
     if(d.agendaOk){
       qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
       qd+=grupo('Técnicos de preferência',true,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,avTec(t)+`<span class="tec-n">${esc(t.nome)}</span>`,(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>${(d.tecPrefs||[]).length?'':avisoObr('Escolha um técnico para continuar.')}`);
@@ -3645,7 +3662,7 @@ function lerNova(f){
 function bindNova(){
   const f=$('#fnova');if(!f)return;
   const reRender=['solTipo','perfis','dem','tl','tc','tecPrefs','transporte','trechoFinal','semHosp','dataIda','dataInicio','dataFim','dataVolta','agendaOk','urgencia','genOpc','swOpc','hospResp','termosOk'];
-  const rr=()=>{const y=window.scrollY,nx=document.activeElement&&f.contains(document.activeElement)?document.activeElement.name:'';render();window.scrollTo(0,y);if(nx){const el=$(`#fnova [name="${nx}"]:not([type=hidden])`);if(el&&el.type!=='radio'&&el.type!=='checkbox')el.focus()}};
+  const rr=()=>{const y=window.scrollY,ae=document.activeElement,nx=ae&&f.contains(ae)?ae.name:'';let ss=null,se=null;try{ss=ae.selectionStart;se=ae.selectionEnd}catch(_){}render();window.scrollTo(0,y);if(nx){const el=$(`#fnova [name="${nx}"]:not([type=hidden])`);if(el&&el.type!=='radio'&&el.type!=='checkbox'){el.focus();try{if(ss!=null)el.setSelectionRange(ss,se)}catch(_){}}}};
   f.addEventListener('change',e=>{
     S.draft=lerNova(f);
     if(e.target.name==='solTipo'){const st=S.draft.solTipo;S.draft={...S.draft,gerenteNome:'',gerenteEmail:'',gerenteTelefone:''};if(st==='reg'&&S.draft.regional){const r=regInfo(S.draft.regional)||{};S.draft.gerenteNome=r.representante||'';S.draft.gerenteEmail=r.email||'';S.draft.gerenteTelefone=r.telefone||''}}

@@ -3339,7 +3339,7 @@ cbOptions=(base=>c=>{
     return sortN(S.tec).filter(t=>!gp.has(String(t.email||'').toLowerCase())&&!gn.has(norm(t.nome))).map(t=>({v:t.nome,l:t.nome,s:t.cidadeBase||''}))}
   if(c.kind==='cid')return S.cidades||[];
   if(c.kind==='rregs')return (S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais()).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
-  if(c.kind==='tema')return [...new Set(S.sol.flatMap(x=>x.temas||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>({v:n,l:n,s:''}));
+  if(c.kind==='tema')return [...TEMAS_LEITE.flatMap(x=>x.radio?x.radio.filter(r=>r!=='Ambos').map(r=>'Genética - '+r):x.chk?x.chk.map(o=>'Softwares - '+o):[x.v]).map(v=>({v,l:v,s:'Leite'})),...TEMAS_CORTE.map(x=>({v:x.v,l:x.v,s:'Corte'}))];
   if(c.kind==='aero')return AEROPORTOS;
   if(c.kind==='pais')return PAISES.map(p=>({v:p,l:p,s:''}));
   return base(c);

@@ -946,6 +946,60 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .blk.blk-off .blk-t{color:var(--muted)}
 .blk.blk-off .blk-t::after{content:" 🔒";font-size:.8em}
 .blk.blk-off .fd-h{margin:0}
+/* ===== indicadores das solicitações (11/12) ===== */
+.ip{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.ip-n{display:flex;align-items:center;gap:10px}
+.ip-n b{font-size:1.02rem;color:var(--alta-deep);min-width:170px;text-align:center}
+.ip>[data-act="exportarSol"]{margin-left:auto}
+.ip-x{margin:0;font-size:.8rem;color:var(--muted)}
+.ikg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:0 0 22px}
+@media(max-width:1000px){.ikg{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:560px){.ikg{grid-template-columns:1fr}}
+.ik{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px 12px;display:flex;flex-direction:column;gap:4px;position:relative;overflow:hidden}
+.ik::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.ik.ik-ok::before{background:var(--alta)}
+.ik.ik-x::before{background:var(--gold)}
+.ik-t{margin:0;font-size:.82rem;font-weight:700;color:var(--muted)}
+.ik-v{margin:2px 0 0;font-size:2rem;font-weight:800;color:var(--alta-deep);line-height:1.1}
+.ik-v small{font-size:.95rem;font-weight:700;margin-left:2px;color:var(--alta-deep)}
+.ik-s{margin:0;font-size:.78rem;color:var(--muted);line-height:1.35}
+.ik-m{margin:4px 0 0;font-size:.76rem;font-weight:700;color:var(--alta-deep)}
+.ik.ik-x .ik-m{color:#8a6d00}
+.ik-c{display:flex;flex-direction:column;gap:2px;margin-top:6px;padding-top:8px;border-top:1px dashed var(--line);font-size:.74rem;color:var(--muted)}
+.ik-c span{display:flex;justify-content:space-between;gap:6px}
+.kd{font-weight:700;font-variant-numeric:tabular-nums}
+.kd-up{color:var(--alta)}.kd-dn{color:#b5462f}.kd-0{color:var(--muted);font-weight:600}
+.ib{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.ib li{display:grid;grid-template-columns:minmax(120px,1.1fr) minmax(80px,1.4fr) 44px;align-items:center;gap:10px;font-size:.86rem}
+.ib li small{grid-column:1/-1;color:var(--muted);font-size:.76rem;margin-top:-4px}
+.ib-n{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ib-b{height:10px;border-radius:99px;background:var(--sunk);overflow:hidden}
+.ib-b i{display:block;height:100%;border-radius:99px;background:var(--alta)}
+.ib b{text-align:right;color:var(--alta-deep)}
+.iz{display:grid;grid-template-columns:repeat(12,minmax(0,1fr));gap:8px;align-items:end;height:190px;padding-top:6px}
+.iz-c{display:flex;flex-direction:column;align-items:center;justify-content:flex-end;gap:4px;height:100%;font-size:.72rem;color:var(--muted)}
+.iz-c i{display:block;width:100%;max-width:42px;min-height:2px;border-radius:6px 6px 2px 2px;background:color-mix(in srgb,var(--alta) 35%,var(--surface))}
+.iz-c.is-on i{background:var(--alta-deep)}
+.iz-c b{font-size:.8rem;color:var(--alta-deep)}
+.iz-c.is-on span{color:var(--alta-deep);font-weight:700}
+.ist{display:flex;height:18px;border-radius:99px;overflow:hidden;gap:2px;background:var(--sunk)}
+.ist i{display:block}
+.ist-a{background:var(--alta-deep)}.ist-w{background:var(--gold)}.ist-n{background:color-mix(in srgb,var(--alta) 40%,var(--surface))}.ist-c{background:#b5462f}.ist-0{background:var(--sunk)}
+.ist-l{list-style:none;margin:12px 0 0;padding:0;display:flex;flex-wrap:wrap;gap:8px 22px;font-size:.86rem}
+.ist-l li{display:flex;align-items:center;gap:6px}
+.ist-l li>i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.ist-l b{color:var(--alta-deep)}
+.ist-l span{color:var(--muted)}
+.it td.it-x{color:#8a6d00;font-weight:700}
+.ind .panel{margin-bottom:14px}
+.ind .grid2{margin-bottom:0;gap:14px}
+.ind .grid2>.panel{margin-bottom:14px}
+.ind h3.sec{margin-top:26px}
+.kd-n{color:var(--alta-deep)}
+.ib-n{white-space:normal;line-height:1.3}
+.it-mais{margin-top:10px}
+.it-mais summary{cursor:pointer;font-weight:700;color:var(--alta);font-size:.88rem}
+.it-mais .tablewrap{margin-top:8px}
 
 </style>
 </head>
@@ -987,7 +1041,7 @@ const isProsp=c=>/prospect/i.test(c.situacao||'');
 const PUB={treinEquipe:'pessoas treinadas',palestras:'pessoas no público',eventos:'clientes atendidos'};
 const ORIGENS=['Necessidade da equipe técnica','Necessidade da equipe comercial','Necessidade do cliente'];
 const ATIV=[['treinEquipe','Treinamentos da equipe Alta'],['palestras','Treinamentos ou palestras externas'],['coops','Visitas a cooperativas e/ou revendas'],['eventos','Participações em eventos, julgamentos ou feiras']];
-const CFG_PADRAO={segA:300000,segB:100000,prazoRel:3,metaAceite:90,metaVisita:80,metaRel:90,metaCanc:10,metaNaoAg:10,ocupMin:60,ocupMax:80,assinatura:'Dra. Paula Tiveron\nCoordenadora de Produtos e Serviços Leite'};
+const CFG_PADRAO={segA:300000,segB:100000,prazoRel:3,metaAceite:90,metaVisita:80,metaRel:90,metaCanc:10,metaNaoAg:10,metaUrg:85,metaTecPref:80,metaReag:10,ocupMin:60,ocupMax:80,assinatura:'Dra. Paula Tiveron\nCoordenadora de Produtos e Serviços Leite'};
 const AREAS={rep:'Distritais e Regionais',tec:'Equipe Técnica',gest:'Gestão'};
 const TABS={
   rep:[['rinicio','Início'],['nova','Solicitar agenda'],['disp','Disponibilidade'],['rlista','Minhas solicitações'],['rconc','Visitas concluídas']],
@@ -1921,6 +1975,9 @@ function gcad(){
      <label>Meta: agendamento em até 1 semana (%)<input class="field num" type="number" min="0" max="100" id="c_mA" name="metaAceite" value="${c.metaAceite}"></label>
      <label>Meta: visita até a data sugerida (%)<input class="field num" type="number" min="0" max="100" id="c_mV" name="metaVisita" value="${c.metaVisita}"></label>
      <label>Meta: relatórios no prazo (%)<input class="field num" type="number" min="0" max="100" id="c_mR" name="metaRel" value="${c.metaRel}"></label>
+     <label>Meta: dentro do prazo da urgência (%)<input class="field num" type="number" min="0" max="100" id="c_mU" name="metaUrg" value="${c.metaUrg}"></label>
+     <label>Meta: técnico de preferência atendido (%)<input class="field num" type="number" min="0" max="100" id="c_mT" name="metaTecPref" value="${c.metaTecPref}"></label>
+     <label>Meta: reagendamentos no máximo (%)<input class="field num" type="number" min="0" max="100" id="c_mG" name="metaReag" value="${c.metaReag}"></label>
      <span></span>
      <label>Ocupação ideal: mínimo (%)<input class="field num" type="number" min="0" max="100" id="c_oMin" name="ocupMin" value="${c.ocupMin}"></label>
      <label>Ocupação ideal: máximo (%)<input class="field num" type="number" min="0" max="100" id="c_oMax" name="ocupMax" value="${c.ocupMax}"></label>
@@ -2183,7 +2240,7 @@ document.addEventListener('submit',async e=>{
       try{await saveEst(regs,old?S.dist.map(x=>x.nome===old?d:x):[...S.dist,d]);closeSheet();toast('Distrital salvo')}catch(x){erro(err,'Não foi possível salvar.')}return}}
   if(f.id==='fcfg'){const err=$('#cerr');
     const d={segA:Number(f.elements.segA.value)||0,segB:Number(f.elements.segB.value)||0,prazoRel:Math.max(0,parseInt(f.elements.prazoRel.value)||0),assinatura:f.elements.assinatura.value.trim()};
-    for(const k of ['metaAceite','metaVisita','metaRel','ocupMin','ocupMax'])d[k]=Math.min(100,Math.max(0,parseInt(f.elements[k].value)||0));
+    for(const k of ['metaAceite','metaVisita','metaRel','metaUrg','metaTecPref','metaReag','ocupMin','ocupMax'])d[k]=Math.min(100,Math.max(0,parseInt(f.elements[k].value)||0));
     if(d.ocupMin>=d.ocupMax)return erro(err,'A ocupação mínima precisa ser menor que a máxima.');
     if(d.segB>=d.segA)return erro(err,'O limite do cliente A precisa ser maior que o do B.');
     try{await S.db.doc(P_CFG).set(d);toast('Regras salvas')}catch(x){erro(err,'Não foi possível salvar.')}return}
@@ -3126,6 +3183,109 @@ function barraFiltros(campos,busca,temLista,n){
    ${temLista?`<div class="tb-c"><span class="tb-n"><b class="num">${n}</b> ${n===1?'solicitação':'solicitações'}</span><label class="tb-ord"><span>Ordenar por</span><select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn small tb-x" type="button" data-act="exportxl" ${n?'':'disabled'}>Exportar para Excel</button></div>`:''}
   </section>`;
 }
+
+/* ================= Indicadores das solicitações (11/12): visão para a diretoria ================= */
+const IPER=[['mes','Mês'],['tri','Trimestre'],['sem','Semestre'],['ano','Ano']];
+const MESES_N=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+const URG_DIAS={Alta:30,Média:90,Baixa:180};
+function iRange(tipo,ref){const y=+ref.slice(0,4),m=+ref.slice(5,7);
+  const span=tipo==='mes'?1:tipo==='tri'?3:tipo==='sem'?6:12;const m0=tipo==='mes'?m:Math.floor((m-1)/span)*span+1;
+  const ini=`${y}-${String(m0).padStart(2,'0')}-01`;const fimM=ymAdd(`${y}-${String(m0).padStart(2,'0')}`,span-1);const fim=addDias(ymAdd(fimM,1)+'-01',-1);
+  const rot=tipo==='mes'?`${MESES_N[m0-1][0].toUpperCase()+MESES_N[m0-1].slice(1)} de ${y}`:tipo==='tri'?`${(m0-1)/3+1}º trimestre de ${y}`:tipo==='sem'?`${(m0-1)/6+1}º semestre de ${y}`:String(y);
+  return{ini,fim,rot,span,m0,y}}
+const iShift=(tipo,ref,n)=>{const r=iRange(tipo,ref);return ymAdd(r.ini.slice(0,7),n*r.span)+'-01'};
+const anoAntes=r=>({ini:(+r.ini.slice(0,4)-1)+r.ini.slice(4),fim:(+r.fim.slice(0,4)-1)+r.fim.slice(4)});
+const recebidasEm=(l,r)=>l.filter(s=>{const d=tsDia(s.criadoEm);return d>=r.ini&&d<=r.fim});
+const foiAgendada=s=>!!s.agendamento?.tecnicoId&&s.status!=='Cancelada';
+const diasResp=s=>s.agendamento?.agendadoEm?difDias(tsDia(s.criadoEm),tsDia(s.agendamento.agendadoEm)):null;
+const noPrazoUrg=s=>{const a=s.agendamento,lim=URG_DIAS[s.urgencia];if(!a?.inicio||!lim)return null;return difDias(tsDia(s.criadoEm),a.inicio)<=lim};
+const prefsDe=s=>[...new Set([...(s.tecPrefs||[]),s.tecPref].filter(Boolean))];
+const comTecPref=s=>{const p=prefsDe(s);if(!foiAgendada(s)||!p.length)return null;return p.includes(s.agendamento.tecnicoId)};
+const fimAt=s=>s.agendamento?.fim||s.agendamento?.inicio||'';
+function kpisSol(lAll,r){
+  const rec=recebidasEm(lAll,r),dec=rec.filter(s=>etapa(s)!=='Solicitada');
+  const ag=rec.filter(foiAgendada),naoAg=rec.filter(s=>s.status==='Não agendada'),canc=rec.filter(s=>s.status==='Cancelada'),aguard=rec.filter(s=>etapa(s)==='Solicitada');
+  const resp=ag.map(diasResp).filter(v=>v!=null),ate7=resp.filter(v=>v<=7).length;
+  const urg=ag.map(noPrazoUrg).filter(v=>v!=null),urgOk=urg.filter(Boolean).length;
+  const tp=ag.map(comTecPref).filter(v=>v!=null),tpOk=tp.filter(Boolean).length;
+  const reag=ag.filter(s=>(s.reagendamentos||[]).length);
+  const C=cfg(),realiz=lAll.filter(s=>foiAgendada(s)&&fimAt(s)>=r.ini&&fimAt(s)<=r.fim&&fimAt(s)<hoje());
+  const relNoPrazo=realiz.filter(s=>s.relatorio?.enviadoEm&&difDias(fimAt(s),tsDia(s.relatorio?.enviadoEm))<=C.prazoRel).length;
+  const relAtras=realiz.filter(s=>!s.relatorio?.enviadoEm&&!(typeof dispensaRel==='function'&&dispensaRel(s))&&atrasoRel(s)>0);
+  const med=resp.length?resp.reduce((a,b)=>a+b,0)/resp.length:null;
+  return{rec,dec,ag,naoAg,canc,aguard,resp,ate7,urg,urgOk,tp,tpOk,reag,realiz,relNoPrazo,relAtras,med,
+    tAg:pctN(ag.length,dec.length),t7:pctN(ate7,resp.length),tUrg:pctN(urgOk,urg.length),tTp:pctN(tpOk,tp.length),tReag:pctN(reag.length,ag.length),tRel:pctN(relNoPrazo,realiz.length)};
+}
+function gsolInd(){
+  S.f.iper=S.f.iper||'mes';S.f.iref=S.f.iref||hoje().slice(0,8)+'01';
+  const C=Object.assign({metaUrg:85,metaTecPref:80,metaReag:10},cfg());
+  const lAll=filtroGest(S.sol),r=iRange(S.f.iper,S.f.iref),rp=iRange(S.f.iper,iShift(S.f.iper,S.f.iref,-1)),ry=anoAntes(r);
+  const K=kpisSol(lAll,r),P=kpisSol(lAll,rp),Y=kpisSol(lAll,{...ry});
+  const futuro=r.ini>hoje();
+  const dlt=(a,b,pp,modo)=>{if(a==null||b==null)return'<span class="kd kd-0">sem base</span>';const d=pp?a-b:b?Math.round((a-b)/b*100):null;if(d==null)return'<span class="kd kd-0">sem base</span>';const bom=modo==='neutro'?null:modo==='menor'?d<0:d>0;return `<span class="kd ${d===0||bom==null?'kd-n':bom?'kd-up':'kd-dn'}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}${pp?(pp===2?' d':' p.p.'):'%'}</span>`};
+  const card=(t,v,suf,sub,meta,ok,cmp)=>`<div class="ik${meta!=null&&v!=null?(ok?' ik-ok':' ik-x'):''}"><p class="ik-t">${t}</p><p class="ik-v num">${v==null?'—':v}<small>${v==null?'':suf}</small></p><p class="ik-s">${sub}</p>${meta!=null?`<p class="ik-m">${v==null?'Sem dados no período':ok?'Dentro da meta':'Abaixo da meta'} · meta ${meta}</p>`:''}<div class="ik-c">${cmp}</div></div>`;
+  const cmp=(k,pp,modo)=>`<span>vs período anterior ${dlt(K[k],P[k],pp,modo)}</span><span>vs ano anterior ${dlt(K[k],Y[k],pp,modo)}</span>`;
+  const cRec=`<span>vs período anterior ${dlt(K.rec.length,P.rec.length,0,'neutro')}</span><span>vs ano anterior ${dlt(K.rec.length,Y.rec.length,0,'neutro')}</span>`;
+  const resumo=`<div class="ikg">
+    ${card('Solicitações recebidas',K.rec.length,'',`${P.rec.length} no período anterior · ${Y.rec.length} no ano anterior`,null,null,cRec)}
+    ${card('Taxa de agendamento',K.tAg,'%',`${K.ag.length} agendadas de ${K.dec.length} decididas${K.aguard.length?` · ${K.aguard.length} aguardando`:''}`,null,null,cmp('tAg',1))}
+    ${card('Agendadas em até 7 dias',K.t7,'%',`${K.ate7} de ${K.resp.length} agendamentos`,`≥ ${C.metaAceite}%`,K.t7>=C.metaAceite,cmp('t7',1))}
+    ${card('Tempo médio de resposta',K.med==null?null:Math.round(K.med*10)/10,' dias','do pedido ao agendamento',`≤ 7 dias`,K.med!=null&&K.med<=7,`<span>vs período anterior ${dlt(K.med==null?null:Math.round(K.med),P.med==null?null:Math.round(P.med),2,'menor')}</span><span>vs ano anterior ${dlt(K.med==null?null:Math.round(K.med),Y.med==null?null:Math.round(Y.med),2,'menor')}</span>`)}
+    ${card('Dentro do prazo da urgência',K.tUrg,'%',`${K.urgOk} de ${K.urg.length} · Alta 1 mês, Média trimestre, Baixa semestre`,`≥ ${C.metaUrg}%`,K.tUrg>=C.metaUrg,cmp('tUrg',1))}
+    ${card('Técnico de preferência atendido',K.tTp,'%',`${K.tpOk} de ${K.tp.length} agendamentos`,`≥ ${C.metaTecPref}%`,K.tTp>=C.metaTecPref,cmp('tTp',1))}
+    ${card('Reagendamentos',K.tReag,'%',`${K.reag.length} de ${K.ag.length} agendadas`,`≤ ${C.metaReag}%`,K.tReag!=null&&K.tReag<=C.metaReag,cmp('tReag',1,'menor'))}
+    ${card('Relatórios em até '+C.prazoRel+' dias',K.tRel,'%',`${K.relNoPrazo} de ${K.realiz.length} atendimentos realizados · ${K.relAtras.length} em atraso`,`≥ ${C.metaRel}%`,K.tRel>=C.metaRel,cmp('tRel',1))}
+  </div>`;
+  /* barras horizontais */
+  const barras=(itens,tot,fmt)=>itens.length?`<ul class="ib">${itens.map(([n,v,x])=>`<li><span class="ib-n" title="${esc(n)}">${esc(n)}</span><span class="ib-b"><i style="width:${tot?Math.max(2,Math.round(v/tot*100)):0}%"></i></span><b class="num">${fmt?fmt(v):v}</b>${x?`<small>${x}</small>`:''}</li>`).join('')}</ul>`:'<p class="mini-empty">Nada no período.</p>';
+  const contar=(l,fn)=>{const m=new Map();l.forEach(s=>[].concat(fn(s)).filter(Boolean).forEach(k=>m.set(k,(m.get(k)||0)+1)));return [...m.entries()].sort((a,b)=>b[1]-a[1])};
+  /* 1 · demanda */
+  const meses=[];for(let i=11;i>=0;i--)meses.push(ymAdd(r.fim.slice(0,7),-i));
+  const porMes=meses.map(ym=>lAll.filter(s=>tsDia(s.criadoEm).slice(0,7)===ym).length),mx=Math.max(1,...porMes);
+  const saz=`<div class="iz" role="img" aria-label="Solicitações por mês nos últimos 12 meses">${meses.map((ym,i)=>`<div class="iz-c${ym>=r.ini.slice(0,7)&&ym<=r.fim.slice(0,7)?' is-on':''}"><b class="num">${porMes[i]}</b><i style="height:${Math.round(porMes[i]/mx*100)}%"></i><span>${MESES_N[+ym.slice(5)-1].slice(0,3)}/${ym.slice(2,4)}</span></div>`).join('')}</div>`;
+  const tipoDe=s=>(s.demandas||[]).length?s.demandas.map(x=>(DEMANDAS.find(D=>D.k===x.k)||{}).l).filter(Boolean):[s.tipo||'Não informado'];
+  const temaDe=s=>(s.temas||[]).filter(t=>/ - |^(Reprodução|Embriões|Pecuária de Precisão)$/.test(t));
+  const tabReg=(campo,rot)=>{const g=new Map();K.rec.forEach(s=>{const k=s[campo]||'Não informado';const o=g.get(k)||[];o.push(s);g.set(k,o)});
+    const linhas=[...g.entries()].map(([k,l])=>{const q=kpisSol(l,r);return{k,n:l.length,ag:q.tAg,t7:q.t7,urg:q.tUrg,canc:q.canc.length+q.naoAg.length}}).sort((a,b)=>b.n-a.n);
+    const pc=v=>v==null?'—':v+'%';
+    const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="r num">${x.n}</td><td class="r num">${pc(x.ag)}</td><td class="r num${x.t7!=null&&x.t7<C.metaAceite?' it-x':''}">${pc(x.t7)}</td><td class="r num${x.urg!=null&&x.urg<C.metaUrg?' it-x':''}">${pc(x.urg)}</td><td class="r num">${x.canc}</td></tr>`;
+    const cab=`<thead><tr><th>${rot}</th><th class="r">Recebidas</th><th class="r">Agendamento</th><th class="r">Em até 7 dias</th><th class="r">Prazo da urgência</th><th class="r">Não agendadas e canceladas</th></tr></thead>`;
+    if(linhas.length>10)return `<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(0,10).map(lin).join('')}</tbody></table></div><details class="it-mais"><summary>Ver as outras ${linhas.length-10}</summary><div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(10).map(lin).join('')}</tbody></table></div></details>`;
+    return linhas.length?`<div class="tablewrap"><table class="it"><thead><tr><th>${rot}</th><th class="r">Recebidas</th><th class="r">Agendamento</th><th class="r">Em até 7 dias</th><th class="r">Prazo da urgência</th><th class="r">Não agendadas e canceladas</th></tr></thead><tbody>${linhas.map(x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="r num">${x.n}</td><td class="r num">${pc(x.ag)}</td><td class="r num${x.t7!=null&&x.t7<C.metaAceite?' it-x':''}">${pc(x.t7)}</td><td class="r num${x.urg!=null&&x.urg<C.metaUrg?' it-x':''}">${pc(x.urg)}</td><td class="r num">${x.canc}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada no período.</p>'};
+  const tipos=contar(K.rec,tipoDe),temas=contar(K.rec,temaDe);
+  const sec1=`<h3 class="sec" id="sec-dem">Demanda: o que o campo está pedindo</h3>
+   <section class="panel"><h3>Solicitações por mês<span class="hint">últimos 12 meses · em destaque o período</span></h3>${saz}</section>
+   <div class="grid2"><section class="panel"><h3>Por tipo de demanda<span class="hint">${K.rec.length} solicitações</span></h3>${barras(tipos,K.rec.length)}</section>
+   <section class="panel"><h3>Por tema<span class="hint">uma solicitação pode ter mais de um tema</span></h3>${barras(temas,K.rec.length)}</section></div>
+   <section class="panel"><h3>Por distrital</h3>${tabReg('distrital','Distrital')}</section>
+   <section class="panel"><h3>Por regional</h3>${tabReg('regional','Regional')}</section>`;
+  /* 2 · destino */
+  const tot=K.rec.length,seg=(n,c,l)=>n?`<i class="${c}" style="flex:${n}" title="${l}: ${n}"></i>`:'';
+  const sec2=`<h3 class="sec" id="sec-dest">Destino dos pedidos: quanto a equipe conseguiu absorver</h3>
+   <section class="panel"><div class="ist">${seg(K.ag.length,'ist-a','Agendadas')}${seg(K.aguard.length,'ist-w','Aguardando')}${seg(K.naoAg.length,'ist-n','Não agendadas')}${seg(K.canc.length,'ist-c','Canceladas')}${tot?'':'<i class="ist-0" style="flex:1"></i>'}</div>
+    <ul class="ist-l"><li><i class="ist-a"></i>Agendadas <b class="num">${K.ag.length}</b> <span>${pctN(K.ag.length,tot)??0}%</span></li><li><i class="ist-w"></i>Aguardando agendamento <b class="num">${K.aguard.length}</b> <span>${pctN(K.aguard.length,tot)??0}%</span></li><li><i class="ist-n"></i>Não agendadas <b class="num">${K.naoAg.length}</b> <span>${pctN(K.naoAg.length,tot)??0}%</span></li><li><i class="ist-c"></i>Canceladas <b class="num">${K.canc.length}</b> <span>${pctN(K.canc.length,tot)??0}%</span></li></ul></section>
+   <div class="grid2"><section class="panel"><h3>Por que não foram agendadas<span class="hint">${K.naoAg.length}</span></h3>${barras(contar(K.naoAg,s=>s.naoAg?.motivo||'Motivo não informado'),K.naoAg.length)}</section>
+   <section class="panel"><h3>Por que foram canceladas<span class="hint">${K.canc.length}</span></h3>${barras(contar(K.canc,s=>(s.cancelOrigem?s.cancelOrigem+': ':'')+(s.motivoCancelamento||'motivo não informado')),K.canc.length)}</section></div>`;
+  /* 3 · nível de serviço */
+  const faixas=[['Até 7 dias',v=>v<=7],['8 a 15 dias',v=>v>7&&v<=15],['16 a 30 dias',v=>v>15&&v<=30],['Mais de 30 dias',v=>v>30]].map(([n,f])=>[n,K.resp.filter(f).length]);
+  const porUrg=['Alta','Média','Baixa'].map(u=>{const l=K.ag.filter(s=>s.urgencia===u),q=l.map(noPrazoUrg).filter(v=>v!=null);return[u,q.filter(Boolean).length,q.length]});
+  const trocas=contar(K.ag.filter(s=>comTecPref(s)===false),s=>s.agendamento?.trocaMotivo||'Motivo não informado');
+  const reagO=contar(K.reag,s=>(s.reagendamentos||[]).map(x=>x.origem||'Origem não informada')),reagM=contar(K.reag,s=>(s.reagendamentos||[]).map(x=>x.motivo||'Motivo não informado'));
+  const sec3=`<h3 class="sec" id="sec-serv">Nível de serviço: atendemos no prazo?</h3>
+   <div class="grid2"><section class="panel"><h3>Tempo de resposta<span class="hint">do pedido ao agendamento · meta até 7 dias</span></h3>${barras(faixas,K.resp.length)}${K.aguard.filter(s=>difDias(tsDia(s.criadoEm),hoje())>7).length?`<p class="hint-box" style="margin-top:10px">${K.aguard.filter(s=>difDias(tsDia(s.criadoEm),hoje())>7).length} pedidos deste período ainda aguardam agendamento há mais de 7 dias.</p>`:''}</section>
+   <section class="panel"><h3>Prazo da urgência cumprido<span class="hint">meta ≥ ${C.metaUrg}%</span></h3>${barras(porUrg.map(([u,ok,n])=>[`${u} · ${u==='Alta'?'até 1 mês':u==='Média'?'até o trimestre':'até o semestre'}`,n?pctN(ok,n):0,`${ok} de ${n} no prazo`]),100,v=>v+'%')}</section></div>
+   <div class="grid2"><section class="panel"><h3>Técnico de preferência<span class="hint">${K.tpOk} de ${K.tp.length} com o técnico pedido</span></h3><p class="fd-h" style="margin:0 0 8px">Quando foi outro técnico, o motivo:</p>${barras(trocas,trocas.reduce((a,b)=>a+b[1],0))}</section>
+   <section class="panel"><h3>Reagendamentos<span class="hint">${K.reag.length} de ${K.ag.length} agendadas</span></h3><p class="fd-h" style="margin:0 0 8px">Por necessidade de quem:</p>${barras(reagO,reagO.reduce((a,b)=>a+b[1],0))}<p class="fd-h" style="margin:12px 0 8px">Motivos:</p>${barras(reagM.slice(0,6),reagM.reduce((a,b)=>a+b[1],0))}</section></div>
+   <section class="panel"><h3>Relatórios<span class="hint">atendimentos realizados no período · prazo de ${C.prazoRel} dias</span></h3>${barras([['Entregues no prazo',K.relNoPrazo],['Entregues fora do prazo',K.realiz.filter(s=>s.relatorio?.enviadoEm).length-K.relNoPrazo],['Pendentes em atraso',K.relAtras.length]],K.realiz.length)}</section>`;
+  const nav=`<div class="ip"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.map(([k,t])=>`<button type="button" data-iper="${k}" aria-pressed="${S.f.iper===k}">${t}</button>`).join('')}</div>
+    <div class="ip-n"><button type="button" class="btn small" data-inav="-1" aria-label="Período anterior">‹</button><b>${r.rot}</b><button type="button" class="btn small" data-inav="1" aria-label="Próximo período" ${futuro||r.fim>=hoje()?'disabled':''}>›</button></div>
+    <button class="btn small" type="button" data-act="exportarSol">Exportar solicitações</button></div>`;
+  const filtros=`<div class="tb-f ip-f">${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}</div>`;
+  return `<div class="ind"><section class="tb">${nav}${filtros}<p class="ip-x">${fmtD(r.ini)} a ${fmtD(r.fim)} · comparado com ${fmtD(rp.ini)} a ${fmtD(rp.fim)} e com ${fmtD(ry.ini)} a ${fmtD(ry.fim)}. Volume e destino pela data do pedido; relatórios pela data do fim do atendimento.</p></section>
+   <h3 class="sec">Resumo do período<span><button class="linkbtn" type="button" data-tab="gcad">ajustar metas</button></span></h3>${resumo}${sec1}${sec2}${sec3}</div>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-iper]');if(b){S.f.iper=b.dataset.iper;render();return}
+  const n=e.target.closest?.('[data-inav]');if(n&&!n.disabled){S.f.iref=iShift(S.f.iper||'mes',S.f.iref||hoje().slice(0,8)+'01',+n.dataset.inav);render()}});
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

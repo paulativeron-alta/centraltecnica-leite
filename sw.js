@@ -1,5 +1,5 @@
 /* Guarda as telas para abrir mais rápido; os dados sempre vêm do servidor. */
-const VERSAO = 'leite-v18';
+const VERSAO = 'leite-v19';
 const TELAS = ['./', 'index.html', 'config.js', 'core/alta.js', 'core/plataforma.css', 'central/', 'crm/', 'icones/icone.svg', 'manifest.webmanifest'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(VERSAO).then(c => c.addAll(TELAS.map(t => new Request(t, { cache: 'reload' })))).catch(() => {})); self.skipWaiting(); });
 self.addEventListener('activate', e => { e.waitUntil(caches.keys().then(ks => Promise.all(ks.filter(k => k !== VERSAO).map(k => caches.delete(k))))); self.clients.claim(); });

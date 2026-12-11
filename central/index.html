@@ -3364,6 +3364,7 @@ function faltasNova(d){
   if(!d.objetivo)f.push(['dem','Objetivo','obj']);
   if(!d.agendaOk)f.push(['qd','Confirmar a consulta à agenda']);
   if(!d.urgencia)f.push(['qd','Urgência']);
+  if(!(d.tecPrefs||[]).length)f.push(['qd','Técnico de preferência']);
   if(!on&&!d.dataIda)f.push(['qd','Data de ida']);
   if(!d.dataInicio)f.push(['qd','Início dos atendimentos']);if(!d.dataFim)f.push(['qd','Fim dos atendimentos']);
   if(!on&&!d.dataVolta)f.push(['qd','Data de volta']);
@@ -3528,7 +3529,7 @@ function nova(){
     qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos. Toque em um dia para ver os nomes.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
     if(d.agendaOk){
       qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
-      qd+=grupo('Técnicos de preferência',false,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,avTec(t)+`<span class="tec-n">${esc(t.nome)}</span>`,(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>`,'opcional · pode marcar mais de um');
+      qd+=grupo('Técnicos de preferência',true,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,avTec(t)+`<span class="tec-n">${esc(t.nome)}</span>`,(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>${(d.tecPrefs||[]).length?'':avisoObr('Escolha um técnico para continuar.')}`);
       /* datas em ordem: ida → início → fim → volta */
       const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" ${min?`min="${esc(min)}"`:''} value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
       const seq=on?[['dataInicio','Início dos atendimentos','',false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]

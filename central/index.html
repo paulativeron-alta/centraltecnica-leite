@@ -942,6 +942,10 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .ag-alert{background:var(--sel-bg);border-color:color-mix(in srgb,var(--alta) 22%,var(--line))}
 .chs-tec .ch{align-items:center}
 .nv legend .fd-x{margin-bottom:6px}
+.blk.blk-off{gap:4px;opacity:.6}
+.blk.blk-off .blk-t{color:var(--muted)}
+.blk.blk-off .blk-t::after{content:" 🔒";font-size:.8em}
+.blk.blk-off .fd-h{margin:0}
 
 </style>
 </head>
@@ -3426,7 +3430,12 @@ function faltasNova(d){
   return f;
 }
 const etapaOk=(f,e)=>!f.some(x=>x[0]===e);
-const etapasNova=d=>{const x=faltasNova(d);return [etapaOk(x,'quem'),etapaOk(x,'dem'),!x.some(y=>y[2]==='tipo'||y[2]==='tema'||y[2]==='perfil')].join()};
+const QD_DATAS=['Data de ida','Início dos atendimentos','Fim dos atendimentos','Data de volta'],QD_HOSP=['Cidade de hospedagem','Quem reserva a hospedagem'];
+function gatesQd(d){const on=soOnline(d),f=faltasNova(d).filter(x=>x[0]==='qd').map(x=>x[1]);
+  const urg=!!d.urgencia,tec=urg&&(d.tecPrefs||[]).length>0,dat=tec&&!f.some(l=>QD_DATAS.includes(l));
+  const desl=dat&&(on||!f.some(l=>!QD_DATAS.includes(l)&&!QD_HOSP.includes(l)&&!['Confirmar a consulta à agenda','Urgência','Técnico de preferência','Aceitar os termos e condições'].includes(l)));
+  const hosp=desl&&(on||!f.some(l=>QD_HOSP.includes(l)));return{urg,tec,dat,desl,hosp}}
+const etapasNova=d=>{const x=faltasNova(d),g=gatesQd(d);return [etapaOk(x,'quem'),etapaOk(x,'dem'),!x.some(y=>y[2]==='tipo'||y[2]==='tema'||y[2]==='perfil'),g.urg,g.tec,g.dat,g.desl,g.hosp].join()};
 
 /* ---- disponibilidade: pontos de atenção para as datas escolhidas ---- */
 function periodoNova(d){const a=d.dataIda||d.dataInicio,b=d.dataVolta||d.dataFim;if(!a||!b||b<a)return[];const o=[];for(let x=a;x<=b&&o.length<120;x=addDias(x,1))o.push(x);return o}
@@ -3565,13 +3574,13 @@ function nova(){
     }
   }
   /* 3 · quando e onde */
-  let qd='';
+  let qd='';const G=gatesQd(d);
   if(ok2){
     qd+=`<div class="ag-alert ag-in"><div class="ag-tx"><b>Antes de escolher as datas, veja quem está livre.</b><span>Escolha um técnico na lista ou veja todos juntos.</span></div>${calNova(d)}${chx('checkbox','agendaOk','1','<span>Já consultei a agenda <em class="obr">*</em></span>',d.agendaOk)}</div>`;
     if(d.agendaOk){
       qd+=grupo('Urgência',true,`<div class="chs chs-3">${['Alta','Média','Baixa'].map(u=>chx('radio','urgencia',u,u,d.urgencia===u,URG_NOTA[u].replace('atendimento ','Atendimento '))).join('')}</div>`);
-      qd+=grupo('Técnicos de preferência',true,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,avTec(t)+`<span class="tec-n">${esc(t.nome)}</span>`,(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>${(d.tecPrefs||[]).length?'':avisoObr('Escolha um técnico para continuar.')}`);
-      /* datas em ordem: ida → início → fim → volta */
+      if(G.urg)qd+=grupo('Técnicos de preferência',true,`<div class="chs chs-tec">${sortN(S.tec).map(t=>chx('checkbox','tecPrefs',t.id,avTec(t)+`<span class="tec-n">${esc(t.nome)}</span>`,(d.tecPrefs||[]).includes(t.id),t.cidadeBase?esc(t.cidadeBase):'cidade não cadastrada')).join('')}</div>${(d.tecPrefs||[]).length?'':avisoObr('Escolha um técnico para continuar.')}`);
+      if(G.tec){/* datas em ordem: ida → início → fim → volta */
       const dt=(k,l,min,dis,dica,i)=>`<div class="dt${dis?' is-off':''}"><label class="fd-l" for="n_${k}"><i class="dt-n" aria-hidden="true">${i}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="n_${k}" name="${k}" ${min?`min="${esc(min)}"`:''} value="${esc(d[k]||'')}"${dis?' disabled':''}>${dica?`<span class="fd-h">${dica}</span>`:''}</div>`;
       const seq=on?[['dataInicio','Início dos atendimentos','',false],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio]]
         :[['dataIda','Data de ida','',false,'Dia em que o técnico viaja'],['dataInicio','Início dos atendimentos',d.dataIda,!d.dataIda],['dataFim','Fim dos atendimentos',d.dataInicio,!d.dataInicio],['dataVolta','Data de volta',d.dataFim,!d.dataFim,'Dia em que o técnico volta']];
@@ -3580,8 +3589,8 @@ function nova(){
         <div class="dts-g">${seq.map(([k,l,mn,dis,dc],i)=>dt(k,l,mn,dis,dc,i+1)).join('')}</div>
         ${al.length?`<div class="aten" role="alert"><b>Atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul><p>Confira a agenda acima e, se possível, ajuste as datas ou o técnico.</p></div>`:''}
         ${(d.dataIda||d.dataInicio)&&(d.dataIda||d.dataInicio)<hoje()?`<p class="dts-info"><b>Datas anteriores a hoje.</b> Este pedido vai registrar um atendimento que já ocorreu. Preencha normalmente para formalizá-lo junto à gestão técnica.</p>`:''}
-        ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;
-      if(!on){
+        ${livres&&!tl.length?`<p class="fd-h">Livres em todo o período: ${livres.length?livres.map(t=>esc(t.nome)).join(', '):'nenhum técnico'}.</p>`:''}</div>`;}
+      if(!on&&G.dat){
         qd+=`<div class="blk"><h4 class="blk-t">Deslocamento</h4>`+grupo('Como o técnico vai chegar',true,`<div class="chs chs-3">${TRANSP.map(([v,l,x])=>chx('radio','transporte',v,l,d.transporte===v,x)).join('')}</div>`);
         if(precisaDesl(d)){
           const tp=d.transporte,r=regInfo(d.regional)||{},di=distInfo(d.distrital)||{};
@@ -3607,7 +3616,7 @@ function nova(){
             ${d.trechoFinal==='Comercial'?busca('Quem vai buscar no aeroporto',fd('n_obsTrajeto','Ponto de encontro no aeroporto',false,inp('obsTrajeto',d.obsTrajeto,'placeholder="Ex.: saída do desembarque"'))):''}</div>`}
         }
         qd+=`</div>`;
-        /* hospedagem */
+        if(G.desl){/* hospedagem */
         const ent=d.dataIda||d.dataInicio,sai=d.dataVolta||d.dataFim,ch=d.cidadesHosp||[];
         qd+=`<div class="blk"><h4 class="blk-t">Hospedagem</h4>${chx('checkbox','semHosp','1','Não precisa de hospedagem',d.semHosp,'Ida e volta no mesmo dia, ou o técnico fica em casa')}`;
         if(!d.semHosp){
@@ -3620,11 +3629,12 @@ function nova(){
             ${d.hospResp==='Técnico'?`<div class="ext ext-l">${ch.length?ch.map(c=>{const lh=linkHotel(c,ent,sai);return `<a class="btn ext-b" href="${lh}" target="_blank" rel="noopener">Pesquisar hotéis em ${esc(c.split('/')[0])} no Booking.com</a>`}).join(''):`<a class="btn ext-b is-off" aria-disabled="true">Pesquisar hotéis no Booking.com</a><span class="fd-h">Escolha a cidade de hospedagem para abrir a pesquisa.</span>`}</div>`:''}</div>
 ${d.hospResp==='Técnico'?`          <div class="hoteis"><p class="fd-l">Sugestões de hotel <span class="fd-x">opcional · até 3 opções</span></p><p class="fd-h hot-dica">Para sugerir um hotel: clique em “Pesquisar hotéis no Booking.com”, abra o hotel escolhido, copie o endereço da página (a barra lá em cima do navegador) e cole no campo ao lado do nome do hotel.</p>${[0,1,2].map(i=>{const h=(d.hoteis||[])[i]||{};return `<div class="hotel"><span class="h-n">${i+1}ª opção</span><input class="field" name="hotelNome" aria-label="Nome do hotel, ${i+1}ª opção" placeholder="Nome do hotel" value="${esc(h.nome||'')}"><input class="field" name="hotelLink" type="url" aria-label="Link do hotel, ${i+1}ª opção" placeholder="Cole aqui o link do Booking.com" value="${esc(h.link||'')}"></div>`}).join('')}</div>`:''}`;
         }
-        qd+=`</div>`;
-      }else qd+=`<p class="note-on">Como todas as demandas são on-line, não há deslocamento nem hospedagem.</p>`;
+        qd+=`</div>`;}
+      }else if(on&&G.dat)qd+=`<p class="note-on">Como todas as demandas são on-line, não há deslocamento nem hospedagem.</p>`;
     }
   }
-  if(ok2&&d.agendaOk){
+  if(ok2&&d.agendaOk){const pend=[['urg','Técnicos de preferência','Aparece quando a urgência for escolhida.'],['tec','Datas','Aparece quando um técnico de preferência for marcado.'],...(soOnline(d)?[]:[['dat','Deslocamento','Aparece quando as datas estiverem preenchidas.'],['desl','Hospedagem','Aparece quando o deslocamento estiver completo.']]),['hosp','Termos e condições','Aparece quando a hospedagem estiver completa.']];const prox=pend.filter(([k])=>!G[k]);qd+=prox.map(([,t,x])=>`<div class="blk blk-off" aria-disabled="true"><h4 class="blk-t">${t}</h4><p class="fd-h">${x}</p></div>`).join('')}
+  if(ok2&&d.agendaOk&&G.hosp){
     qd+=`<div class="blk termos"><h4 class="blk-t">Termos e condições</h4><ol class="termos-l">${TERMOS.map(t=>`<li>${t}</li>`).join('')}</ol>${chx('checkbox','termosOk','1','<span>Li e estou de acordo com os termos acima <em class="obr">*</em></span>',d.termosOk)}</div>`;
   }
   const sec=(n,id,t,desc,body,bloq)=>`<section class="st${bloq?' is-bloq':''}" id="st-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${bloq?'Aparece quando a etapa anterior estiver completa.':desc}</p></div>${bloq?'<span class="st-lock" aria-hidden="true">🔒</span>':''}</header>${bloq?'':`<div class="st-b">${body}</div>`}</section>`;

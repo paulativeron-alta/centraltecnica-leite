@@ -1008,6 +1008,21 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .it-nota{margin:-4px 0 10px}
 .ind .it td,.ind .it th{vertical-align:middle}
 .ik-c{margin-top:auto}.ik-m{margin-bottom:8px}.ik-s{min-height:2.7em}
+/* indicadores: padrão do site (sem faixas coloridas; situação da meta em etiqueta) */
+.ik::before{display:none}
+.ik-m{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:6px 0 8px}
+.ik-st{display:inline-flex;align-items:center;gap:6px;padding:3px 10px;border-radius:999px;font-size:.74rem;font-weight:700}
+.ik-st::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor}
+.ik-stok{background:color-mix(in srgb,var(--alta) 10%,var(--surface));color:var(--alta-deep)}
+.ik-stok::before{background:var(--alta)}
+.ik-stx{background:color-mix(in srgb,var(--gold) 22%,var(--surface));color:#6b5500}
+.ik-stx::before{background:var(--gold)}
+.ik-st0{background:var(--sunk);color:var(--muted)}
+.ik-mv{font-size:.76rem;color:var(--muted);font-weight:600}
+.ik.ik-x .ik-m{color:inherit}
+.it-mais summary{list-style:none;display:block;width:max-content;margin:12px auto 0;color:var(--ink)}
+.it-mais summary::-webkit-details-marker{display:none}
+.it-mais[open] summary{margin-bottom:8px}
 
 </style>
 </head>
@@ -3233,8 +3248,8 @@ function gsolInd(){
   const lAll=filtroGest(S.sol),r=iRange(S.f.iper,S.f.iref),rp=iRange(S.f.iper,iShift(S.f.iper,S.f.iref,-1)),ry=anoAntes(r);
   const K=kpisSol(lAll,r),P=kpisSol(lAll,rp),Y=kpisSol(lAll,{...ry});
   const futuro=r.ini>hoje();
-  const dlt=(a,b,pp,modo)=>{if(a==null||b==null)return'<span class="kd kd-0">sem base</span>';const d=pp?a-b:b?Math.round((a-b)/b*100):null;if(d==null)return'<span class="kd kd-0">sem base</span>';const bom=modo==='neutro'?null:modo==='menor'?d<0:d>0;return `<span class="kd ${d===0||bom==null?'kd-n':bom?'kd-up':'kd-dn'}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}${pp?(pp===2?' d':' p.p.'):'%'}</span>`};
-  const card=(t,v,suf,sub,meta,ok,cmp)=>`<div class="ik${meta!=null&&v!=null?(ok?' ik-ok':' ik-x'):''}"><p class="ik-t">${t}</p><p class="ik-v num">${v==null?'—':v}<small>${v==null?'':suf}</small></p><p class="ik-s">${sub}</p>${meta!=null?`<p class="ik-m">${v==null?'Sem dados no período':ok?'Dentro da meta':'Abaixo da meta'} · meta ${meta}</p>`:''}<div class="ik-c">${cmp}</div></div>`;
+  const dlt=(a,b,pp,modo)=>{if(a==null||b==null)return'<span class="kd kd-0">sem base</span>';const d=pp?a-b:b?Math.round((a-b)/b*100):null;if(d==null)return'<span class="kd kd-0">sem base</span>';const bom=modo==='neutro'?null:modo==='menor'?d<0:d>0;return `<span class="kd ${d===0||bom==null?'kd-n':bom?'kd-up':'kd-dn'}" title="${pp===1?'diferença em pontos percentuais':pp===2?'diferença em dias':'variação percentual'}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}${pp?(pp===2?' d':' p.p.'):'%'}</span>`};
+  const card=(t,v,suf,sub,meta,ok,cmp)=>`<div class="ik${meta!=null&&v!=null?(ok?' ik-ok':' ik-x'):''}"><p class="ik-t">${t}</p><p class="ik-v num">${v==null?'—':typeof v==='number'?v.toLocaleString('pt-BR'):v}<small>${v==null?'':suf}</small></p><p class="ik-s">${sub}</p>${meta!=null?`<p class="ik-m"><span class="ik-st ${v==null?'ik-st0':ok?'ik-stok':'ik-stx'}">${v==null?'Sem dados':ok?'Dentro da meta':'Fora da meta'}</span><span class="ik-mv">meta ${meta}</span></p>`:'<p class="ik-m"><span class="ik-mv">sem meta definida</span></p>'}<div class="ik-c">${cmp}</div></div>`;
   const cmp=(k,pp,modo)=>`<span>vs período anterior ${dlt(K[k],P[k],pp,modo)}</span><span>vs ano anterior ${dlt(K[k],Y[k],pp,modo)}</span>`;
   const cRec=`<span>vs período anterior ${dlt(K.rec.length,P.rec.length,0,'neutro')}</span><span>vs ano anterior ${dlt(K.rec.length,Y.rec.length,0,'neutro')}</span>`;
   const resumo=`<div class="ikg">
@@ -3262,7 +3277,7 @@ function gsolInd(){
     const pc=v=>v==null?'—':v+'%';
     const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="num">${x.n}</td><td class="num">${pc(x.ag)}<small>${x.nag}</small></td><td class="num${x.reag!=null&&x.reag>C.metaReag?' it-x':''}">${pc(x.reag)}<small>${x.nreag}</small></td><td class="num${x.sol!=null&&x.sol<C.metaUrg?' it-x':''}">${pc(x.sol)}<small>${x.dsol?x.nsol+' de '+x.dsol:''}</small></td></tr>`;
     const cab=`<thead><tr><th>${rot}</th><th>Recebidas</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
-    if(linhas.length>10)return `<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(0,10).map(lin).join('')}</tbody></table></div><details class="it-mais"><summary>Ver as outras ${linhas.length-10}</summary><div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(10).map(lin).join('')}</tbody></table></div></details>`;
+    if(linhas.length>10)return `<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(0,10).map(lin).join('')}</tbody></table></div><details class="it-mais"><summary class="btn small">Ver as outras ${linhas.length-10}</summary><div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(10).map(lin).join('')}</tbody></table></div></details>`;
     return linhas.length?`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada no período.</p>'};
   const tipos=contar(K.rec,tipoDe),temas=contar(K.rec,temaDe);
   const sec1=`<h3 class="sec" id="sec-dem">Demanda: o que o campo está pedindo</h3>

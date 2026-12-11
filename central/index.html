@@ -1045,6 +1045,15 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .acts-r>.btn.primary~.acts-s{flex-basis:100%;border-left:0;padding-left:0;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
 .acts-l{min-width:130px}
 .acts{background:var(--surface);box-shadow:0 8px 24px -22px rgba(7,20,39,.45)}.acts-l,.tb-l{font-size:.8rem;font-weight:600;color:var(--muted)}
+/* agendamento no padrão do formulário de solicitação */
+.ag-box{display:grid;gap:4px}
+.ag-tit{margin:0 0 6px;font-size:1.05rem}
+.ag-nv{display:grid;gap:16px}
+.ag-nv .fd{display:grid;gap:6px}
+.ag-nv #wrapTroca[hidden]{display:none!important}
+.ag-nv .blk{gap:12px;padding-top:14px}
+.ag-nv .actions{margin-top:4px}
+.ag-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
 
 </style>
 </head>
@@ -2223,10 +2232,10 @@ document.addEventListener('submit',async e=>{
     try{await S.db.collection('data/users/'+S.uid).doc('perfil').set(p);S.perfil=p;S.pDraft=null;S.area=p.papel==='tecnico'?'tec':'rep';S.tab=null;closeSheet();render();toast('Perfil salvo')}
     catch(x){erro(err,'Não foi possível salvar o perfil. Confira se você tem acesso de Colaborador.')}return}
   if(f.id==='fag'){const id=f.dataset.id,s=byId(S.sol,id),err=$('#aerr');
-    const ag={tecnicoId:f.elements.tecnicoId.value,inicio:f.elements.inicio.value,fim:f.elements.fim.value||f.elements.inicio.value,obs:f.elements.obs.value.trim(),agendadoEm:s.agendamento?.agendadoEm||Date.now()};
+    const ag={tecnicoId:f.elements.tecnicoId.value,inicio:f.elements.inicio.value,fim:f.elements.fim.value||f.elements.inicio.value,...(f.elements.ida?.value?{ida:f.elements.ida.value}:{}),...(f.elements.volta?.value?{volta:f.elements.volta.value}:{}),obs:f.elements.obs.value.trim(),agendadoEm:s.agendamento?.agendadoEm||Date.now()};
     if(!ag.tecnicoId||!ag.inicio)return erro(err,'Escolha o técnico e a data de início.');
-    if(s.tecPref&&ag.tecnicoId!==s.tecPref){const tm=new FormData(f).get('trocaMotivo');if(!tm)return erro(err,'Informe por que o agendamento foi com outro técnico.');ag.trocaMotivo=tm}
-    if(ag.fim<ag.inicio)return erro(err,'A data de término não pode ser antes do início.');
+    const pfs=[...new Set([...(s.tecPrefs||[]),s.tecPref].filter(Boolean))];if(pfs.length&&!pfs.includes(ag.tecnicoId)){const tm=new FormData(f).get('trocaMotivo');if(!tm)return erro(err,'Informe por que o agendamento foi com outro técnico.');ag.trocaMotivo=tm}
+    if(ag.fim<ag.inicio)return erro(err,'O fim dos atendimentos não pode ser antes do início.');if(f.elements.ida&&s.v===2&&!(typeof soOnline==='function'&&soOnline(s))&&(!ag.ida||!ag.volta))return erro(err,'Informe a data de ida e a data de volta.');if(ag.ida&&ag.ida>ag.inicio)return erro(err,'A data de ida não pode ser depois do início dos atendimentos.');if(ag.volta&&ag.volta<ag.fim)return erro(err,'A data de volta não pode ser antes do fim dos atendimentos.');
     if(S.uid)ag.agendadoPor=S.uid;
     const mudou=!s.agendamento||s.agendamento.tecnicoId!==ag.tecnicoId||s.agendamento.inicio!==ag.inicio||s.agendamento.fim!==ag.fim;
     let reags=s.reagendamentos||[];
@@ -3379,7 +3388,7 @@ function emailConfirmacao(s){
 
 Sua solicitação ${s.codigo||''} foi agendada. Seguem os dados do atendimento:
 
-${linhas([`Técnic${art}: ${t.nome||''}${[t.email,t.telefone].filter(Boolean).length?' – '+[t.email,t.telefone].filter(Boolean).join(' – '):''}`,`Datas: ${datasMail(a)}`,loc?`Local: ${loc}`:'',`Demanda: ${demandaMail(s)}`,s.clientesPrev&&s.clientesPrev.trim().length>2?`Clientes previstos: ${s.clientesPrev.trim()}`:'',trocou?`Técnico sugerido no pedido: ${prefs.map(tecNome).join(', ')}${a.trocaMotivo?` (${a.trocaMotivo.replace(/^Técnico sugerido /i,'').replace(/^./,c=>c.toLowerCase())})`:''}`:''])}
+${linhas([`Técnic${art}: ${t.nome||''}${[t.email,t.telefone].filter(Boolean).length?' – '+[t.email,t.telefone].filter(Boolean).join(' – '):''}`,`Datas dos atendimentos: ${datasMail(a)}`,a.ida||a.volta?`Viagem: ${[a.ida&&'ida em '+fmtD(a.ida),a.volta&&'volta em '+fmtD(a.volta)].filter(Boolean).join(' e ')}`:'',loc?`Local: ${loc}`:'',`Demanda: ${demandaMail(s)}`,s.clientesPrev&&s.clientesPrev.trim().length>2?`Clientes previstos: ${s.clientesPrev.trim()}`:'',trocou?`Técnico sugerido no pedido: ${prefs.map(tecNome).join(', ')}${a.trocaMotivo?` (${a.trocaMotivo.replace(/^Técnico sugerido /i,'').replace(/^./,c=>c.toLowerCase())})`:''}`:''])}
 ${a.obs?`\nObservação da gestão: ${a.obs}\n`:''}${desl||hosp?`\nO que já está combinado:\n${linhas([desl&&'– '+desl,hosp&&'– '+hosp])}\n`:''}
 Próximos passos:
 ${passos.map((p,i)=>`${i+1}. ${p}`).join('\n')}
@@ -3427,6 +3436,31 @@ Att,
 ${assinaturaMail()}`;
   return {para:s.gerenteEmail||'',cc:cc.join(', '),assunto:`Agenda técnica cancelada – Regional ${s.regional||''}`,corpo};
 }
+
+/* ================= Dar aceite e agendar (11/12): mesmo padrão do formulário de solicitação ================= */
+function formAgendar(s){
+  const a=s.agendamento||{},prefs=prefsDe(s),sel=a.tecnicoId||prefs[0]||'',on=s.v===2&&soOnline(s);
+  const v={ida:a.ida||s.dataIda||'',inicio:a.inicio||s.dataInicio||s.dataSugerida||'',fim:a.fim||s.dataFim||'',volta:a.volta||s.dataVolta||''};
+  const req=s.v===2&&!on;
+  const seq=on?[['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true]]:[['ida','Data de ida',req,'Dia em que o técnico viaja'],['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true],['volta','Data de volta',req,'Dia em que o técnico volta']];
+  const dt=([k,l,r,dica],i)=>`<div class="dt"><label class="fd-l" for="a_${k==='inicio'?'ini':k==='fim'?'fim':k}"><i class="dt-n" aria-hidden="true">${i+1}</i><span>${l}${r?' <em class="obr" aria-label="obrigatório">*</em>':''}</span></label><input class="field" type="date" id="a_${k==='inicio'?'ini':k==='fim'?'fim':k}" name="${k}" value="${esc(v[k])}">${dica?`<p class="fd-h">${dica}</p>`:''}</div>`;
+  const pedido=s.dataInicio?`Pedido: ${[s.dataIda&&'ida '+fmtD(s.dataIda),'atendimentos '+fmtD(s.dataInicio)+(s.dataFim&&s.dataFim!==s.dataInicio?' a '+fmtD(s.dataFim):''),s.dataVolta&&'volta '+fmtD(s.dataVolta)].filter(Boolean).join(' · ')}.`:s.dataSugerida?`Data sugerida no pedido: ${fmtD(s.dataSugerida)}.`:'';
+  return `<div class="box ag-box"><h3 class="ag-tit">${a.tecnicoId?'Reagendar':'Dar aceite e agendar'}</h3>
+   <form class="nv ag-nv" id="fag" data-id="${s.id}" novalidate>
+    ${fd('a_tec','Técnico responsável',true,`<select class="field" id="a_tec" name="tecnicoId" data-prefs="${esc(prefs.join(','))}">${tecOpts(sel,'— Selecione o técnico —')}</select>`,prefs.length?`Técnico de preferência no pedido: <b>${prefs.map(x=>esc(tecNome(x))).join(', ')}</b>`:'')}
+    ${prefs.length?`<div id="wrapTroca" ${sel&&!prefs.includes(sel)?'':'hidden'}>${grupo('Por que outro técnico?',true,`<div class="chs chs-3">${MOT_TROCA.map(m=>chx('radio','trocaMotivo',m,m,a.trocaMotivo===m)).join('')}</div>`)}</div>`:''}
+    <div class="blk dts"><h4 class="blk-t">Datas</h4>${pedido?`<p class="dts-nota">${pedido} Ajuste se a agenda do técnico pedir outras datas.</p>`:''}<div class="dts-g">${seq.map(dt).join('')}</div><div id="agConf"></div></div>
+    ${a.tecnicoId?`<div class="blk">${grupo('Reagendamento por necessidade de quem?',true,`<div class="chs chs-3">${ORIGENS.map(o=>chx('radio','reagOrigem',o,o,false)).join('')}</div>`)}
+    ${fd('a_rmot','Motivo do reagendamento',true,'<input class="field" id="a_rmot" name="reagMotivo" placeholder="Ex.: chuva impediu o acesso à fazenda; técnico deslocado para urgência">')}</div>`:''}
+    <div class="blk">${fd('a_obs','Observação para o e-mail',false,`<textarea class="field" id="a_obs" name="obs" rows="2" placeholder="Ex.: chegada prevista às 8h na fazenda.">${esc(a.obs||'')}</textarea>`,'Opcional.')}
+    <p class="dts-nota">Ao confirmar, o atendimento entra automaticamente na agenda do técnico escolhido.</p>
+    ${chkEmail('Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico')}</div>
+    <p class="ferr" id="aerr" ${S.tec.length?'hidden':''}>${S.tec.length?'':'Cadastre pelo menos um técnico em Cadastros.'}</p>
+    <div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn primary" type="submit">Confirmar agendamento</button></div></div>
+   </form></div>`;
+}
+document.addEventListener('change',e=>{const t=e.target;if(t.id==='a_tec'){const w=document.getElementById('wrapTroca'),p=(t.dataset.prefs||'').split(',').filter(Boolean);if(w)w.hidden=!p.length||!t.value||p.includes(t.value)}
+  if(t.closest&&t.closest('#fag')&&t.matches('input[type=radio]')){const l=t.closest('.chs');if(l)l.querySelectorAll('.ch').forEach(c=>c.classList.toggle('is-on',!!c.querySelector('input:checked')))}});
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

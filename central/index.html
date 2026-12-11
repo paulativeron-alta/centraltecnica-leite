@@ -906,6 +906,25 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .cus-tot b{font-size:1.35rem;color:var(--gold);font-variant-numeric:tabular-nums}
 .pais-cb{margin-top:10px;max-width:420px}
 .dl.dl-sep{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
+/* ===== barra de filtros da lista (11/12): um painel, período no padrão das abas ===== */
+.tb{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:16px 18px;margin:0 0 16px;display:grid;gap:14px;box-shadow:0 8px 24px -22px rgba(7,20,39,.45)}
+.tb-f{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px}
+.tb-f .cb{max-width:none;width:100%}
+.tb-b{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px}
+.tb-per{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.tb-l{font-size:.84rem;font-weight:600;color:var(--muted)}
+.seg.seg-tr,.seg:has(>button){display:inline-flex;gap:2px;padding:4px;border-radius:12px;background:var(--sunk);flex-wrap:wrap}
+.seg.seg-tr>button,.seg:has(>button)>button{border:0;background:none;border-radius:9px;padding:7px 14px;font-size:.88rem;font-weight:700;color:var(--muted);cursor:pointer;white-space:nowrap}
+.seg.seg-tr>button:hover,.seg:has(>button)>button:hover{color:var(--alta-deep)}
+.seg.seg-tr>button[aria-pressed="true"],.seg:has(>button)>button[aria-pressed="true"]{background:var(--surface);color:var(--alta-deep);border:0;box-shadow:0 1px 3px rgb(0 0 0 / .14)}
+.seg.seg-tr>button:focus-visible,.seg:has(>button)>button:focus-visible{outline:2px solid var(--gold);outline-offset:1px}
+.tb-q{flex:1 1 260px;min-width:220px}
+.tb-c{display:flex;flex-wrap:wrap;align-items:center;gap:10px 16px;padding-top:12px;border-top:1px solid var(--line)}
+.tb-n{font-size:.9rem;color:var(--muted)}
+.tb-n b{color:var(--alta-deep);font-size:1rem;margin-right:2px}
+.tb-ord{display:flex;align-items:center;gap:8px;margin-left:auto;font-size:.86rem;font-weight:600;color:var(--muted)}
+.tb-ord select{width:auto;min-width:220px}
+@media(max-width:700px){.tb-ord{margin-left:0;width:100%}.tb-ord select{flex:1;min-width:0}.tb-x{width:100%}}
 
 </style>
 </head>
@@ -2505,10 +2524,7 @@ function gsolAcomp(){
   const P=painelPartes();
   return `<div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
   <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
-  ${filtrosGest(false,true)}
-  <div class="filters"><div class="seg" role="group" aria-label="Pedidos feitos">${[['tudo','Todo o período'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['mes','Este mês'],['ano','Este ano']].map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${S.f.aper===k}">${t}</button>`).join('')}</div>
-   <input class="field" id="fq" type="search" placeholder="Buscar por representante, tema, cidade, técnico ou código" value="${esc(S.f.q)}"></div>
-  ${S.sol.length?`<div class="lista-ctl"><label class="ord-l">Ordenar por <select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><span class="muted num">${l.length} ${l.length===1?'solicitação':'solicitações'} na lista</span><button class="btn small" type="button" data-act="exportxl" ${l.length?'':'disabled'}>⬇ Exportar para Excel</button></div>`:''}
+  ${barraFiltros(filtrosGest(false,true).replace(/^\s*<div class="filters">|<\/div>\s*$/g,''),`<input class="field tb-q" id="fq" type="search" placeholder="Buscar por representante, tema, cidade, técnico ou código" value="${esc(S.f.q||'')}">`,S.sol.length,l.length)}
   ${!S.sol.length?`<div class="empty"><b>Nenhuma solicitação ainda</b><p>Quando um distrital ou regional pedir agenda, o pedido aparece aqui em "Aguardando agendamento".</p></div>`:l.length?`<section class="panel trows">${l.slice(0,lim).map(linhaAcomp).join('')}${l.length>lim?`<button class="btn small" type="button" data-act="mais" style="margin-top:10px">Mostrar mais ${Math.min(60,l.length-lim)} de ${l.length-lim}</button>`:''}</section>`:`<div class="empty"><b>Nada com esses filtros</b></div>`}
   <details class="att-det" ${P.atencao.includes('Tudo em dia')?'':'open'}><summary>O que precisa da sua atenção</summary>${P.atencao}</details>`;
 }
@@ -3054,6 +3070,7 @@ function rlista(){
   const own=s=>(S.uid&&s.criadoPor===S.uid)||(em&&String(s.gerenteEmail||'').toLowerCase()===em);
   const dist=papelPlat()==='distrital',rs=S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais();
   if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}
+  S.f.q='';
   let base=S.gestor?S.sol:S.f.rtodas?S.sol.filter(s=>rs.includes(s.regional)||own(s)):S.sol.filter(own);
   if(S.f.rreg)base=base.filter(s=>s.regional===S.f.rreg);
   if(S.f.rtec)base=base.filter(s=>(s.agendamento?.tecnicoId||s.tecPref||(s.tecPrefs||[])[0])===S.f.rtec||(!s.agendamento&&(s.tecPrefs||[]).includes(S.f.rtec)));
@@ -3062,7 +3079,7 @@ function rlista(){
   const remarc=s=>(s.reagendamentos||[]).length>0;
   let l;if(S.f.st==='Remarcada'){S.f.st='Todas';l=filtroLista(base).filter(remarc);S.f.st='Remarcada'}else l=filtroLista(base);
   const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:base.filter(s=>etapa(s)===k).length;
-  const temFiltro=!!(S.f.rreg||S.f.rtec||S.f.rtema||S.f.q||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
+  const temFiltro=!!(S.f.rreg||S.f.rtec||S.f.rtema||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
   l=ordenarAcomp(l);S.listaAcomp=l;const lim=S.f.lim||60;
   const escopo=S.gestor?'':`<div class="seg" role="group" aria-label="Quais solicitações"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${!!S.f.rtodas}">${dist||rs.length>1?'Todas as regionais':'Toda a regional '+esc(rs[0]||'')}</button></div>`;
   const fReg=(S.gestor||rs.length>1)&&(S.gestor||S.f.rtodas)?cb('cbRRegs',{kind:'rregs',value:S.f.rreg||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rreg=v;render()}}):'';
@@ -3072,15 +3089,22 @@ function rlista(){
   ${escopo?`<div class="filters">${escopo}</div>`:''}
   <div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
   <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-rlimpar="1">✕ Limpar filtros</button>':''}</div>
-  <div class="filters r-filtros">${fReg}${fTec}${fTema}</div>
-  <div class="filters"><div class="seg" role="group" aria-label="Pedidos feitos">${[['tudo','Todo o período'],['30','Últimos 30 dias'],['90','Últimos 90 dias'],['mes','Este mês'],['ano','Este ano']].map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${(S.f.aper||'tudo')===k}">${t}</button>`).join('')}</div>
-   <input class="field" id="fq" type="search" placeholder="Buscar por solicitante, tema, cidade, técnico ou código" value="${esc(S.f.q||'')}"></div>
-  ${base.length||S.sol.length?`<div class="lista-ctl"><label class="ord-l">Ordenar por <select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><span class="muted num">${l.length} ${l.length===1?'solicitação':'solicitações'} na lista</span><button class="btn small" type="button" data-act="exportxl" ${l.length?'':'disabled'}>⬇ Exportar para Excel</button></div>`:''}
+  ${barraFiltros(`${fReg}${fTec}${fTema}`,'',base.length||S.sol.length,l.length)}
   ${l.length?`<section class="panel trows">${l.slice(0,lim).map(x=>linhaAcomp(x).replace(/>Chegou</g,'>Aguardando agendamento<')).join('')}${l.length>lim?`<button class="btn small" type="button" data-act="mais" style="margin-top:10px">Mostrar mais ${Math.min(60,l.length-lim)} de ${l.length-lim}</button>`:''}</section>`:`<div class="empty"><b>${base.length?'Nada com esses filtros':'Nenhuma solicitação ainda'}</b><p>${base.length?'Tente limpar os filtros.':'Use "Solicitar agenda" para pedir um atendimento da equipe técnica.'}</p></div>`}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rlimpar]');if(b){Object.assign(S.f,{rreg:'',rtec:'',rtema:'',q:'',aper:'tudo',st:'Todas'});render()}});
 
 try{if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}}catch(_){}
+
+/* barra de filtros da lista de solicitações (gestão e distritais/regionais) */
+function barraFiltros(campos,busca,temLista,n){
+  const per=[['tudo','Todo o período'],['30','30 dias'],['90','90 dias'],['mes','Este mês'],['ano','Este ano']];
+  return `<section class="tb" aria-label="Filtros da lista">
+   <div class="tb-f">${campos}</div>
+   <div class="tb-b"><div class="tb-per"><span class="tb-l" id="tbPer">Pedidos feitos em</span><div class="seg seg-tr" role="group" aria-labelledby="tbPer">${per.map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${(S.f.aper||'tudo')===k}">${t}</button>`).join('')}</div></div>${busca}</div>
+   ${temLista?`<div class="tb-c"><span class="tb-n"><b class="num">${n}</b> ${n===1?'solicitação':'solicitações'}</span><label class="tb-ord"><span>Ordenar por</span><select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn small tb-x" type="button" data-act="exportxl" ${n?'':'disabled'}>Exportar para Excel</button></div>`:''}
+  </section>`;
+}
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

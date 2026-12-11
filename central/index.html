@@ -1023,6 +1023,28 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .it-mais summary{list-style:none;display:block;width:max-content;margin:12px auto 0;color:var(--ink)}
 .it-mais summary::-webkit-details-marker{display:none}
 .it-mais[open] summary{margin-bottom:8px}
+/* ===== detalhe da solicitação: barra de ações (11/12) ===== */
+.acts{border:1px solid var(--line);border-radius:14px;padding:12px 14px;margin:0 0 16px;background:color-mix(in srgb,var(--alta) 4%,var(--surface))}
+.acts-t{margin:0 0 10px;font-size:.84rem;font-weight:600;color:var(--alta-deep)}
+.acts-r{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px}
+.acts-s{display:flex;flex-wrap:wrap;align-items:center;gap:8px;padding-left:12px;border-left:1px solid var(--line)}
+.acts-r>.btn.primary+.acts-s{margin-left:2px}
+.acts-r>.acts-s:first-child{padding-left:0;border-left:0}
+.acts-l{font-size:.76rem;font-weight:700;color:var(--muted);margin-right:2px}
+.acts-d{margin-left:auto}
+@media(max-width:640px){.acts-s{padding-left:0;border-left:0;width:100%}.acts-d{margin-left:0;width:100%}}
+.dd-tec{display:flex;align-items:center;gap:8px}
+.dd-tec .av-tec.av-sm{margin-right:0}
+.mail-det{margin-top:4px}
+.mail-det>summary{display:flex;align-items:baseline;gap:10px;cursor:pointer;list-style:none}
+.mail-det>summary::-webkit-details-marker{display:none}
+.mail-det>summary h3{margin:14px 0 8px}
+.mail-det>summary h3::before{content:"▸ ";color:var(--alta);font-size:.85em}
+.mail-det[open]>summary h3::before{content:"▾ "}
+.mail-st{font-size:.8rem;color:var(--muted);font-weight:600}
+.acts-r>.btn.primary~.acts-s{flex-basis:100%;border-left:0;padding-left:0;padding-top:10px;margin-top:4px;border-top:1px solid var(--line)}
+.acts-l{min-width:130px}
+.acts{background:var(--surface);box-shadow:0 8px 24px -22px rgba(7,20,39,.45)}.acts-l,.tb-l{font-size:.8rem;font-weight:600;color:var(--muted)}
 
 </style>
 </head>
@@ -1064,7 +1086,7 @@ const isProsp=c=>/prospect/i.test(c.situacao||'');
 const PUB={treinEquipe:'pessoas treinadas',palestras:'pessoas no público',eventos:'clientes atendidos'};
 const ORIGENS=['Necessidade da equipe técnica','Necessidade da equipe comercial','Necessidade do cliente'];
 const ATIV=[['treinEquipe','Treinamentos da equipe Alta'],['palestras','Treinamentos ou palestras externas'],['coops','Visitas a cooperativas e/ou revendas'],['eventos','Participações em eventos, julgamentos ou feiras']];
-const CFG_PADRAO={segA:300000,segB:100000,prazoRel:3,metaAceite:90,metaVisita:80,metaRel:90,metaCanc:10,metaNaoAg:10,metaUrg:85,metaTecPref:80,metaReag:10,ocupMin:60,ocupMax:80,assinatura:'Dra. Paula Tiveron\nCoordenadora de Produtos e Serviços Leite'};
+const CFG_PADRAO={segA:300000,segB:100000,prazoRel:3,metaAceite:90,metaVisita:80,metaRel:90,metaCanc:10,metaNaoAg:10,metaUrg:85,metaTecPref:80,metaReag:10,ocupMin:60,ocupMax:80,assinatura:'Central de Atendimento Técnico de Leite'};
 const AREAS={rep:'Distritais e Regionais',tec:'Equipe Técnica',gest:'Gestão'};
 const TABS={
   rep:[['rinicio','Início'],['nova','Solicitar agenda'],['disp','Disponibilidade'],['rlista','Minhas solicitações'],['rconc','Visitas concluídas']],
@@ -1191,7 +1213,7 @@ function emailConfirmacao(s){
   const t=byId(S.tec,s.agendamento?.tecnicoId)||{},art=t.tratamento==='a'?'a':'o';
   const temas=(s.temas||[]).join(', ')+(s.temaOutro?` (${s.temaOutro})`:'');
   const d=distInfo(s.distrital);
-  const cc=[t.email,d?.email&&d.email!==s.gerenteEmail?d.email:''].filter(Boolean);
+  const cc=[...new Set([t.email,d?.email&&d.email!==s.gerenteEmail?d.email:''].filter(Boolean).filter(x=>x.toLowerCase()!==String(s.gerenteEmail||'').toLowerCase()))];
   const corpo=`${saudacao()}, ${primeiroNome(s.gerenteNome)}! Tudo bem?
 
 Agendamos a demanda técnica solicitada via Central de Atendimento Técnico:
@@ -2065,8 +2087,8 @@ function openSol(id,modo){
     if(gest&&r?.acaoGestao&&!r?.acaoVista)ac.push(`<button class="btn" type="button" data-act="acaovista" data-id="${s.id}">Marcar ação como tratada</button>`);
     if(S.canWrite&&(e==='Solicitada'&&(gest||s.criadoPor===S.uid)||gest&&(e==='Agendada'||e==='Relatório pendente'||e==='Concluída')))ac.push(`<button class="btn danger" type="button" data-act="cancelar" data-id="${s.id}">Cancelar</button>`);
     if(gest&&(e==='Cancelada'||e==='Não agendada'))ac.push(`<button class="btn" type="button" data-act="reabrir" data-id="${s.id}">Reabrir</button>`);
-    corpo=(typeof dispensaRel==='function'&&dispensaRel(s)?`<p class="hint-box" style="margin:0 0 8px">Concluída sem relatório: em 2026, ${ehOnline(s)?'atendimentos online':'atendimentos de '+esc(tecNome(a.tecnicoId))} não precisavam enviar relatório.</p>`:'')+(ac.length?`<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:6px">${ac.join('')}</div>`:'')
-     +(a?.tecnicoId&&!encerrada(s)?`<h3>Agendamento</h3><dl class="dl"><dt>Técnico</dt><dd>${esc(tecNome(a.tecnicoId))}${[byId(S.tec,a.tecnicoId)?.email,byId(S.tec,a.tecnicoId)?.telefone].filter(Boolean).map(x=>' · '+esc(x)).join('')}</dd><dt>Período</dt><dd>${periodoCurto(a)}</dd>${s.tecPref?`<dt>Técnico sugerido</dt><dd>${esc(tecNome(s.tecPref))}${s.tecPref!==a.tecnicoId?` · <b>trocado</b>${a.trocaMotivo?' ('+esc(a.trocaMotivo)+')':''}`:' · mantido'}</dd>`:''}${a.obs?`<dt>Observação</dt><dd>${esc(a.obs)}</dd>`:''}<dt>Confirmação por e-mail</dt><dd>${s.emailEnviadoEm?'Enviada em '+fmtTs(s.emailEnviadoEm):'Ainda não enviada'}</dd></dl>`:'')
+    corpo=(typeof dispensaRel==='function'&&dispensaRel(s)?`<p class="hint-box" style="margin:0 0 8px">Concluída sem relatório: em 2026, ${ehOnline(s)?'atendimentos online':'atendimentos de '+esc(tecNome(a.tecnicoId))} não precisavam enviar relatório.</p>`:'')+barraAcoes(ac,e)
+     +(a?.tecnicoId&&!encerrada(s)?`<h3>Agendamento</h3><dl class="dl"><dt>Técnico</dt><dd class="dd-tec">${typeof avTec==='function'?avTec(byId(S.tec,a.tecnicoId),'av-sm'):''}${esc(tecNome(a.tecnicoId))}${[byId(S.tec,a.tecnicoId)?.email,byId(S.tec,a.tecnicoId)?.telefone].filter(Boolean).map(x=>' · '+esc(x)).join('')}</dd><dt>Período</dt><dd>${periodoCurto(a)}</dd>${s.tecPref?`<dt>Técnico sugerido</dt><dd>${esc(tecNome(s.tecPref))}${s.tecPref!==a.tecnicoId?` · <b>trocado</b>${a.trocaMotivo?' ('+esc(a.trocaMotivo)+')':''}`:' · mantido'}</dd>`:''}${a.obs?`<dt>Observação</dt><dd>${esc(a.obs)}</dd>`:''}<dt>Confirmação por e-mail</dt><dd>${s.emailEnviadoEm?'Enviada em '+fmtTs(s.emailEnviadoEm):'Ainda não enviada'}</dd></dl>`:'')
      +(gest&&a?.tecnicoId&&!encerrada(s)&&e!=='Concluída'?painelEmail(s):'')
      +(r?.enviadoEm?relResumo(s):'')
      +(e==='Não agendada'?`<h3>Não agendada</h3><dl class="dl"><dt>Motivo</dt><dd>${esc(s.naoAg?.motivo||'—')}</dd>${s.naoAg?.obs?`<dt>Observação</dt><dd>${esc(s.naoAg.obs)}</dd>`:''}<dt>Decidido em</dt><dd>${fmtTs(s.naoAg?.em)}</dd><dt>Aviso por e-mail</dt><dd>${s.emailEnviadoEm?'Enviado em '+fmtTs(s.emailEnviadoEm):'Ainda não enviado'}</dd></dl>${gest?painelEmail(s,emailNaoAg(s),'E-mail ao representante'):''}`:'')
@@ -2086,7 +2108,7 @@ function relResumoV1(s){
 }
 function painelEmail(s,m,titulo){
   m=m||emailConfirmacao(s);
-  return `<h3>${titulo||'E-mail de confirmação'}</h3><div class="box">
+  return `<details class="mail-det"${s.emailEnviadoEm&&!titulo?'':' open'}><summary><h3>${titulo||'E-mail de confirmação'}</h3><span class="mail-st">${s.emailEnviadoEm?'Enviado em '+fmtTs(s.emailEnviadoEm):'Ainda não enviado'}</span></summary><div class="box">
    <div class="mailhead"><span>Para</span><span>${esc(m.para||'— e-mail do solicitante não informado —')}</span><span>Cc</span><span>${esc(m.cc||'— técnico sem e-mail no cadastro —')}</span><span>Assunto</span><span>${esc(m.assunto)}</span></div>
    <div class="mail">${esc(m.corpo)}</div>
    <div style="display:flex;gap:8px;flex-wrap:wrap">
@@ -2096,7 +2118,7 @@ function painelEmail(s,m,titulo){
     <button class="btn" type="button" data-act="copiardest" data-id="${s.id}">Copiar destinatários</button>
     ${s.emailEnviadoEm?'':`<button class="btn" type="button" data-act="enviado" data-id="${s.id}">Marcar como enviado</button>`}
    </div>
-   <p class="mini-empty" style="font-size:.82rem">Se o botão de abrir não funcionar, copie o texto e os destinatários para o seu e-mail. Depois, marque como enviado: o representante passa a ver a confirmação na central.</p></div>`;
+   <p class="mini-empty" style="font-size:.82rem">Se o botão de abrir não funcionar, copie o texto e os destinatários para o seu e-mail. Depois, marque como enviado: o representante passa a ver a confirmação na central.</p></div></details>`;
 }
 function formAgendar(s){
   const a=s.agendamento||{};
@@ -3313,6 +3335,98 @@ function gsolInd(){
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-iper]');if(b){S.f.iper=b.dataset.iper;render();return}
   const n=e.target.closest?.('[data-inav]');if(n&&!n.disabled){S.f.iref=iShift(S.f.iper||'mes',S.f.iref||hoje().slice(0,8)+'01',+n.dataset.inav);render()}});
+
+/* detalhe da solicitação: ações agrupadas na ordem do atendimento (11/12) */
+function barraAcoes(ac,e){
+  if(!ac.length)return'';
+  const tipo=b=>/class="btn danger/.test(b)?'d':/class="btn primary/.test(b)?'p':'s';
+  const ren=b=>b.replace('>Cancelar</button>','>Cancelar solicitação</button>').replace('>Voltar para aguardando agendamento</button>','>Desfazer agendamento</button>').replace('class="btn"','class="btn"');
+  const ordem=['naoag','relatorio','acaovista','desagendar','agendar','reabrir'];
+  const act=b=>(/data-act="([^"]+)"/.exec(b)||[])[1]||'';
+  const P=ac.filter(b=>tipo(b)==='p'),Sx=ac.filter(b=>tipo(b)==='s').sort((x,y)=>ordem.indexOf(act(x))-ordem.indexOf(act(y))),D=ac.filter(b=>tipo(b)==='d');
+  const prox={Solicitada:'Próximo passo: aceitar e agendar o atendimento.',Agendada:P.length?'Próximo passo: preencher o relatório do atendimento.':'Aguardando a data do atendimento.','Relatório pendente':'Próximo passo: preencher o relatório do atendimento.',Concluída:'Atendimento concluído.'}[e]||'';
+  const rotS=e==='Solicitada'?'Outras opções':(e==='Concluída'?'Outras opções':'Alterar agendamento');
+  return `<div class="acts">${prox?`<p class="acts-t">${prox}</p>`:''}<div class="acts-r">${P.map(ren).join('')}${Sx.length||D.length?`<div class="acts-s">${P.length&&rotS?`<span class="acts-l">${rotS}</span>`:''}${[...Sx,...D].map(ren).join('')}</div>`:''}</div></div>`;
+}
+
+/* ================= E-mails da Central (11/12): confirmação → combinados → próximos passos ================= */
+const DSEM_C=['domingo','segunda','terça','quarta','quinta','sexta','sábado'];
+const linkCentral=()=>{try{return location.origin+location.pathname.replace(/central\/.*$/,'central/')}catch(_){return''}};
+const assinaturaMail=()=>cfg().assinatura||'Central de Atendimento Técnico de Leite';
+function datasMail(a){if(!a?.inicio)return'';const i=a.inicio,f=a.fim||i,n=difDias(i,f);
+  const dd=x=>x.slice(8,10),mm=x=>x.slice(5,7),yy=x=>x.slice(0,4);
+  const txt=i===f?`${dd(i)}/${mm(i)}/${yy(i)}`:mm(i)===mm(f)&&yy(i)===yy(f)?(n===1?`${dd(i)} e ${dd(f)}/${mm(f)}/${yy(f)}`:`${dd(i)} a ${dd(f)}/${mm(f)}/${yy(f)}`):`${fmtD(i)} a ${fmtD(f)}`;
+  const dias=n<=1?[...new Set([wdia(i),wdia(f)])].map(w=>DSEM_C[w]+(w>0&&w<6?'-feira':'')):null;
+  return txt+(dias?` (${dias.join(' e ')})`:'')}
+const linhas=l=>l.filter(Boolean).join('\n');
+function demandaMail(s){const d=(s.demandas||[]).map(demandaTxt).join('; ')||s.tipo||'';const t=(s.temas||[]).join(', ');return d+(t?` – ${t}`:'')}
+function emailConfirmacao(s){
+  const a=s.agendamento||{},t=byId(S.tec,a.tecnicoId)||{},d=distInfo(s.distrital),art=t.tratamento==='a'?'a':'o',pn=primeiroNome(t.nome||'');
+  const cc=[...new Set([t.email,d?.email&&d.email!==s.gerenteEmail?d.email:''].filter(Boolean).filter(x=>x.toLowerCase()!==String(s.gerenteEmail||'').toLowerCase()))];
+  const on=s.v===2&&soOnline(s),loc=on?'On-line':(s.cidadeChegada||(s.cidadesHosp||[])[0]||'');
+  const prefs=prefsDe(s),trocou=prefs.length&&a.tecnicoId&&!prefs.includes(a.tecnicoId);
+  const orig=t.cidadeBase||'';
+  const desl=on||s.v!==2?'':s.transporte==='Técnico'?`Deslocamento: transporte por conta d${art} técnic${art}${orig?`, com saída de ${orig}`:''}`
+    :s.transporte==='Comercial'?`Deslocamento: a equipe comercial busca ${art} técnic${art}${s.buscaNome?` (${s.buscaNome})`:''}${s.localEncontro?` em ${s.localEncontro}`:''}${s.horaSaida?`, saída às ${s.horaSaida}`:''}`
+    :s.transporte==='Aéreo'?`Deslocamento: aéreo até ${s.aeroporto||'o aeroporto mais próximo'}${s.trechoFinal==='Comercial'?`; a equipe comercial busca no aeroporto${s.buscaNome?` (${s.buscaNome})`:''}${s.horaBusca?` às ${s.horaBusca}`:''}`:s.trechoFinal==='Técnico'?`; do aeroporto até o local, por conta d${art} técnic${art}`:''}`:'';
+  const hosp=on||s.v!==2?'':s.semHosp?'Hospedagem: não é necessária':`Hospedagem: reserva feita ${s.hospResp==='Técnico'?`pel${art} técnic${art}`:'pela equipe comercial'}${(s.cidadesHosp||[]).length?`, em ${s.cidadesHosp.join(', ')}`:''}`;
+  const passos=[on?`Envie o link da reunião para ${pn} e confirme o horário com os participantes.`:`Confirme a visita com os clientes e combine os horários direto com ${pn}.`,
+    !on&&s.v===2&&!s.semHosp&&s.hospResp!=='Técnico'?`Faça a reserva de hospedagem e envie os dados para ${pn}.`:'',
+    !on&&s.v===2&&(s.transporte==='Comercial'||s.trechoFinal==='Comercial')?`Combine com ${pn} o ponto e o horário de encontro.`:'',
+    'Se precisar remarcar ou cancelar, avise a gestão com pelo menos 15 dias de antecedência, pela Central.'].filter(Boolean);
+  const lk=linkCentral();
+  const corpo=`${saudacao()}, ${primeiroNome(s.gerenteNome)}! Tudo bem?
+
+Sua solicitação ${s.codigo||''} foi agendada. Seguem os dados do atendimento:
+
+${linhas([`Técnic${art}: ${t.nome||''}${[t.email,t.telefone].filter(Boolean).length?' – '+[t.email,t.telefone].filter(Boolean).join(' – '):''}`,`Datas: ${datasMail(a)}`,loc?`Local: ${loc}`:'',`Demanda: ${demandaMail(s)}`,s.clientesPrev&&s.clientesPrev.trim().length>2?`Clientes previstos: ${s.clientesPrev.trim()}`:'',trocou?`Técnico sugerido no pedido: ${prefs.map(tecNome).join(', ')}${a.trocaMotivo?` (${a.trocaMotivo.replace(/^Técnico sugerido /i,'').replace(/^./,c=>c.toLowerCase())})`:''}`:''])}
+${a.obs?`\nObservação da gestão: ${a.obs}\n`:''}${desl||hosp?`\nO que já está combinado:\n${linhas([desl&&'– '+desl,hosp&&'– '+hosp])}\n`:''}
+Próximos passos:
+${passos.map((p,i)=>`${i+1}. ${p}`).join('\n')}
+${lk?`\nAcompanhe o pedido na Central de Atendimento Técnico: ${lk}\n`:''}
+Att,
+${assinaturaMail()}`;
+  return {para:s.gerenteEmail||'',cc:cc.join(', '),assunto:`Agenda técnica confirmada – Regional ${s.regional||''} – ${t.nome||''} (${datasMail(a).replace(/ \(.*\)$/,'')})`,corpo};
+}
+function emailAgenda(s){
+  const m=emailConfirmacao(s),rg=(s.reagendamentos||[]);
+  if(!rg.length)return m;
+  const u=rg[rg.length-1],de=u.de||{};
+  m.assunto=m.assunto.replace('Agenda técnica confirmada','Agenda técnica reagendada');
+  m.corpo=m.corpo.replace(/Sua solicitação (\S*) ?foi agendada\. Seguem os dados do atendimento:/,`Sua solicitação $1 foi reagendada. Seguem os novos dados do atendimento:\n\nAntes: ${tecNome(de.tecnicoId)}, ${datasMail({inicio:de.inicio,fim:de.fim})}${u.motivo?` – motivo: ${u.motivo}`:''}`);
+  return m;
+}
+function emailNaoAg(s){
+  const d=distInfo(s.distrital),lk=linkCentral();
+  const corpo=`${saudacao()}, ${primeiroNome(s.gerenteNome)}! Tudo bem?
+
+Analisamos a sua solicitação ${s.codigo||''} e, neste momento, não será possível agendá-la.
+
+${linhas([`Demanda: ${demandaMail(s)}`,s.dataInicio?`Datas pedidas: ${datasMail({inicio:s.dataInicio,fim:s.dataFim})}`:s.dataSugerida?`Data sugerida: ${fmtD(s.dataSugerida)}`:'',`Motivo: ${s.naoAg?.motivo||''}${s.naoAg?.obs?` – ${s.naoAg.obs}`:''}`])}
+
+Próximo passo:
+Se o atendimento ainda for necessário, abra um novo pedido na Central com outra data ou outro formato (por exemplo, on-line). Estamos à disposição para ajudar a encontrar a melhor opção.
+${lk?`\nCentral de Atendimento Técnico: ${lk}\n`:''}
+Att,
+${assinaturaMail()}`;
+  return {para:s.gerenteEmail||'',cc:d?.email&&d.email!==s.gerenteEmail?d.email:'',assunto:`Solicitação de agenda técnica não agendada – Regional ${s.regional||''}`,corpo};
+}
+function emailCancel(s){
+  const a=s.agendamento,t=byId(S.tec,a?.tecnicoId)||{},d=distInfo(s.distrital),lk=linkCentral();
+  const cc=[...new Set([d?.email&&d.email!==s.gerenteEmail?d.email:'',t.email].filter(Boolean).filter(x=>x.toLowerCase()!==String(s.gerenteEmail||'').toLowerCase()))];
+  const corpo=`${saudacao()}, ${primeiroNome(s.gerenteNome)}! Tudo bem?
+
+Informamos que a solicitação ${s.codigo||''} foi cancelada.
+
+${linhas([`Demanda: ${demandaMail(s)}`,a?.tecnicoId?`Agendamento cancelado: ${t.nome||''}, ${datasMail(a)}`:s.dataSugerida?`Data sugerida: ${fmtD(s.dataSugerida)}`:'',`Motivo: ${s.motivoCancelamento||''}`])}
+
+Próximo passo:
+${a?.tecnicoId?`Se houver reservas de hospedagem ou de transporte, lembre-se de cancelá-las. `:''}Se o atendimento ainda for necessário, abra um novo pedido na Central com a nova data.
+${lk?`\nCentral de Atendimento Técnico: ${lk}\n`:''}
+Att,
+${assinaturaMail()}`;
+  return {para:s.gerenteEmail||'',cc:cc.join(', '),assunto:`Agenda técnica cancelada – Regional ${s.regional||''}`,corpo};
+}
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

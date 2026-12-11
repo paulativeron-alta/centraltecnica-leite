@@ -882,6 +882,30 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .chs-tec .ch-t small{align-self:start;grid-column:2}
 .chs-tec .ch.is-on .av-tec{box-shadow:0 0 0 2px var(--surface),0 0 0 4px var(--gold)}
 .cdd-o{display:flex;align-items:center}
+/* ===== relatório: nomes parecidos, justificativa, custos, país (11/12) ===== */
+.sim{margin:10px 0 4px;padding:14px 16px;border:1px solid color-mix(in srgb,var(--gold) 55%,var(--line));border-radius:12px;background:color-mix(in srgb,var(--gold) 10%,var(--surface))}
+.sim-t{margin:0 0 10px;font-size:.88rem;color:var(--muted);line-height:1.45}
+.sim-t b{display:block;color:var(--alta-deep);font-size:.95rem;margin-bottom:2px}
+.sim ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.sim li{display:flex;align-items:center;gap:10px;padding:8px 10px;border-radius:10px;background:var(--surface);border:1px solid var(--line)}
+.sim li>span{flex:1;min-width:0;display:flex;flex-direction:column}
+.sim li small{color:var(--muted);font-size:.78rem}
+.sim .linkbtn{font-size:.82rem;color:var(--muted)}
+.ext-ja{display:flex;flex-wrap:wrap;align-items:center;gap:6px;margin:8px 0 2px}
+.ext-ja .fd-h{margin:0 4px 0 0}
+.ext-chip{display:inline-flex;align-items:center;gap:6px;background:color-mix(in srgb,var(--alta) 10%,var(--surface));color:var(--alta-deep);font-weight:600}
+.ext-x{border:0;background:transparent;color:inherit;font-size:1rem;line-height:1;cursor:pointer;padding:0 2px}
+.just{margin-top:6px}
+.rs-money{position:relative}
+.rs-money>span{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600;font-size:.9rem;pointer-events:none}
+.rs-money .field{padding-left:40px;font-variant-numeric:tabular-nums}
+.cus-h{margin:0 0 10px}
+.cus-sem{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px}
+.cus-tot{display:flex;justify-content:space-between;align-items:baseline;margin-top:16px;padding:14px 16px;border-radius:12px;background:var(--alta-deep);color:#fff}
+.cus-tot span{color:#c9d5e8;font-size:.9rem}
+.cus-tot b{font-size:1.35rem;color:var(--gold);font-variant-numeric:tabular-nums}
+.pais-cb{margin-top:10px;max-width:420px}
+.dl.dl-sep{margin-top:16px;padding-top:14px;border-top:1px solid var(--line)}
 
 </style>
 </head>
@@ -2134,7 +2158,7 @@ async function salvarCsv(nome,cab,linhas){
 function exportarConcluidas(){
   const base=S.area==='rep'?minhas():S.area==='tec'?doTec():filtroGest(S.sol);
   const {rows}=linhasConcluidas(base);
-  salvarCsv(`atendimentos-concluidos-${hoje()}.csv`,['Início','Fim','Regional','Distrital','Representante','Técnico','Tipo de demanda','Cliente (nome de faturamento)','Código','Tipo','Programa','Cidade','Situação (base de vendas)','Área de foco','Faturamento 12 meses antes','Faturamento depois (janela)','Faturamento antes (mesma janela)','Linhas novas após a visita','Segmento','Dificuldade / oportunidade','Nota organização','Roteiro cumprido','Código'],
+  salvarCsv(`atendimentos-concluidos-${hoje()}.csv`,['Início','Fim','Regional','Distrital','Representante','Técnico','Tipo de demanda','Cliente (nome de faturamento)','Código','Tipo','Programa','Cidade/UF','Situação (base de vendas)','Área de foco','Faturamento 12 meses antes','Faturamento depois (janela)','Faturamento antes (mesma janela)','Linhas novas após a visita','Segmento','Dificuldade / oportunidade','Nota organização','Roteiro cumprido','Código'],
     rows.map(({s,c})=>[fmtD(s.relatorio?.inicio),fmtD(s.relatorio?.fim),s.regional,s.distrital,s.gerenteNome,tecNome(s.agendamento?.tecnicoId),s.tipo,c?.nome,c?.codigo||'',c?.tipo||(c?sitNorm(c.situacao):''),c?programaDe(c,dataVisita(s)):'',c?.cidade,c?analise(c,dataVisita(s)).sit:'',c?.foco,c?fatCli(c,s):'',c&&S.vendas?analise(c,dataVisita(s)).depoisN:'',c&&S.vendas?analise(c,dataVisita(s)).antesN:'',c?(analise(c,dataVisita(s)).novas||[]).join(', '):'',c?segmento(fatCli(c,s)):'',c?.nota,s.relatorio?.notaOrg,s.relatorio?.roteiro,s.codigo]));
 }
 function exportarSol(){
@@ -2148,7 +2172,7 @@ const int=n=>(Number(n)||0).toLocaleString('pt-BR');
 const TIPOS_CLI=['Cliente Alta','Cliente Alta CRIA','Cliente Alta Integra','Prospecto'];
 const BASES={
   vendas:{titulo:'Histórico de vendas',multi:true,desc:'Faturamento por cliente, mês e linha de produto. Pode enviar várias planilhas de uma vez (por exemplo, uma por distrital): todas são somadas e substituem a base anterior.',
-    campos:[['nome','Nome do cliente (nome de faturamento)',1,/nome.*cliente|nome.*fatur|raz[aã]o|^cliente/],['codigo','CPF/CNPJ ou código do cliente',0,/cnpj|cpf|c[oó]d.*cliente/],['data','Data de faturamento',1,/dt\.? ?fatur|data.*fatur|emiss|^data|compet|m[eê]s/],['valor','Valor da venda (R$)',1,/valor|receita|total|venda|r\$/],['linha','Categoria / linha de produto',0,/categ|linha|fam[ií]lia|grupo/],['perfil','Perfil do cliente (leite/corte)',0,/perfil/]]},
+    campos:[['nome','Nome do cliente (nome de faturamento)',1,/nome.*cliente|nome.*fatur|raz[aã]o|^cliente/],['codigo','CPF/CNPJ ou código do cliente',0,/cnpj|cpf|c[oó]d.*cliente/],['data','Data de faturamento',1,/dt\.? ?fatur|data.*fatur|emiss|^data|compet|m[eê]s/],['valor','Valor da venda (R$)',1,/valor|receita|total|venda|r\$/],['linha','Categoria / linha de produto',0,/categ|linha|fam[ií]lia|grupo/],['perfil','Perfil do cliente (leite/corte)',0,/perfil/],['cidade','Cidade do cliente',0,/^cidade|munic/],['uf','UF (estado)',0,/^uf$|^estado$|^uf /],['regional','Regional ou representante',0,/regional|represent/]]},
   cria:{titulo:'Cadastro Alta CRIA',desc:'Clientes participantes do programa Alta CRIA, com a data de entrada e a de saída (usadas para saber se o cliente era do programa na data da visita e quem entrou depois dela).',campos:[['nome','Nome de faturamento principal',1,/nome.*fatur|raz[aã]o|cliente|^nome|fazenda|propriedade/],['nome2','Segundo nome de faturamento',0,/fatur.*2|segundo/],['nome3','Terceiro nome de faturamento',0,/fatur.*3|terceiro/],['codigo','Código do cliente na Alta ou CNPJ',0,/c[oó]d.*cliente|cnpj|cpf/],['dataAdesao','Data de entrada no Alta CRIA',0,/cadastr|ades[aã]o|in[ií]cio|entrada/],['saida','Data de saída do programa',0,/sa[ií]da/],['situacao','Situação no programa (ativo/inativo)',0,/situa/]]},
   integra:{titulo:'Cadastro Alta Integra',desc:'Clientes participantes do programa Alta Integra.',campos:[['nome','Nome de faturamento principal',1,/nome.*fatur|raz[aã]o|cliente|^nome|fazenda|propriedade/],['nome2','Segundo nome de faturamento',0,/fatur.*2|segundo/],['nome3','Terceiro nome de faturamento',0,/fatur.*3|terceiro/],['codigo','Código do cliente na Alta ou CNPJ',0,/c[oó]d.*cliente|cnpj|cpf/],['categoria','Categoria (cliente final, revenda…)',0,/categ/]]}
 };
@@ -2189,7 +2213,7 @@ function noIndice(ix,c){if(!ix)return null;return (c.codigo&&ix.byCod[normCod(c.
 function nomeOficial(c){if(c.tipo==='Prospecto'||isProsp(c)){const p=S.prosp.find(p=>normKey(p.nome)===normKey(c.nome));if(p?.nomeOficial)return p.nomeOficial}return c.nome}
 async function carregarVendas(){
   if(!S.vendasMeta){S.vendas=null;render();return}
-  try{const sn=await S.db.collection('bases/vendas/partes').limit(1000).get();const lista=[];sn.docs.forEach(d=>{const dd=d.data();(dd.clientes||[]).forEach(x=>{if(dd.v===2){const m={};Object.entries(x.m||{}).forEach(([k,l])=>{let t=0;Object.values(l).forEach(v=>t+=v);m['20'+k.slice(0,2)+'-'+k.slice(2)]={t,l}});x={n:x.n,c:x.c,m}}lista.push(x)})});
+  try{const sn=await S.db.collection('bases/vendas/partes').limit(1000).get();const lista=[];sn.docs.forEach(d=>{const dd=d.data();(dd.clientes||[]).forEach(x=>{if(dd.v===2){const m={};Object.entries(x.m||{}).forEach(([k,l])=>{let t=0;Object.values(l).forEach(v=>t+=v);m['20'+k.slice(0,2)+'-'+k.slice(2)]={t,l}});x={n:x.n,c:x.c,m,...(x.ci?{ci:x.ci}:{}),...(x.rg?{rg:x.rg}:{})}}lista.push(x)})});
     S.vendas={...indexar(lista),lista,ultimoMes:S.vendasMeta.mesFim,primeiroMes:S.vendasMeta.mesIni};}catch(e){S.vendas=null}
   render();
 }
@@ -2232,7 +2256,7 @@ function gbases(){
    ${!S.vendas?'<p class="mini-empty">Envie o histórico de vendas para conferir os nomes.</p>':semMatch.length?`<p class="mini-empty" style="margin:-4px 0 8px;font-size:.86rem">Normalmente é diferença de grafia. Esses clientes ficam fora das análises de faturamento até a correção.</p><div class="tablewrap"><table style="min-width:640px"><thead><tr><th>Cliente informado</th><th>Tipo</th><th>Regional</th><th>Técnico</th><th>Visita</th></tr></thead><tbody>${semMatch.slice(0,100).map(({s,c})=>`<tr data-act="ver" data-id="${s.id}"><td><b>${esc(c.nome)}</b></td><td>${esc(c.tipo||'—')}</td><td>${esc(s.regional)}</td><td>${esc(tecNome(s.agendamento?.tecnicoId))}</td><td class="num">${fmtD(s.relatorio?.fim)}</td></tr>`).join('')}</tbody></table></div>`:'<p style="margin:0;color:var(--s-ok);font-weight:600">✓ Todos os clientes dos relatórios foram encontrados na base de vendas.</p>'}
   </section>
   <section class="panel"><h3>Prospectos cadastrados pelos técnicos<span class="hint">${pros.length}</span></h3>
-   ${pros.length?`<p class="mini-empty" style="margin:-4px 0 8px;font-size:.86rem">Quando o prospecto começar a comprar, informe o nome de faturamento oficial para a central encontrar as vendas dele.</p><div class="tablewrap"><table style="min-width:860px"><thead><tr><th>Prospecto</th><th>Cidade</th><th>Contato</th><th>Regional · técnico</th><th>Cadastro</th><th>Nome de faturamento oficial</th><th>Situação</th><th></th></tr></thead><tbody>${pros.map((p,i)=>{const a=S.vendas?noIndice(S.vendas,{nome:p.nomeOficial||p.nome}):null;return `<tr style="cursor:default" data-pid="${p.id}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.cidade||'—')}</td><td>${esc(p.contato||'—')}</td><td>${esc(p.regional||'—')}<br><span class="muted">${esc(tecNome(p.tecnicoId))}</span></td><td class="num">${fmtTs(p.criadoEm)}</td><td style="min-width:220px">${cb('cbPO_'+i,{kind:'cli',livre:true,value:p.nomeOficial||'',placeholder:'Procurar na base de clientes…'})}</td><td>${!S.vendas?'<span class="muted">—</span>':a?'<span class="chip f-good">Na base de vendas</span>':'<span class="chip">Sem compras</span>'}</td><td><button class="btn small" type="button" data-act="psave" data-cb="cbPO_${i}">Salvar</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="mini-empty">Os prospectos aparecem aqui quando o técnico registra uma visita a um prospecto no relatório.</p>'}
+   ${pros.length?`<p class="mini-empty" style="margin:-4px 0 8px;font-size:.86rem">Quando o prospecto começar a comprar, informe o nome de faturamento oficial para a central encontrar as vendas dele.</p><div class="tablewrap"><table style="min-width:860px"><thead><tr><th>Prospecto</th><th>Cidade/UF</th><th>Contato</th><th>Regional · técnico</th><th>Cadastro</th><th>Nome de faturamento oficial</th><th>Situação</th><th></th></tr></thead><tbody>${pros.map((p,i)=>{const a=S.vendas?noIndice(S.vendas,{nome:p.nomeOficial||p.nome}):null;return `<tr style="cursor:default" data-pid="${p.id}"><td><b>${esc(p.nome)}</b></td><td>${esc(p.cidade||'—')}</td><td>${esc(p.contato||'—')}</td><td>${esc(p.regional||'—')}<br><span class="muted">${esc(tecNome(p.tecnicoId))}</span></td><td class="num">${fmtTs(p.criadoEm)}</td><td style="min-width:220px">${cb('cbPO_'+i,{kind:'cli',livre:true,value:p.nomeOficial||'',placeholder:'Procurar na base de clientes…'})}</td><td>${!S.vendas?'<span class="muted">—</span>':a?'<span class="chip f-good">Na base de vendas</span>':'<span class="chip">Sem compras</span>'}</td><td><button class="btn small" type="button" data-act="psave" data-cb="cbPO_${i}">Salvar</button></td></tr>`}).join('')}</tbody></table></div>`:'<p class="mini-empty">Os prospectos aparecem aqui quando o técnico registra uma visita a um prospecto no relatório.</p>'}
   </section>`;
 }
 /* ---------- importação ---------- */
@@ -2274,6 +2298,7 @@ async function importar(f){
   const linhas=I.rows.slice(I.hi+1);
   try{
     if(I.k==='vendas'){
+      try{prog_('Carregando a lista de cidades…');await carregarCidades()}catch(_){}
       const agg={};let ign=0,ok=0,fora=0,ini='',fim='';const so=f.elements.soLeite?.checked&&mp.perfil>=0;
       const prog=new Set();[...(S.cria?.lista||[]),...(S.integra?.lista||[])].forEach(x=>[x.n,...(x.a||[])].forEach(n=>prog.add(normKey(n))));
       const vincC=new Set(),vincN=new Set();(S.sol||[]).forEach(s=>(s.relatorio?.clientes||[]).forEach(c=>{if(c.codigo)vincC.add(normCod(c.codigo));if(c.nomeFaturamento)vincN.add(normKey(c.nomeFaturamento))}));
@@ -2281,7 +2306,7 @@ async function importar(f){
       const hd=I.head;const proc=(rows,m2)=>{for(const r of rows){const n=String(r[m2.nome]??'').trim(),ym=parseYM(r[m2.data]),v=parseValor(r[m2.valor]);if(!n||!ym||!isFinite(v)){ign++;continue}
         if(so){const pf=norm(r[m2.perfil]).toUpperCase().trim();if(pf!=='LEITE'&&pf!=='AMBOS'&&!prog.has(normKey(n))){{const cd=m2.codigo>=0?normCod(r[m2.codigo]):'';if(vinculado(cd,n))mantidos.add(cd||normKey(n));else{fora++;continue}}}}
         const cod=m2.codigo>=0?normCod(r[m2.codigo]):'';const ln=m2.linha>=0?catLinha(r[m2.linha]):'O';
-        const key=cod||normKey(n);const a=agg[key]=agg[key]||{n,c:cod,m:{}};const mo=a.m[ym]=a.m[ym]||{t:0,l:{}};mo.t+=v;mo.l[ln]=(mo.l[ln]||0)+v;ok++;
+        const key=cod||normKey(n);const a=agg[key]=agg[key]||{n,c:cod,m:{}};if(m2.cidade>=0){const ci=fmtCidUF(r[m2.cidade],m2.uf>=0?r[m2.uf]:'');if(ci&&(!a.cym||ym>=a.cym)){a.ci=ci;a.cym=ym}}if(m2.regional>=0){const rg=String(r[m2.regional]??'').trim();if(rg&&(!a.rym||ym>=a.rym)){a.rg=rg;a.rym=ym}}const mo=a.m[ym]=a.m[ym]||{t:0,l:{}};mo.t+=v;mo.l[ln]=(mo.l[ln]||0)+v;ok++;
         if(!ini||ym<ini)ini=ym;if(!fim||ym>fim)fim=ym}};
       proc(I.rows.slice(I.hi+1),mp);
       const outros=(I.files||[]).slice(1);
@@ -2291,7 +2316,7 @@ async function importar(f){
         const head2=(rows[h2]||[]).map((h,i)=>String(h??'').trim()||`Coluna ${i+1}`);const m2={};for(const[c]of B.campos){const nm=mp[c]>=0?hd[mp[c]]:null;m2[c]=nm==null?-1:(head2.indexOf(nm)>=0?head2.indexOf(nm):mp[c])}
         proc(rows.slice(h2+1),m2)}
       if(!ok)return btn.disabled=false,prog.hidden=true,erro(err,'Nenhuma linha válida. Confira as colunas de nome, data e valor.');
-      const lista=Object.values(agg).map(a=>{const m={};Object.entries(a.m).forEach(([ym,o])=>{const l={};Object.entries(o.l).forEach(([k,v])=>{v=Math.round(v);if(v)l[k]=v});if(Object.keys(l).length)m[ym.slice(2,4)+ym.slice(5,7)]=l});return{n:a.n,c:a.c,m}}).filter(a=>Object.keys(a.m).length);
+      const lista=Object.values(agg).map(a=>{const m={};Object.entries(a.m).forEach(([ym,o])=>{const l={};Object.entries(o.l).forEach(([k,v])=>{v=Math.round(v);if(v)l[k]=v});if(Object.keys(l).length)m[ym.slice(2,4)+ym.slice(5,7)]=l});return{n:a.n,c:a.c,m,...(a.ci?{ci:a.ci}:{}),...(a.rg?{rg:a.rg}:{})}}).filter(a=>Object.keys(a.m).length);
       const T=300,partes=Math.ceil(lista.length/T),antes=S.vendasMeta?.partes||0;
       for(let p=0;p<partes;p++){prog_(`Salvando ${p+1} de ${partes}…`);await S.db.collection('bases/vendas/partes').doc('p'+p).set({clientes:lista.slice(p*T,(p+1)*T),v:2})}
       for(let p=partes;p<antes;p++)await S.db.collection('bases/vendas/partes').doc('p'+p).delete();
@@ -2312,7 +2337,7 @@ async function reconstruirClientes(){
   (S.cria?.lista||[]).forEach(x=>{if(/inativ/i.test(x.s||''))return;[x.n,...(x.a||[])].forEach(n=>(flags[normKey(n)]=flags[normKey(n)]||new Set()).add('CRIA'))});
   (S.integra?.lista||[]).forEach(x=>[x.n,...(x.a||[])].forEach(n=>(flags[normKey(n)]=flags[normKey(n)]||new Set()).add('Integra')));
   const naVenda=new Set();
-  (S.vendas?.lista||[]).forEach(x=>{const k=normKey(x.n);const o={n:x.n};if(x.c)o.c=hcod(normCod(x.c));if(flags[k]){o.p=[...flags[k]];naVenda.add(k)}m[(o.c||'')+'|'+k]=o});
+  (S.vendas?.lista||[]).forEach(x=>{const k=normKey(x.n);const o={n:x.n};if(x.c)o.c=hcod(normCod(x.c));if(x.ci)o.ci=x.ci;if(x.rg)o.rg=x.rg;if(flags[k]){o.p=[...flags[k]];naVenda.add(k)}m[(o.c||'')+'|'+k]=o});
   [...(S.cria?.lista||[]),...(S.integra?.lista||[])].forEach(x=>[x.n,...(x.a||[])].forEach(n=>{const k=normKey(n);if(naVenda.has(k)||m['|'+k])return;const o={n};if(flags[k])o.p=[...flags[k]];m['|'+k]=o}));
   const lista=Object.values(m).sort((a,b)=>a.n.localeCompare(b.n,'pt-BR'));
   const T=3000,partes=Math.ceil(lista.length/T);const antes=(await S.db.collection('cad/clientes/partes').limit(100).get()).docs.length;
@@ -3093,7 +3118,9 @@ function temasDe(d){
   if((d.perfis||[]).includes('Corte'))for(const x of TEMAS_CORTE)if((d.tc||[]).includes(x.k))t.push(x.v);
   return t;
 }
-function demandaTxt(x){const D=DEMANDAS.find(y=>y.k===x.k);const o=D.sub.map(s=>x[s]).filter(Boolean);return D.l+(o.length?` (${o.join(', ')})`:'')}
+const PAISES=`Afeganistão|África do Sul|Albânia|Alemanha|Andorra|Angola|Anguila|Antártida|Antígua e Barbuda|Arábia Saudita|Argélia|Argentina|Armênia|Aruba|Austrália|Áustria|Azerbaijão|Bahamas|Bangladesh|Barbados|Barein|Bélgica|Belize|Benin|Benin|Bermudas|Bielorrússia|Bolívia|Bósnia e Herzegovina|Botsuana|Brasil|Brunei|Bulgária|Burquina Faso|Burquina Faso|Burundi|Butão|Cabo Verde|Camarões|Camboja|Canadá|Catar|Cazaquistão|Chade|Chile|China|Chipre|Cidade do Vaticano|Colômbia|Comores|Congo - Kinshasa|Coreia do Norte|Coreia do Sul|Costa do Marfim|Costa Rica|Croácia|Cuba|Curaçao|Dinamarca|Djibuti|Dominica|Egito|El Salvador|Emirados Árabes Unidos|Equador|Eritreia|Eslováquia|Eslovênia|Espanha|Essuatíni|Estados Unidos|Estônia|Etiópia|Fiji|Filipinas|Finlândia|França|Gabão|Gâmbia|Gana|Geórgia|Gibraltar|Granada|Grécia|Groenlândia|Guadalupe|Guam|Guatemala|Guernsey|Guiana|Guiana Francesa|Guiné|Guiné Equatorial|Guiné-Bissau|Haiti|Honduras|Hong Kong, RAE da China|Hungria|Iêmen|Ilha Bouvet|Ilha Christmas|Ilha de Man|Ilha Norfolk|Ilhas Aland|Ilhas Cayman|Ilhas Cocos (Keeling)|Ilhas Cook|Ilhas Faroé|Ilhas Geórgia do Sul e Sandwich do Sul|Ilhas Heard e McDonald|Ilhas Malvinas|Ilhas Marianas do Norte|Ilhas Marshall|Ilhas Menores Distantes dos EUA|Ilhas Pitcairn|Ilhas Salomão|Ilhas Turcas e Caicos|Ilhas Virgens Americanas|Ilhas Virgens Britânicas|Índia|Indonésia|Irã|Iraque|Irlanda|Islândia|Israel|Itália|Jamaica|Japão|Jersey|Jordânia|Kuwait|Laos|Lesoto|Letônia|Líbano|Libéria|Líbia|Liechtenstein|Lituânia|Luxemburgo|Macau, RAE da China|Macedônia do Norte|Madagascar|Malásia|Malaui|Maldivas|Mali|Malta|Marrocos|Martinica|Maurício|Mauritânia|Mayotte|México|Mianmar (Birmânia)|Micronésia|Moçambique|Moldávia|Mônaco|Mongólia|Montenegro|Montserrat|Namíbia|Nauru|Nepal|Nicarágua|Níger|Nigéria|Niue|Noruega|Nova Caledônia|Nova Zelândia|Omã|Países Baixos|Países Baixos Caribenhos|Palau|Panamá|Papua-Nova Guiné|Paquistão|Paraguai|Peru|Polinésia Francesa|Polônia|Porto Rico|Portugal|Quênia|Quirguistão|Quiribati|Reino Unido|República Centro-Africana|República do Congo|República Dominicana|Reunião|Romênia|Ruanda|Rússia|Saara Ocidental|Samoa|Samoa Americana|San Marino|Santa Helena|Santa Lúcia|São Bartolomeu|São Cristóvão e Névis|São Martinho|São Pedro e Miquelão|São Tomé e Príncipe|São Vicente e Granadinas|Sark|Seicheles|Senegal|Serra Leoa|Sérvia|Singapura|Sint Maarten|Síria|Somália|Sri Lanka|Sudão|Sudão do Sul|Suécia|Suíça|Suriname|Svalbard e Jan Mayen|Tadjiquistão|Tailândia|Taiwan|Tanzânia|Tchéquia|Território Britânico do Oceano Índico|Territórios Franceses do Sul|Territórios palestinos|Timor-Leste|Togo|Tokelau|Tonga|Trinidad e Tobago|Tunísia|Turcomenistão|Turquia|Tuvalu|Ucrânia|Uganda|Uruguai|Uzbequistão|Vanuatu|Vanuatu|Venezuela|Vietnã|Vietnã|Wallis e Futuna|Zâmbia|Zimbábue|Zimbábue`.split('|').filter(p=>p!=='Brasil');
+const intl=x=>x&&x.ambito==='Internacional';
+function demandaTxt(x){const D=DEMANDAS.find(y=>y.k===x.k);const o=D.sub.map(s=>s==='ambito'&&intl(x)&&x.pais?'Internacional – '+x.pais:x[s]).filter(Boolean);return D.l+(o.length?` (${o.join(', ')})`:'')}
 const soOnline=d=>(d.demandas||[]).length>0&&d.demandas.every(x=>x.modo==='On-line');
 const tecCidade=id=>(byId(S.tec,id)||{}).cidadeBase||'';
 const diasEntre=(a,b)=>a&&b?Math.round((new Date(b+'T12:00')-new Date(a+'T12:00'))/864e5)+1:0;
@@ -3314,6 +3341,7 @@ cbOptions=(base=>c=>{
   if(c.kind==='rregs')return (S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais()).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
   if(c.kind==='tema')return [...new Set(S.sol.flatMap(x=>x.temas||[]))].sort((a,b)=>a.localeCompare(b,'pt-BR')).map(n=>({v:n,l:n,s:''}));
   if(c.kind==='aero')return AEROPORTOS;
+  if(c.kind==='pais')return PAISES.map(p=>({v:p,l:p,s:''}));
   return base(c);
 })(cbOptions);
 const cbCidade=(id,name,value,onPick,ph)=>cb(id,{kind:'cid',name,value,placeholder:ph||'Digite o nome da cidade…',livre:!S.cidades,onPick});
@@ -3332,7 +3360,7 @@ function faltasNova(d){
     if(sl.includes('sw')&&!(d.swOpc||[]).length)f.push(['dem','Softwares: qual software','tema']);
   }
   if(!(d.demandas||[]).length)f.push(['dem','Tipo de demanda','tipo']);
-  (d.demandas||[]).forEach(x=>{const D=DEMANDAS.find(y=>y.k===x.k);D.sub.forEach(s=>{if(!x[s])f.push(['dem',`${D.l}: ${SUB_ROT[s].toLowerCase()}`,'tipo'])})});
+  (d.demandas||[]).forEach(x=>{const D=DEMANDAS.find(y=>y.k===x.k);D.sub.forEach(s=>{if(!x[s])f.push(['dem',`${D.l}: ${SUB_ROT[s].toLowerCase()}`,'tipo'])});if(intl(x)&&!x.pais)f.push(['dem',`${D.l}: país`,'tipo'])});
   if(!d.objetivo)f.push(['dem','Objetivo','obj']);
   if(!d.agendaOk)f.push(['qd','Confirmar a consulta à agenda']);
   if(!d.urgencia)f.push(['qd','Urgência']);
@@ -3487,7 +3515,7 @@ function nova(){
     }
     if(okTema){
       const demSel=(d.demandas||[]);
-      dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k),falta=D.sub.some(sk=>!x[sk]);return `<div class="det${falta?' det-x':''}"><span class="det-t">${D.l} <em class="obr">*</em></span><div class="det-o">${D.sub.map((sk,j)=>j>0&&!x[D.sub[j-1]]?'':`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}${falta?avisoObr('Escolha uma opção para continuar.'):''}</div></div>`}).join('')}`,'pode marcar mais de um');
+      dem+=grupo('Tipo de demanda',true,`<div class="chs chs-4">${DEMANDAS.map(D=>chx('checkbox','dem',D.k,D.l,demSel.some(y=>y.k===D.k))).join('')}</div>${demSel.filter(x=>DEMANDAS.find(D=>D.k===x.k).sub.length).map(x=>{const D=DEMANDAS.find(y=>y.k===x.k),falta=D.sub.some(sk=>!x[sk])||(intl(x)&&!x.pais);return `<div class="det${falta?' det-x':''}"><span class="det-t">${D.l} <em class="obr">*</em></span><div class="det-o">${D.sub.map((sk,j)=>j>0&&!x[D.sub[j-1]]?'':`<div class="seg" role="radiogroup" aria-label="${SUB_ROT[sk]} de ${D.l}">${SUBS[sk].map(o=>chx('radio',`dem_${D.k}_${sk}`,o,o,x[sk]===o)).join('')}</div>`).join('')}${intl(x)?`<div class="pais-cb">${cb(`cbNPais_${D.k}`,{kind:'pais',name:`dem_${D.k}_pais`,value:x.pais||'',placeholder:'País do evento · digite para procurar…',onPick:()=>{S.draft=lerNova($('#fnova'));rr()}})}</div>`:''}${falta?avisoObr(intl(x)&&!x.pais&&!D.sub.some(sk=>!x[sk])?'Escolha o país para continuar.':'Escolha uma opção para continuar.'):''}</div></div>`}).join('')}`,'pode marcar mais de um');
       if(!fal.some(x=>x[2]==='tipo')){
         dem+=fd('n_objetivo','Objetivo e descrição breve',true,`<textarea class="field" id="n_objetivo" name="objetivo" rows="3" placeholder="Ex.: visitar dois clientes em Chapecó e fazer uma palestra para a cooperativa.">${esc(d.objetivo||'')}</textarea>`);
         dem+=fd('n_clientesPrev','Clientes a visitar',false,`<textarea class="field" id="n_clientesPrev" name="clientesPrev" rows="2" placeholder="Nome de faturamento, cidade e contato de cada um.">${esc(d.clientesPrev||'')}</textarea>`,'Opcional, mas ajuda a gestão a escolher o técnico.');
@@ -3576,7 +3604,7 @@ function lerNova(f){
   }
   const vis=n=>!!f.querySelector(`[name="${n}"]`);
   d.perfis=vis('perfis')?fd.getAll('perfis'):(d0.perfis||[]);
-  const dem=fd.getAll('dem');d.demandas=vis('dem')?DEMANDAS.filter(D=>dem.includes(D.k)).map(D=>{const x={k:D.k};D.sub.forEach(s=>{x[s]=(fd.get(`dem_${D.k}_${s}`)||'').toString()});return x}):(d0.demandas||[]);
+  const dem=fd.getAll('dem');d.demandas=vis('dem')?DEMANDAS.filter(D=>dem.includes(D.k)).map(D=>{const x={k:D.k};D.sub.forEach(s=>{x[s]=(fd.get(`dem_${D.k}_${s}`)||'').toString()});if(intl(x)){const p=(fd.get(`dem_${D.k}_pais`)||'').toString()||((d0.demandas||[]).find(y=>y.k===D.k)||{}).pais||'';if(p)x.pais=p}return x}):(d0.demandas||[]);
   d.tl=vis('tl')?fd.getAll('tl'):(d0.tl||[]);d.tc=vis('tc')?fd.getAll('tc'):(d0.tc||[]);d.swOpc=vis('swOpc')?fd.getAll('swOpc'):(d.tl.includes('sw')?(d0.swOpc||[]):[]);
   if(!d.tl.includes('gen'))d.genOpc='';
   d.tecPrefs=vis('tecPrefs')?fd.getAll('tecPrefs'):(d0.tecPrefs||[]);
@@ -3696,17 +3724,28 @@ function iniciais(n){const p=String(n||'').trim().split(/\s+/);return((p[0]||'')
 function avTec(t,cls){if(!t)return'';if(!S.fotos)carregarFotos();const f=S.fotos&&S.fotos[t.id];return f?`<img class="av-tec ${cls||''}" src="${f}" alt="" loading="lazy">`:`<span class="av-tec av-ini ${cls||''}" aria-hidden="true">${esc(iniciais(t.nome))}</span>`}
 
 
-/* ================= Relatório de atendimento v2 (09/12): por dia, até 3 atividades, em cascata ================= */
+/* ================= Relatório de atendimento v2 (09/12, revisto 11/12): por dia, atividades ilimitadas, campos em cascata ================= */
 const REL_ATIV=[
   {k:'at',l:'Atendimento técnico'},{k:'trein',l:'Treinamento de equipe Alta'},{k:'pal',l:'Palestra'},{k:'ev',l:'Evento'},
   {k:'dc',l:'Dia de Campo'},{k:'expo',l:'Exposição'},{k:'julg',l:'Julgamento'},{k:'acw',l:'Instalação ACW'}];
 const REL_ROT=Object.fromEntries(REL_ATIV.map(x=>[x.k,x.l]));
 const PUBLICOS=['Produtores rurais','Funcionários de fazenda (ordenhadores, tratadores)','Veterinários, zootecnistas e técnicos','Estudantes e professores','Cooperativas e laticínios','Revendas e distribuidores','Equipe comercial Alta','Outro público'];
-const MAX_ATIV_DIA=3;
-const novaAtiv=pre=>Object.assign({k:'',modo:'',cli:'',nome:'',codigo:'',prog:'',cidade:'',contato:'',vacas:'',tl:[],tc:[],genOpc:'',swOpc:[],nota:'',pessoas:'',titulo:'',publico:'',fazenda:'',evNome:''},pre||{});
+const JUSTIFICATIVAS=['Deslocamento entre cidades','Atendimento cancelado ou adiado pelo cliente','Atendimento cancelado ou adiado pelo solicitante','Clima ou condição das estradas','Problema com veículo ou transporte','Motivo de saúde','Outro motivo'];
+const ALUGUEL=[['Não','Não houve aluguel de carro'],['Completo','Sim, no percurso completo'],['Parcial','Sim, em parte do percurso']];
+const COM_PAIS=['pal','ev','expo','julg'];
+const arr=v=>Array.isArray(v)?v:(v?[v]:[]);
+const novaAtiv=pre=>{const a=Object.assign({k:'',modo:'',cli:'',nome:'',codigo:'',prog:'',cidade:'',contato:'',vacas:'',tl:[],tc:[],genOpc:'',swOpc:[],nota:'',pessoas:'',titulo:'',publico:[],fazenda:'',evNome:'',ambito:'',pais:'',extras:[],extNao:[]},pre||{});a.publico=arr(a.publico);a.extras=arr(a.extras);a.extNao=arr(a.extNao);if(a.vacas!=null&&a.vacas!=='')a.vacas=String(a.vacas);if(a.pessoas!=null&&a.pessoas!=='')a.pessoas=String(a.pessoas);return a};
 const fichaId=(a)=>a.codigo?String(a.codigo):(a.nome?'p_'+normKey(a.nome).replace(/\s+/g,'_'):'');
 const progDe=nome=>{const x=S.clientes.find(y=>y.n===nome);if(!x)return'';const p=x.p||[];return p.includes('CRIA')?'Alta CRIA':p.includes('Integra')?'Alta Integra':'Cliente Alta'};
 const diasDoPeriodo=(a,b)=>{const o=[];if(!a||!b||b<a)return o;for(let x=a;x<=b&&o.length<31;x=addDias(x,1))o.push(x);return o};
+const solDem=(s,k)=>(s.demandas||[]).find(x=>x.k===k)||null;
+const intlAt=a=>COM_PAIS.includes(a.k)&&a.ambito==='Internacional';
+const numOk=v=>v!==''&&v!=null&&!isNaN(+String(v).replace(',','.'))&&+String(v).replace(',','.')>=0;
+const lerBRL=v=>{const s=String(v??'').replace(/[R$\s]/g,'');if(!s)return null;const n=+(s.includes(',')?s.replace(/\./g,'').replace(',','.'):s);return isNaN(n)||n<0?null:Math.round(n*100)/100};
+const fmtBRL=n=>(n||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const segunda=x=>{const w=wdia(x);return addDias(x,-((w+6)%7))};
+const semanasDe=(a,b)=>[...new Set(diasDoPeriodo(a,b).map(segunda))];
+const cidadeSol=s=>{const c=s.cidadeChegada||(s.cidadesHosp||[])[0]||s.cidadeHospedagem||'';return /\/[A-Z]{2}$/.test(c)?c:''};
 
 /* temas da solicitação → marcações do relatório */
 function temasSel(lista){
@@ -3721,52 +3760,114 @@ function temasSel(lista){
 }
 const focosDe=(a,perfis)=>a.k==='acw'?['Pecuária de Precisão']:temasDe({perfis,tl:a.tl,tc:a.tc,genOpc:a.genOpc,swOpc:a.swOpc});
 const perfisSol=s=>Array.isArray(s.perfis)&&s.perfis.length?s.perfis:((s.temas||[]).some(t=>/Corte/.test(t))?((s.temas||[]).some(t=>!/Corte/.test(t))?['Leite','Corte']:['Corte']):['Leite']);
-const USA={
-  at:['modo','cliente','focos','vacas','nota'],trein:['pessoas','focos'],pal:['titulo','modo','publico','pessoas','focos','cidadePres'],
-  ev:['cidade','pessoas','publico','focos'],dc:['cidade','fazenda','faturamento','pessoas','publico','focos'],expo:['evNome','cidade','pessoas'],julg:['evNome','cidade'],acw:['clienteAlta','nota']};
-
-function faltasAtiv(a,perfis){
-  const f=[];if(!a.k)return['Tipo de atividade'];const u=USA[a.k],num=v=>v!==''&&v!=null&&!isNaN(+v)&&+v>=0;
-  if(u.includes('titulo')&&!a.titulo.trim())f.push('Título da palestra');
-  if(u.includes('evNome')&&!a.evNome.trim())f.push(a.k==='expo'?'Nome da exposição':'Nome do evento');
-  if(u.includes('modo')&&!a.modo)f.push('Presencial ou on-line');
-  if(u.includes('cliente')){if(!a.cli)f.push('Cliente Alta ou prospecto');else{if(!a.nome.trim())f.push(a.cli==='Prospecto'?'Nome do prospecto':'Nome de faturamento');if(!a.cidade)f.push('Cidade')}}
-  if(u.includes('clienteAlta')){if(!a.nome.trim())f.push('Nome de faturamento');else if(!S.clientes.some(x=>x.n===a.nome))f.push('Nome de faturamento da lista de clientes');if(!a.cidade)f.push('Cidade')}
-  if(u.includes('fazenda')&&!a.fazenda.trim())f.push('Fazenda');
-  if(u.includes('faturamento')&&!a.nome.trim())f.push('Nome de faturamento da fazenda');
-  if((u.includes('cidade')||(u.includes('cidadePres')&&a.modo==='Presencial'))&&!a.cidade)f.push('Cidade');
-  if(u.includes('publico')&&!a.publico)f.push('Público principal');
-  if(u.includes('pessoas')&&!num(a.pessoas))f.push(a.k==='trein'?'Número de pessoas treinadas':a.k==='pal'?'Número de ouvintes':a.k==='expo'?'Número de pessoas atendidas':'Número de pessoas');
-  if(u.includes('focos')){if(!(a.tl||[]).length&&!(a.tc||[]).length)f.push('Área de foco');if((a.tl||[]).includes('gen')&&!a.genOpc)f.push('Genética: Europeu, Tropical ou Ambos');if((a.tl||[]).includes('sw')&&!(a.swOpc||[]).length)f.push('Softwares: qual software')}
-  if(u.includes('vacas')&&a.modo==='Presencial'&&!num(a.vacas))f.push('Vacas em lactação');
-  if(u.includes('nota')&&!a.nota.trim())f.push('Principal dificuldade e/ou oportunidade');
+/* ordem dos campos de cada atividade — cada campo só aparece quando o anterior está respondido */
+const ORDEM={
+  at:['modo','cli','nome','cidade','focos','vacas','nota'],
+  trein:['pessoas','focos'],
+  pal:['titulo','modo','ambito','pais','cidade','publico','pessoas','focos'],
+  ev:['evNome','ambito','pais','cidade','publico','focos'],
+  dc:['cli','fazenda','nome','cidade','publico','focos'],
+  expo:['evNome','ambito','pais','cidade'],
+  julg:['evNome','ambito','pais','cidade'],
+  acw:['nome','cidade','nota']};
+const usa=(a,c)=>a.k&&ORDEM[a.k].includes(c);
+function camposAtiv(a){
+  if(!a.k)return[];
+  return ORDEM[a.k].filter(c=>{
+    if(c==='pais')return intlAt(a);
+    if(c==='cidade'&&a.k==='pal')return a.modo==='Presencial';
+    if(c==='vacas')return a.modo==='Presencial';
+    return true});
+}
+function faltaCampo(a,c,pf){
+  switch(c){
+    case 'modo':return a.modo?[]:['Presencial ou on-line'];
+    case 'cli':return a.cli?[]:['Cliente Alta ou prospecto'];
+    case 'nome':if(!a.nome.trim())return[a.cli==='Prospecto'?'Nome do prospecto':'Nome de faturamento'];if(a.k==='acw'&&!S.clientes.some(x=>x.n===a.nome))return['Nome de faturamento da lista de clientes'];return[];
+    case 'cidade':return a.cidade?[]:[intlAt(a)?'Cidade':'Cidade/UF'];
+    case 'fazenda':return a.fazenda.trim()?[]:['Fazenda'];
+    case 'titulo':return a.titulo.trim()?[]:['Título da palestra'];
+    case 'evNome':return a.evNome.trim()?[]:[a.k==='expo'?'Nome da exposição':a.k==='julg'?'Nome do julgamento':'Nome do evento'];
+    case 'ambito':return a.ambito?[]:['Nacional ou internacional'];
+    case 'pais':return a.pais?[]:['País'];
+    case 'publico':return a.publico.length?[]:['Público principal'];
+    case 'pessoas':return numOk(a.pessoas)?[]:[a.k==='trein'?'Número de pessoas treinadas':'Número de ouvintes'];
+    case 'focos':{const f=[];if(!(a.tl||[]).length&&!(a.tc||[]).length)f.push('Área de foco');if((a.tl||[]).includes('gen')&&!a.genOpc)f.push('Genética: Europeu, Tropical ou Ambos');if((a.tl||[]).includes('sw')&&!(a.swOpc||[]).length)f.push('Softwares: qual software');return f}
+    case 'vacas':return numOk(a.vacas)?[]:['Vacas em lactação'];
+    case 'nota':return a.nota.trim()?[]:['Principal dificuldade e/ou oportunidade'];
+  }
+  return[];
+}
+function faltasAtiv(a,pf){if(!a.k)return['Tipo de atividade'];return camposAtiv(a).flatMap(c=>faltaCampo(a,c,pf))}
+function faltasCustos(d,s){
+  if(soOnline(s))return[];const f=[],c=d.custos||{};
+  if(!c.aereo)f.push(['cus','Se houve compra de passagem aérea']);else if(c.aereo==='Sim'&&lerBRL(c.passagem)==null)f.push(['cus','Valor das passagens aéreas']);
+  if(!c.aluguel)f.push(['cus','Se houve aluguel de carro']);else if(c.aluguel!=='Não'&&lerBRL(c.aluguelVal)==null)f.push(['cus','Valor do aluguel do carro']);
+  semanasDe(d.inicio,d.fim).forEach(w=>{if(lerBRL((c.exp||{})[w])==null)f.push(['cus',`Expensify: semana de ${ddmm(w)}`])});
   return f;
 }
 function faltasRel(d,s){
   const f=[],dias=diasDoPeriodo(d.inicio,d.fim),pf=perfisSol(s);
-  if(!d.inicio||!d.fim)f.push(['per','Período realizado']);else if(d.fim<d.inicio)f.push(['per','O fim não pode ser antes do início']);
-  for(const x of dias){const D=d.dias[x]||{};if(D.sem)continue;
+  if(!d.inicio||!d.fim)f.push(['per','Período']);else if(d.fim<d.inicio)f.push(['per','O fim não pode ser antes do início']);
+  for(const x of dias){const D=d.dias[x]||{};
+    if(D.sem){if(!D.just)f.push(['dia',`${ddmm(x)}: motivo de não haver atividade`,x]);else if(D.just==='Outro motivo'&&!String(D.justTxt||'').trim())f.push(['dia',`${ddmm(x)}: descreva o motivo`,x]);continue}
     if(!(D.at||[]).length){f.push(['dia',`${ddmm(x)}: atividades do dia`,x]);continue}
     D.at.forEach((a,i)=>faltasAtiv(a,pf).forEach(t=>f.push(['dia',`${ddmm(x)}${D.at.length>1?` · atividade ${i+1}`:''}: ${t}`,x])))}
   if(dias.length&&dias.every(x=>(d.dias[x]||{}).sem))f.push(['dia','Pelo menos um dia com atividade']);
+  f.push(...faltasCustos(d,s));
   if(d.notaOrg==null)f.push(['av','Nota da organização da agenda']);
   if(!d.roteiro)f.push(['av','Se o roteiro foi cumprido']);else if(d.roteiro!=='Sim'&&!d.roteiroExpl.trim())f.push(['av','O que não foi cumprido e por quê']);
   return f;
 }
-const diaOk=(d,x,pf)=>{const D=d.dias[x]||{};return D.sem||((D.at||[]).length>0&&D.at.every(a=>!faltasAtiv(a,pf).length))};
+const diaOk=(d,x,pf)=>{const D=d.dias[x]||{};return D.sem?!!D.just&&(D.just!=='Outro motivo'||!!String(D.justTxt||'').trim()):((D.at||[]).length>0&&D.at.every(a=>!faltasAtiv(a,pf).length))};
+
+/* clientes já vistos na Central: cidade e regional de cada nome (fichas, relatórios e prospectos) */
+function histClientes(){
+  if(S._hc&&S._hc.sol===S.sol&&S._hc.fi===S.fichas&&S._hc.pr===S.prosp)return S._hc.m;
+  const m=new Map(),add=(nome,cid,reg)=>{if(!nome)return;const k=normKey(nome);const o=m.get(k)||{cid:new Set(),reg:new Set()};if(cid)o.cid.add(cid);if(reg)o.reg.add(reg);m.set(k,o)};
+  Object.values(S.fichas||{}).forEach(f=>add(f.nome,f.cidade,''));
+  (S.prosp||[]).forEach(p=>add(p.nome,p.cidade,p.regional));
+  (S.sol||[]).forEach(s=>{const r=s.relatorio;if(!r)return;(r.clientes||[]).forEach(c=>add(c.nome,c.cidade,s.regional));
+    (r.dias||[]).forEach(D=>(D.atividades||[]).forEach(a=>{add(a.nome,a.cidade,s.regional);(a.extras||[]).forEach(n=>add(n,a.cidade,s.regional))}))});
+  S._hc={sol:S.sol,fi:S.fichas,pr:S.prosp,m};return m;
+}
+const PALAVRAS_X=new Set(['da','de','do','das','dos','e','ltda','me','eireli','epp','sa','s','a','cia','mei','filho','filha','junior','neto','sobrinho','agropecuaria','agropastoril','fazenda','sitio','granja','agricola','pecuaria','comercio','industria','servicos','participacoes','empreendimentos']);
+const sobrenomes=n=>normKey(n).split(' ').filter(t=>t.length>2&&!/^\d+$/.test(t)&&!PALAVRAS_X.has(t));
+/* nomes de faturamento parecidos: mesmo sobrenome e na mesma cidade ou atendidos pela mesma regional */
+function similares(a,s){
+  if(!a.nome)return[];const t=sobrenomes(a.nome);if(!t.length)return[];
+  const ult=t[t.length-1],penult=t.length>1?t[t.length-2]:'',h=histClientes(),eu=normKey(a.nome);
+  const ja=new Set([eu,...a.extras.map(normKey),...a.extNao.map(normKey)]);
+  const out=[];
+  for(const c of S.clientes){const k=normKey(c.n);if(ja.has(k))continue;ja.add(k);const ct=sobrenomes(c.n);if(!ct.length||ct[ct.length-1]!==ult)continue;
+    const dois=penult&&ct.length>1&&ct[ct.length-2]===penult,ev=h.get(k);
+    const ri=regInfo(s.regional)||{},rgOk=x=>!!x&&[s.regional,ri.representante].filter(Boolean).some(y=>normKey(y)===normKey(x));
+    const mesmaCid=!!(a.cidade&&(c.ci===a.cidade||(ev&&ev.cid.has(a.cidade)))),mesmaReg=!!(s.regional&&(rgOk(c.rg)||(ev&&ev.reg.has(s.regional))));
+    if(!(dois||mesmaCid||mesmaReg))continue;
+    out.push({n:c.n,p:progDe(c.n),pq:[mesmaCid?'mesma cidade':'',mesmaReg?'mesma regional':'',dois?'mesmos sobrenomes':''].filter(Boolean).join(', '),sc:(mesmaCid?4:0)+(mesmaReg?2:0)+(dois?1:0)});
+    if(out.length>200)break}
+  return out.sort((x,y)=>y.sc-x.sc||x.n.localeCompare(y.n,'pt-BR')).slice(0,6);
+}
+function cidadeAuto(a,s){
+  const cl=S.clientes.find(y=>y.n===a.nome&&(!a.codigo||y.c===a.codigo))||S.clientes.find(y=>y.n===a.nome);if(cl&&cl.ci)return[cl.ci,'Preenchida pela base de vendas. Confira.'];
+  const fi=(S.fichas||{})[fichaId(a)];if(fi&&fi.cidade)return[fi.cidade,'Preenchida pela ficha do cliente. Confira.'];
+  const ev=histClientes().get(normKey(a.nome));if(ev&&ev.cid.size===1)return[[...ev.cid][0],'Preenchida pelos atendimentos anteriores deste cliente. Confira.'];
+  const cs=cidadeSol(s);if(cs)return[cs,'Preenchida com a cidade da solicitação. Confira.'];
+  return['',''];
+}
 
 function openRelatorio(id){
   const s=byId(S.sol,id);if(!s)return;
   const r=s.relatorio||{};
   if(r.enviadoEm&&r.v!==2)return openRelatorioV1(id);
-  const pre=()=>{const ks=(s.demandas||[]).map(x=>x.k).filter(k=>REL_ROT[k]);const k=ks.length===1?ks[0]:'';const m=k&&(s.demandas||[]).find(x=>x.k===k);
-    return Object.assign({k,modo:m&&m.modo?m.modo:''},k==='acw'?{}:temasSel(s.temas))};
+  const pre=()=>{const ks=(s.demandas||[]).map(x=>x.k).filter(k=>REL_ROT[k]);const k=ks.length===1?ks[0]:'';const m=k&&solDem(s,k);
+    return Object.assign({k,modo:m&&m.modo?m.modo:'',ambito:m&&m.ambito?m.ambito:'',pais:m&&m.pais?m.pais:''},k==='acw'?{}:temasSel(s.temas))};
   let d;
-  if(r.v===2){d={v:2,inicio:r.inicio,fim:r.fim,dias:{},notaOrg:r.notaOrg??null,roteiro:r.roteiro||'',roteiroExpl:r.roteiroExpl||'',sugestoes:r.sugestoes||'',acaoGestao:!!r.acaoGestao};
-    (r.dias||[]).forEach(D=>{d.dias[D.data]={sem:!!D.sem,at:(D.atividades||[]).map(a=>novaAtiv(a))}})}
-  else{const ini=s.agendamento?.inicio||'',fim=s.agendamento?.fim||ini;d={v:2,inicio:ini,fim,dias:{},notaOrg:null,roteiro:'',roteiroExpl:'',sugestoes:'',acaoGestao:false}}
+  if(r.v===2){d={v:2,inicio:r.inicio,fim:r.fim,dias:{},notaOrg:r.notaOrg??null,roteiro:r.roteiro||'',roteiroExpl:r.roteiroExpl||'',sugestoes:r.sugestoes||'',acaoGestao:!!r.acaoGestao,custos:custosDraft(r.custos)};
+    (r.dias||[]).forEach(D=>{d.dias[D.data]={sem:!!D.sem,just:D.justificativa||'',justTxt:D.justTxt||'',at:(D.atividades||[]).map(a=>novaAtiv(a))}})}
+  else{const ini=s.agendamento?.inicio||'',fim=s.agendamento?.fim||ini;d={v:2,inicio:ini,fim,dias:{},notaOrg:null,roteiro:'',roteiroExpl:'',sugestoes:'',acaoGestao:false,custos:custosDraft()}}
   let dr=S.relDrafts[id];if(!dr){try{dr=JSON.parse(localStorage.getItem('cat-rel-'+id)||'null')}catch(_){}}
-  if(dr&&dr.v===2&&!r.enviadoEm)d=dr;
+  if(dr&&dr.v===2&&!r.enviadoEm){d=dr;Object.values(d.dias||{}).forEach(D=>{D.at=(D.at||[]).map(a=>novaAtiv(a))});d.custos=d.custos||custosDraft()}
   d._pre=pre();
   diasDoPeriodo(d.inicio,d.fim).forEach(x=>{if(!d.dias[x])d.dias[x]={sem:false,at:[novaAtiv(d._pre)]}});
   d.dia=d.dia&&d.dias[d.dia]?d.dia:diasDoPeriodo(d.inicio,d.fim)[0]||'';
@@ -3774,134 +3875,179 @@ function openRelatorio(id){
   if(!S.fichas&&S.db){S.fichas={};S.db.collection('fichas').get().then(sn=>{S.fichas={};sn.docs.forEach(x=>{S.fichas[x.id]=x.data()});if($('#frel2'))drawRel2()}).catch(()=>{})}
   drawRel2();
 }
+function custosDraft(c){c=c||{};const v=n=>n==null?'':String(n).replace('.',',');
+  return{aereo:c.aereo||(c.passagem!=null?'Sim':''),passagem:v(c.passagem),aluguel:c.aluguel?.tipo||'',aluguelVal:v(c.aluguel?.valor),exp:Object.fromEntries((c.expensify||[]).map(e=>[e.semana,v(e.valor)])),outrosVal:v(c.outros?.valor),outrosDesc:c.outros?.descricao||''}}
 
 /* peças com estado no próprio relatório */
 const rch=(type,i,f,v,label,on,sub)=>`<label class="ch ch-${type==='radio'?'r':'c'}${on?' is-on':''}"><input type="${type}" data-a="${i}" data-f="${f}" name="a${i}_${f}" value="${esc(v)}"${on?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${label}${sub?`<small>${sub}</small>`:''}</span></label>`;
 const rinp=(i,f,v,attrs='')=>`<input class="field" id="ra${i}_${f}" data-a="${i}" data-f="${f}" value="${esc(v??'')}" ${attrs}>`;
 
 function ativCard(a,i,n,dia,s){
-  const pf=perfisSol(s),u=a.k?USA[a.k]:[],fal=a.k?faltasAtiv(a,pf):[];
-  const rr=k=>fal.some(t=>t.startsWith(k));
+  const pf=perfisSol(s),fal=faltasAtiv(a,pf);
   let b=grupo('Tipo de atividade',true,`<div class="chs chs-4">${REL_ATIV.map(x=>rch('radio',i,'k',x.k,x.l,a.k===x.k)).join('')}</div>`);
-  if(a.k){
-    if(u.includes('titulo'))b+=fd(`ra${i}_titulo`,'Título da palestra',true,rinp(i,'titulo',a.titulo,'placeholder="Ex.: Manejo de bezerras do nascimento ao desaleitamento"'));
-    if(u.includes('evNome'))b+=fd(`ra${i}_evNome`,a.k==='expo'?'Nome da exposição':'Nome do evento',true,rinp(i,'evNome',a.evNome,`placeholder="${a.k==='expo'?'Ex.: Megaleite':'Ex.: Exposição Agropecuária de Uberaba'}"`));
-    if(u.includes('modo'))b+=grupo('Formato',true,`<div class="seg">${['Presencial','On-line'].map(o=>rch('radio',i,'modo',o,o,a.modo===o)).join('')}</div>`);
-    const cidCb=(rot,hint)=>fd(`cbRA${i}c`,rot,true,cb(`cbRA${i}c`,{kind:'cid',name:'',value:a.cidade,placeholder:'Digite o nome da cidade…',livre:!S.cidades,onPick:v=>{relSet(i,'cidade',v);drawRel2()}}),hint);
-    const cliCb=(rot,livre)=>cb(`cbRA${i}n`,{kind:'cli',livre,value:a.nome,placeholder:'Procurar pelo nome de faturamento…',onPick:v=>{pegarCliente(i,v);drawRel2()}});
-    const progBadge=a.nome&&a.cli!=='Prospecto'?(()=>{const p=progDe(a.nome);return p?`<span class="prog prog-${p==='Cliente Alta'?'alta':p.includes('CRIA')?'cria':'int'}">${p}</span>`:'<span class="prog prog-x">Nome não encontrado na base de clientes. Confira a grafia.</span>'})():'';
-    if(u.includes('cliente')){
-      b+=grupo('Quem foi atendido',true,`<div class="chs chs-2">${rch('radio',i,'cli','Cliente','Cliente Alta',a.cli==='Cliente','Já compra da Alta')}${rch('radio',i,'cli','Prospecto','Prospecto',a.cli==='Prospecto','Ainda não é cliente')}</div>`);
-      if(a.cli==='Cliente')b+=fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb('Nome de faturamento',true)+progBadge,'O programa (Alta CRIA ou Alta Integra) e a cidade vêm automaticamente.');
-      if(a.cli==='Prospecto')b+=`<div class="row2">${fd(`cbRA${i}n`,'Nome do prospecto',true,cb(`cbRA${i}n`,{kind:'prosp',livre:true,value:a.nome,placeholder:'Digite o nome ou procure um prospecto já cadastrado',onPick:v=>{pegarProspecto(i,v);drawRel2()}}),'O prospecto fica cadastrado na Central.')}${fd(`ra${i}_contato`,'Contato (telefone)',false,rinp(i,'contato',a.contato,'type="tel" placeholder="(00) 00000-0000"'))}</div>`;
-      if(a.cli&&a.nome)b+=`<div class="row2">${cidCb('Cidade',a.cli==='Cliente'&&a.cidade&&(S.fichas||{})[fichaId(a)]?.cidade===a.cidade?'Preenchida pela ficha do cliente.':'')}</div>`;
-    }
-    if(u.includes('clienteAlta')){b+=fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb('Nome de faturamento',false)+progBadge,'Na instalação do ACW o cliente precisa ter nome de faturamento.');if(a.nome)b+=`<div class="row2">${cidCb('Cidade')}</div>`}
-    if(u.includes('fazenda'))b+=`<div class="row2">${fd(`ra${i}_fazenda`,'Fazenda onde aconteceu',true,rinp(i,'fazenda',a.fazenda,'placeholder="Nome da fazenda"'))}${fd(`cbRA${i}n`,'Nome de faturamento da fazenda',true,cliCb('',true)+progBadge)}</div>`;
-    if(u.includes('cidade')||(u.includes('cidadePres')&&a.modo==='Presencial'))b+=`<div class="row2">${cidCb('Cidade')}</div>`;
-    if(u.includes('publico'))b+=grupo('Público principal',true,`<div class="chs chs-4">${PUBLICOS.map(p=>rch('radio',i,'publico',p,p,a.publico===p)).join('')}</div>`);
-    if(u.includes('pessoas'))b+=`<div class="row2">${fd(`ra${i}_pessoas`,a.k==='trein'?'Pessoas treinadas':a.k==='pal'?'Número de ouvintes':a.k==='expo'?'Pessoas atendidas durante o evento':'Número de pessoas',true,rinp(i,'pessoas',a.pessoas,'type="number" min="0" inputmode="numeric"'))}</div>`;
-    if(u.includes('focos')){
+  const cidCb=(rot,hint)=>fd(`cbRA${i}c`,rot,true,cb(`cbRA${i}c`,{kind:'cid',name:'',value:a.cidade,placeholder:'Digite o nome da cidade…',livre:!S.cidades,onPick:v=>{relSet(i,'cidade',v);a._cidHint='';drawRel2()}}),hint);
+  const cliCb=(livre)=>cb(`cbRA${i}n`,{kind:'cli',livre,value:a.nome,placeholder:'Procurar pelo nome de faturamento…',onPick:v=>{pegarCliente(i,v);drawRel2()}});
+  const progBadge=a.nome&&a.cli!=='Prospecto'?(()=>{const p=progDe(a.nome);return p?`<span class="prog prog-${p==='Cliente Alta'?'alta':p.includes('CRIA')?'cria':'int'}">${p}</span>`:'<span class="prog prog-x">Nome não encontrado na base de clientes. Confira a grafia.</span>'})():'';
+  const extrasBox=()=>{if(a.cli==='Prospecto'||!a.nome)return'';let h='';
+    if(a.extras.length)h+=`<div class="ext-ja"><span class="fd-h">Também faturado como:</span>${a.extras.map((n,j)=>`<span class="chip ext-chip">${esc(n)}<button type="button" class="ext-x" data-rextx="${i}|${j}" aria-label="Tirar ${esc(n)}">×</button></span>`).join('')}</div>`;
+    const sim=similares(a,s);
+    if(sim.length)h+=`<div class="sim"><p class="sim-t"><b>Nomes de faturamento parecidos</b> Um cliente pode ter mais de um nome de faturamento. Se algum destes for do mesmo cliente, adicione-o também para não separar as análises.</p><ul>${sim.map(x=>`<li><span><b>${esc(x.n)}</b><small>${esc([x.p,x.pq].filter(Boolean).join(' · '))}</small></span><button type="button" class="btn small" data-rext="${i}" data-n="${esc(x.n)}">+ Adicionar</button></li>`).join('')}</ul></div>`;
+    return h};
+  const H={
+    titulo:()=>fd(`ra${i}_titulo`,'Título da palestra',true,rinp(i,'titulo',a.titulo,'placeholder="Ex.: Manejo de bezerras do nascimento ao desaleitamento"')),
+    evNome:()=>fd(`ra${i}_evNome`,a.k==='expo'?'Nome da exposição':a.k==='julg'?'Nome do julgamento':'Nome do evento',true,rinp(i,'evNome',a.evNome,`placeholder="${a.k==='expo'?'Ex.: Megaleite':'Ex.: Exposição Agropecuária de Uberaba'}"`)),
+    modo:()=>grupo('Formato',true,`<div class="seg">${['Presencial','On-line'].map(o=>rch('radio',i,'modo',o,o,a.modo===o)).join('')}</div>`),
+    ambito:()=>grupo('Abrangência',true,`<div class="seg">${['Nacional','Internacional'].map(o=>rch('radio',i,'ambito',o,o,a.ambito===o)).join('')}</div>`),
+    pais:()=>`<div class="row2">${fd(`cbRA${i}p`,'País',true,cb(`cbRA${i}p`,{kind:'pais',name:'',value:a.pais,placeholder:'Digite o nome do país…',onPick:v=>{relSet(i,'pais',v);drawRel2()}}))}</div>`,
+    cli:()=>grupo(a.k==='dc'?'Onde aconteceu o Dia de Campo':'Quem foi atendido',true,`<div class="chs chs-2">${rch('radio',i,'cli','Cliente','Cliente Alta',a.cli==='Cliente','Já compra da Alta')}${rch('radio',i,'cli','Prospecto','Prospecto',a.cli==='Prospecto','Ainda não é cliente')}</div>`),
+    fazenda:()=>`<div class="row2">${fd(`ra${i}_fazenda`,'Fazenda',true,rinp(i,'fazenda',a.fazenda,'placeholder="Nome da fazenda"'))}</div>`,
+    nome:()=>{
+      if(a.k==='acw')return fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb(false)+progBadge)+extrasBox();
+      if(a.cli==='Prospecto')return `<div class="row2">${fd(`cbRA${i}n`,a.k==='dc'?'Nome do cliente (prospecto)':'Nome do prospecto',true,cb(`cbRA${i}n`,{kind:'prosp',livre:true,value:a.nome,placeholder:'Digite o nome ou procure um prospecto já cadastrado',onPick:v=>{pegarProspecto(i,v);drawRel2()}}),a.k==='dc'?'O prospecto fica cadastrado na Central para acompanharmos se ele passa a comprar.':'O prospecto fica cadastrado na Central.')}${fd(`ra${i}_contato`,'Contato (telefone)',false,rinp(i,'contato',a.contato,'type="tel" placeholder="(00) 00000-0000"'))}</div>`;
+      return fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb(true)+progBadge)+extrasBox()},
+    cidade:()=>intlAt(a)?`<div class="row2">${fd(`ra${i}_cidade`,'Cidade',true,rinp(i,'cidade',a.cidade,'placeholder="Cidade no exterior"'))}</div>`:`<div class="row2">${cidCb('Cidade/UF',a._cidHint||'')}</div>`,
+    publico:()=>grupo('Público principal',true,`<div class="chs chs-4">${PUBLICOS.map(p=>rch('checkbox',i,'publico',p,p,a.publico.includes(p))).join('')}</div>`,'pode marcar mais de um'),
+    pessoas:()=>`<div class="row2">${fd(`ra${i}_pessoas`,a.k==='trein'?'Número de pessoas treinadas':'Número de ouvintes',true,rinp(i,'pessoas',a.pessoas,'type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"'))}</div>`,
+    focos:()=>{
       const bl=(lista,pre,sel,tit)=>`${tit?`<p class="sub-t">${tit}</p>`:''}<div class="chs chs-4">${lista.map(T=>rch('checkbox',i,pre,T.k,T.l,(sel||[]).includes(T.k))).join('')}</div>`;
       let tb='';
       if(pf.includes('Leite')){tb+=bl(TEMAS_LEITE,'tl',a.tl,pf.length>1?'Leite':'');
         if(a.tl.includes('gen'))tb+=`<div class="det${a.genOpc?'':' det-x'}"><span class="det-t">Genética <em class="obr">*</em></span><div class="det-o"><div class="seg">${['Leite Europeu','Leite Tropical','Ambos'].map(o=>rch('radio',i,'genOpc',o,o,a.genOpc===o)).join('')}</div>${a.genOpc?'':avisoObr('Escolha uma opção para continuar.')}</div></div>`;
         if(a.tl.includes('sw'))tb+=`<div class="det${a.swOpc.length?'':' det-x'}"><span class="det-t">Softwares <em class="obr">*</em></span><div class="det-o"><div class="seg">${['DCU','MyDC','Alta Gestão'].map(o=>rch('checkbox',i,'swOpc',o,o,a.swOpc.includes(o))).join('')}</div>${a.swOpc.length?'':avisoObr('Escolha uma opção para continuar.')}</div></div>`}
       if(pf.includes('Corte'))tb+=bl(TEMAS_CORTE,'tc',a.tc,pf.length>1?'Corte':'');
-      b+=grupo(a.k==='at'?'Área de foco da visita':a.k==='trein'?'Área de foco do treinamento':a.k==='pal'?'Área de foco da palestra':'Área de foco do evento',true,tb,'pode marcar mais de um');
-    }
-    if(a.k==='acw')b+=`<div class="fd"><span class="fd-l">Área de foco da visita</span><div class="chs chs-4"><label class="ch ch-c is-on is-fixo"><input type="checkbox" checked disabled><span class="ch-box" aria-hidden="true"></span><span class="ch-t">Pecuária de Precisão<small>Preenchido automaticamente</small></span></label></div></div>`;
-    if(u.includes('vacas')&&a.cli&&a.nome){const fi=(S.fichas||{})[fichaId(a)],vf=fi?.vacas;
-      b+=`<div class="row2">${fd(`ra${i}_vacas`,'Vacas em lactação',a.modo==='Presencial',rinp(i,'vacas',a.vacas,'type="number" min="0" inputmode="numeric" placeholder="Ex.: 120"'),vf?.n!=null?`Última informação: ${vf.n} vacas em ${fmtD(vf.em)}${vf.tec?' ('+esc(primeiroNome(tecNome(vf.tec)))+')':''}. Atualize se mudou.`:'Esta informação fica na ficha do cliente e ajuda os próximos atendimentos.')}</div>`}
-    if(u.includes('nota'))b+=fd(`ra${i}_nota`,'Principal dificuldade e/ou oportunidade neste cliente',true,`<textarea class="field" id="ra${i}_nota" data-a="${i}" data-f="nota" rows="3" placeholder="O que você encontrou e o que recomendou.">${esc(a.nota)}</textarea>`);
+      return grupo(a.k==='at'?'Área de foco da visita':a.k==='trein'?'Área de foco do treinamento':a.k==='pal'?'Área de foco da palestra':a.k==='dc'?'Área de foco do Dia de Campo':'Área de foco do evento',true,tb,'pode marcar mais de um')},
+    vacas:()=>{const fi=(S.fichas||{})[fichaId(a)],vf=fi?.vacas;
+      return `<div class="row2">${fd(`ra${i}_vacas`,'Vacas em lactação',true,rinp(i,'vacas',a.vacas,'type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" placeholder="Ex.: 120"'),vf?.n!=null?`Última informação: ${vf.n} vacas em ${fmtD(vf.em)}${vf.tec?' ('+esc(primeiroNome(tecNome(vf.tec)))+')':''}. Atualize se mudou.`:'')}</div>`},
+    nota:()=>fd(`ra${i}_nota`,a.k==='acw'?'Observações da instalação':'Principal dificuldade e/ou oportunidade neste cliente',true,`<textarea class="field" id="ra${i}_nota" data-a="${i}" data-f="nota" rows="3" placeholder="${a.k==='acw'?'Como foi a instalação e o que ficou combinado.':'O que você encontrou e o que recomendou.'}">${esc(a.nota)}</textarea>`)
+  };
+  if(a.k){
+    for(const c of camposAtiv(a)){b+=H[c]();if(faltaCampo(a,c,pf).length)break}
+    if(a.k==='acw'&&a.nome&&a.cidade)b+=`<div class="fd"><span class="fd-l">Área de foco da visita</span><div class="chs chs-4"><label class="ch ch-c is-on is-fixo"><input type="checkbox" checked disabled><span class="ch-box" aria-hidden="true"></span><span class="ch-t">Pecuária de Precisão<small>Preenchido automaticamente</small></span></label></div></div>`;
   }
   return `<article class="atv${fal.length?'':' is-ok'}"><header class="atv-h"><span class="atv-n">${i+1}</span><b>${a.k?REL_ROT[a.k]:`Atividade ${i+1}`}</b>${!fal.length?'<span class="atv-ok">Completa</span>':''}${n>1?`<button type="button" class="atv-x" data-rdel="${i}" aria-label="Tirar a atividade ${i+1}">Tirar</button>`:''}</header><div class="atv-b">${b}</div></article>`;
 }
 function relSet(i,f,v){const d=S.relDraft,D=d.dias[d.dia];const a=D.at[i];a[f]=v}
-function pegarCliente(i,v){const d=S.relDraft,a=d.dias[d.dia].at[i];const x=S.clientes.find(y=>y.n===v);a.nome=v;a.codigo=x?.c||'';a.prog=progDe(v);const fi=(S.fichas||{})[fichaId(a)]||{};if(fi.cidade)a.cidade=fi.cidade;if(fi.vacas?.n!=null&&a.vacas==='')a.vacas=String(fi.vacas.n)}
-function pegarProspecto(i,v){const d=S.relDraft,a=d.dias[d.dia].at[i];a.nome=v;a.codigo='';const p=(S.prosp||[]).find(x=>x.nome===v);if(p){a.cidade=p.cidade||a.cidade;a.contato=p.contato||a.contato}const fi=(S.fichas||{})[fichaId(a)]||{};if(fi.cidade&&!a.cidade)a.cidade=fi.cidade;if(fi.vacas?.n!=null&&a.vacas==='')a.vacas=String(fi.vacas.n)}
+function pegarCliente(i,v){const d=S.relDraft,a=d.dias[d.dia].at[i],s=byId(S.sol,S.relId);const x=S.clientes.find(y=>y.n===v);a.nome=v;a.codigo=x?.c||'';a.prog=progDe(v);a.extNao=[];a.extras=a.extras.filter(n=>n!==v);
+  const fi=(S.fichas||{})[fichaId(a)]||{};const[c,h]=cidadeAuto(a,s);if(c){a.cidade=c;a._cidHint=h}if(fi.vacas?.n!=null&&a.vacas==='')a.vacas=String(fi.vacas.n)}
+function pegarProspecto(i,v){const d=S.relDraft,a=d.dias[d.dia].at[i],s=byId(S.sol,S.relId);a.nome=v;a.codigo='';const p=(S.prosp||[]).find(x=>x.nome===v);if(p){if(p.cidade){a.cidade=p.cidade;a._cidHint='Preenchida pelo cadastro do prospecto. Confira.'}a.contato=p.contato||a.contato}
+  if(!a.cidade){const[c,h]=cidadeAuto(a,s);if(c){a.cidade=c;a._cidHint=h}}const fi=(S.fichas||{})[fichaId(a)]||{};if(fi.vacas?.n!=null&&a.vacas==='')a.vacas=String(fi.vacas.n)}
 
+function totalCustos(d,s){const c=d.custos||{};let t=0;if(c.aereo==='Sim')t+=lerBRL(c.passagem)||0;if(c.aluguel&&c.aluguel!=='Não')t+=lerBRL(c.aluguelVal)||0;semanasDe(d.inicio,d.fim).forEach(w=>t+=lerBRL((c.exp||{})[w])||0);return t}
 function resumoRel(d,s){
   const fal=faltasRel(d,s),dias=diasDoPeriodo(d.inicio,d.fim),pf=perfisSol(s);
   const at=dias.flatMap(x=>(d.dias[x]?.sem?[]:(d.dias[x]?.at||[])));
   const cont={};at.forEach(a=>{if(a.k)cont[a.k]=(cont[a.k]||0)+1});
-  const cli=new Set(at.filter(a=>['at','acw','dc'].includes(a.k)&&a.nome).map(a=>normKey(a.nome))).size;
-  const pes=at.reduce((t,a)=>t+(+a.pessoas||0),0),ok=dias.filter(x=>diaOk(d,x,pf)).length;
+  const cli=new Set(at.filter(a=>['at','acw','dc'].includes(a.k)&&a.nome).flatMap(a=>[a.nome,...a.extras]).map(normKey)).size;
+  const pes=at.reduce((t,a)=>t+(['trein','pal'].includes(a.k)?(+a.pessoas||0):0),0),ok=dias.filter(x=>diaOk(d,x,pf)).length,tc=totalCustos(d,s);
   const lin=(k,v)=>v?`<div class="rs-l"><dt>${k}</dt><dd>${v}</dd></div>`:'';
   return `<aside class="rs" aria-label="Resumo do relatório"><div class="rs-in"><p class="rs-k">Resumo do relatório</p>
    <dl>${lin('Período',d.inicio&&d.fim&&d.fim>=d.inicio?`${fmtD(d.inicio)}${d.fim!==d.inicio?' a '+fmtD(d.fim):''}<small>${dias.length} dia${dias.length>1?'s':''}, ${ok} preenchido${ok===1?'':'s'}</small>`:'')}
-   ${lin('Atividades',Object.entries(cont).map(([k,n])=>`${n}× ${esc(REL_ROT[k])}`).join('<br>'))}${lin('Clientes e prospectos',cli?String(cli):'')}${lin('Pessoas alcançadas',pes?String(pes):'')}</dl>
+   ${lin('Atividades',Object.entries(cont).map(([k,n])=>`${n}× ${esc(REL_ROT[k])}`).join('<br>'))}${lin('Clientes e prospectos',cli?String(cli):'')}${lin('Pessoas treinadas e ouvintes',pes?String(pes):'')}${lin('Custos da viagem',tc?fmtBRL(tc):'')}</dl>
    ${fal.length?`<div class="rs-f"><b>${fal.length===1?'Falta 1 item':`Faltam ${fal.length} itens`}</b><ul>${fal.slice(0,6).map(x=>`<li>${esc(x[1])}</li>`).join('')}${fal.length>6?`<li>e mais ${fal.length-6}</li>`:''}</ul></div>`:'<div class="rs-ok">Tudo preenchido. Revise e envie.</div>'}
    <button class="btn primary rs-b" type="submit" id="rsend2">${s.relatorio?.enviadoEm?'Atualizar relatório':'Enviar relatório e concluir'}</button>
    <button class="btn rs-b2" type="button" data-act="fechar">Continuar depois</button>
    <p class="ferr" id="rerr2" hidden></p></div></aside>`;
 }
 
+function custosBody(d,s){
+  if(soOnline(s))return '<p class="fd-h">Atendimento on-line: não há custos de viagem para lançar.</p>';
+  const c=d.custos,mi=(k,v,ph='0,00')=>`<div class="rs-money"><span aria-hidden="true">R$</span><input class="field" id="rc_${k}" data-rc="${k}" value="${esc(v||'')}" inputmode="decimal" autocomplete="off" placeholder="${ph}"></div>`;
+  const pass=[];
+  pass.push([!!c.aereo&&(c.aereo==='Não'||lerBRL(c.passagem)!=null),grupo('Houve compra de passagem aérea?',true,`<div class="chs chs-3">${[['Sim','Sim'],['Não','Não']].map(([v,l])=>`<label class="ch ch-r${c.aereo===v?' is-on':''}"><input type="radio" name="rc_aereo" data-rc="aereo" value="${v}"${c.aereo===v?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${l}</span></label>`).join('')}</div>`)
+    +(c.aereo==='Sim'?`<div class="row2">${fd('rc_passagem','Valor das passagens (ida e volta)',true,mi('passagem',c.passagem),'Valor total das passagens desta viagem.')}</div>`:'')]);
+  pass.push([!!c.aluguel&&(c.aluguel==='Não'||lerBRL(c.aluguelVal)!=null),grupo('Houve aluguel de carro?',true,`<div class="chs chs-3">${ALUGUEL.map(([v,l])=>`<label class="ch ch-r${c.aluguel===v?' is-on':''}"><input type="radio" name="rc_aluguel" data-rc="aluguel" value="${v}"${c.aluguel===v?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${l}</span></label>`).join('')}</div>`)
+    +(c.aluguel&&c.aluguel!=='Não'?`<div class="row2">${fd('rc_aluguelVal','Valor do aluguel do carro',true,mi('aluguelVal',c.aluguelVal))}</div>`:'')]);
+  const ws=semanasDe(d.inicio,d.fim);
+  pass.push([ws.every(w=>lerBRL((c.exp||{})[w])!=null),grupo('Total lançado no Expensify',true,`<p class="fd-h cus-h">Informe só o total da semana lançado no app (alimentação, combustível, pedágio e outras notas). Não precisa detalhar.</p><div class="cus-sem">${ws.map(w=>`<div class="fd"><label class="fd-l" for="rc_exp_${w}">Semana de ${ddmm(w)} a ${ddmm(addDias(w,6))}</label>${mi('exp_'+w,(c.exp||{})[w])}</div>`).join('')}</div>`)]);
+  let h='';for(const[ok,x] of pass){h+=x;if(!ok)break}
+  const tc=totalCustos(d,s);
+  return h+(tc?`<div class="cus-tot"><span>Total da viagem</span><b>${fmtBRL(tc)}</b></div>`:'');
+}
+
 function drawRel2(){
   const s=byId(S.sol,S.relId),d=S.relDraft;if(!s||!d)return;
   const pf=perfisSol(s),dias=diasDoPeriodo(d.inicio,d.fim),fal=faltasRel(d,s);
-  const okPer=!fal.some(x=>x[0]==='per'),okDias=okPer&&!fal.some(x=>x[0]==='dia');
+  const okPer=!fal.some(x=>x[0]==='per'),okDias=okPer&&!fal.some(x=>x[0]==='dia'),okCus=okDias&&!fal.some(x=>x[0]==='cus');
   if(!dias.includes(d.dia))d.dia=dias[0]||'';
   const sec=(n,id,t,desc,body,bloq)=>`<section class="st${bloq?' is-bloq':''}" id="rst-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${bloq?'Aparece quando a etapa anterior estiver completa.':desc}</p></div>${bloq?'<span class="st-lock" aria-hidden="true">🔒</span>':''}</header>${bloq?'':`<div class="st-b">${body}</div>`}</section>`;
-  const per=`<div class="dts-g">${[['inicio','Primeiro dia de atendimento'],['fim','Último dia de atendimento']].map(([k,l],i)=>`<div class="dt"><label class="fd-l" for="r2_${k}"><i class="dt-n" aria-hidden="true">${i+1}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="r2_${k}" data-rk2="${k}" value="${esc(d[k]||'')}"${k==='fim'&&d.inicio?` min="${d.inicio}"`:''}></div>`).join('')}</div>
+  const per=`<div class="dts-g">${[['inicio','Primeiro dia de atendimento'],['fim','Último dia de atendimento']].map(([k,l],i)=>i===1&&!d.inicio?'':`<div class="dt"><label class="fd-l" for="r2_${k}"><i class="dt-n" aria-hidden="true">${i+1}</i><span>${l} <em class="obr">*</em></span></label><input class="field" type="date" id="r2_${k}" data-rk2="${k}" value="${esc(d[k]||'')}"${k==='fim'&&d.inicio?` min="${d.inicio}"`:''}></div>`).join('')}</div>
     ${s.agendamento?.inicio&&(d.inicio!==s.agendamento.inicio||d.fim!==(s.agendamento.fim||s.agendamento.inicio))?`<p class="fd-h">Agendado: ${fmtD(s.agendamento.inicio)}${s.agendamento.fim&&s.agendamento.fim!==s.agendamento.inicio?' a '+fmtD(s.agendamento.fim):''}. Ajuste se o atendimento aconteceu em outras datas.</p>`:''}`;
   let dia='';
   if(okPer&&dias.length){
     const D=d.dias[d.dia]||{sem:false,at:[]},w=wdia(d.dia),ix=dias.indexOf(d.dia);
-    const tabs=`<div class="dias" role="tablist" aria-label="Dias do atendimento">${dias.map(x=>{const st=(d.dias[x]||{}).sem?'sem':diaOk(d,x,pf)?'ok':'pend';return `<button type="button" role="tab" class="dia dia-${st}${x===d.dia?' is-on':''}" aria-selected="${x===d.dia}" data-rdia="${x}"><span>${DSEM_X[wdia(x)].slice(0,3)}</span><b>${ddmm(x)}</b><i>${st==='ok'?'✓ Completo':st==='sem'?'Sem atividade':'Falta preencher'}</i></button>`}).join('')}</div>`;
-    dia=tabs+`<div class="dia-p"><div class="dia-h"><h4>${DSEM_X[w][0].toUpperCase()+DSEM_X[w].slice(1)}, ${fmtD(d.dia)}</h4>${rch('checkbox','d','sem','1','Não houve atividade neste dia',D.sem,'Deslocamento, folga ou outro motivo')}</div>
-      ${D.sem?'':`<div class="atvs">${(D.at||[]).map((a,i)=>ativCard(a,i,D.at.length,d.dia,s)).join('')}</div>
-      ${(D.at||[]).length<MAX_ATIV_DIA?`<button type="button" class="btn add-atv" data-radd="1">+ Adicionar outra atividade neste dia <small>(até ${MAX_ATIV_DIA} por dia)</small></button>`:`<p class="fd-h">Este dia já tem ${MAX_ATIV_DIA} atividades, o máximo por dia.</p>`}`}
+    const tabs=`<div class="dias" role="tablist" aria-label="Dias do atendimento">${dias.map(x=>{const Dx=d.dias[x]||{},st=diaOk(d,x,pf)?(Dx.sem?'sem':'ok'):'pend';return `<button type="button" role="tab" class="dia dia-${st}${x===d.dia?' is-on':''}" aria-selected="${x===d.dia}" data-rdia="${x}"><span>${DSEM_X[wdia(x)].slice(0,3)}</span><b>${ddmm(x)}</b><i>${st==='ok'?'✓ Completo':st==='sem'?'Sem atividade':'Falta preencher'}</i></button>`}).join('')}</div>`;
+    const just=D.sem?`<div class="just">${grupo('Por que não houve atividade?',true,`<div class="chs chs-3">${JUSTIFICATIVAS.map(j=>rch('radio','d','just',j,j,D.just===j)).join('')}</div>`)}
+      ${D.just?fd('rd_justTxt',D.just==='Outro motivo'?'Descreva o motivo':'Observação',D.just==='Outro motivo',`<textarea class="field" id="rd_justTxt" data-a="d" data-f="justTxt" rows="2" placeholder="${D.just==='Outro motivo'?'Conte o que aconteceu.':'Opcional.'}">${esc(D.justTxt||'')}</textarea>`):''}</div>`:'';
+    dia=tabs+`<div class="dia-p"><div class="dia-h"><h4>${DSEM_X[w][0].toUpperCase()+DSEM_X[w].slice(1)}, ${fmtD(d.dia)}</h4>${rch('checkbox','d','sem','1','Não houve atividade neste dia',D.sem,'Deslocamento, cancelamento ou outro motivo')}</div>
+      ${D.sem?just:`<div class="atvs">${(D.at||[]).map((a,i)=>ativCard(a,i,D.at.length,d.dia,s)).join('')}</div>
+      ${(D.at||[]).length&&D.at.every(a=>a.k)?`<button type="button" class="btn add-atv" data-radd="1">+ Adicionar outra atividade neste dia</button>`:''}`}
       <div class="dia-nav">${ix>0?`<button type="button" class="btn" data-rdia="${dias[ix-1]}">‹ Dia anterior</button>`:'<span></span>'}${ix<dias.length-1?`<button type="button" class="btn primary" data-rdia="${dias[ix+1]}">Próximo dia ›</button>`:''}</div></div>`;
   }
   const av=`${grupo('Organização da agenda pelo responsável da demanda',true,`<div class="nota-g" role="radiogroup" aria-label="Nota de 0 a 10">${Array.from({length:11},(_,n)=>`<label class="nt${d.notaOrg===n?' is-on':''}"><input type="radio" name="notaOrg2" data-rk2="notaOrg" value="${n}"${d.notaOrg===n?' checked':''}><span>${n}</span></label>`).join('')}</div><div class="nota-scale"><span>0 · desorganizada</span><span>10 · muito bem organizada</span></div>`)}
-    ${grupo('O roteiro/agenda foi cumprido?',true,`<div class="chs chs-3">${['Sim','Parcialmente','Não'].map(o=>`<label class="ch ch-r${d.roteiro===o?' is-on':''}"><input type="radio" name="roteiro2" data-rk2="roteiro" value="${o}"${d.roteiro===o?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${o}</span></label>`).join('')}</div>`)}
+    ${d.notaOrg==null?'':grupo('O roteiro/agenda foi cumprido?',true,`<div class="chs chs-3">${['Sim','Parcialmente','Não'].map(o=>`<label class="ch ch-r${d.roteiro===o?' is-on':''}"><input type="radio" name="roteiro2" data-rk2="roteiro" value="${o}"${d.roteiro===o?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${o}</span></label>`).join('')}</div>`)}
     ${d.roteiro&&d.roteiro!=='Sim'?fd('r2_rotx','O que não foi cumprido e por quê?',true,`<textarea class="field" id="r2_rotx" data-rk2="roteiroExpl" rows="3">${esc(d.roteiroExpl)}</textarea>`):''}
-    ${fd('r2_sug','Sugestões ou observações para a gestão analisar',false,`<textarea class="field" id="r2_sug" data-rk2="sugestoes" rows="3" placeholder="Opcional">${esc(d.sugestoes)}</textarea>`)}
-    <label class="ch ch-c${d.acaoGestao?' is-on':''}"><input type="checkbox" data-rk2="acaoGestao"${d.acaoGestao?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">Precisa de ação da gestão</span></label>`;
+    ${d.roteiro&&(d.roteiro==='Sim'||d.roteiroExpl.trim())?`${fd('r2_sug','Sugestões ou observações para a gestão analisar',false,`<textarea class="field" id="r2_sug" data-rk2="sugestoes" rows="3" placeholder="Opcional">${esc(d.sugestoes)}</textarea>`)}
+    <label class="ch ch-c${d.acaoGestao?' is-on':''}"><input type="checkbox" data-rk2="acaoGestao"${d.acaoGestao?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">Precisa de ação da gestão</span></label>`:''}`;
   const html=`<div class="head"><div class="grow"><h2>Relatório de atendimento</h2><div class="chips"><span class="chip">${esc(s.codigo||'')}</span><span class="chip dot ${stCls(etapa(s))}">${etapa(s)}</span></div></div><button class="x" type="button" data-act="fechar" aria-label="Fechar">×</button></div>
    <div class="prefill"><div><span>Técnico</span>${esc(tecNome(s.agendamento?.tecnicoId))}</div><div><span>Regional</span>${esc(s.regional)}</div><div><span>Distrital</span>${esc(s.distrital||'—')}</div><div><span>Solicitante</span>${esc(s.gerenteNome)}</div><div><span>Demanda</span>${esc(s.tipo)}</div></div>
    <form class="nv nv-rel" id="frel2" novalidate><div class="nv-grid"><div class="nv-main">
-    ${sec(1,'per','Período realizado','Confirme o primeiro e o último dia do atendimento.',per,false)}
-    ${sec(2,'dia','Atividades por dia','Preencha cada dia: até 3 atividades por dia. Os dados do cliente vêm automaticamente.',dia,!okPer)}
-    ${sec(3,'av','Avaliação do atendimento','Como foi a organização e o que a gestão precisa saber.',av,!okDias)}
+    ${sec(1,'per','Período','Confirme o primeiro e o último dia do atendimento.',per,false)}
+    ${sec(2,'dia','Atividades por dia','Preencha cada dia de atendimento, sendo possível adicionar mais de uma atividade por dia.',dia,!okPer)}
+    ${sec(3,'cus','Custos da viagem','Passagem aérea, aluguel de carro e o total lançado no Expensify.',okDias?custosBody(d,s):'',!okDias)}
+    ${sec(4,'av','Avaliação do atendimento','Como foi a organização e o que a gestão precisa saber.',av,!okCus)}
    </div>${resumoRel(d,s)}</div></form>`;
   const sh=$('.sheet');const top=sh?sh.scrollTop:0;
   sheet(html);const ns=$('.sheet');if(ns){ns.classList.add('sheet-rel');ns.scrollTop=top}
   S._relSig=relSig();
 }
-function relRe(){const ae=document.activeElement,id=ae&&ae.id;drawRel2();if(id){const el=document.getElementById(id);if(el&&!/checkbox|radio/.test(el.type))el.focus()}}
-const relSig=()=>{const d=S.relDraft,s=byId(S.sol,S.relId);if(!d||!s)return'';const pf=perfisSol(s),f=faltasRel(d,s);return [f.some(x=>x[0]==='per'),f.some(x=>x[0]==='dia'),diasDoPeriodo(d.inicio,d.fim).map(x=>diaOk(d,x,pf)?1:0).join(''),((d.dias[d.dia]||{}).at||[]).map(a=>faltasAtiv(a,pf).length?0:1).join('')].join('|')};
+function relRe(){const ae=document.activeElement,id=ae&&ae.id,pos=ae&&ae.selectionStart;drawRel2();if(id){const el=document.getElementById(id);if(el&&!/checkbox|radio/.test(el.type)){el.focus();try{if(pos!=null)el.setSelectionRange(pos,pos)}catch(_){}}}}
+/* assinatura do que muda a tela: campos que abrem o próximo passo */
+const relSig=()=>{const d=S.relDraft,s=byId(S.sol,S.relId);if(!d||!s)return'';const pf=perfisSol(s),f=faltasRel(d,s);const D=d.dias[d.dia]||{};
+  return [f.map(x=>x[0]+':'+x[1]).join('/'),diasDoPeriodo(d.inicio,d.fim).map(x=>diaOk(d,x,pf)?1:0).join(''),(D.at||[]).map(a=>camposAtiv(a).map(c=>faltaCampo(a,c,pf).length?0:1).join('')).join(','),D.just||'',d.custos?.aereo||'',totalCustos(d,s)>0?1:0].join('|')};
 const relRes=()=>{const r=$('#frel2 .rs');if(r)r.outerHTML=resumoRel(S.relDraft,byId(S.sol,S.relId))};
+const relTalvez=()=>{if(S._relSig!==relSig())return setTimeout(relRe,0);relRes();const t=$('#frel2 .cus-tot b'),s=byId(S.sol,S.relId);if(t&&s)t.textContent=fmtBRL(totalCustos(S.relDraft,s))};
 document.addEventListener('input',e=>{
   const t=e.target,d=S.relDraft;if(!d||!t.closest||!t.closest('#frel2'))return;
   if(t.matches('.cb-in'))return;
-  if(t.dataset.a!=null&&t.dataset.a!=='d'&&!/checkbox|radio/.test(t.type)){relSet(+t.dataset.a,t.dataset.f,t.value);return}
-  if(t.dataset.rk2&&t.tagName==='TEXTAREA'){d[t.dataset.rk2]=t.value;return}
+  if(t.dataset.a==='d'&&t.dataset.f==='justTxt'){d.dias[d.dia].justTxt=t.value;return relTalvez()}
+  if(t.dataset.a!=null&&t.dataset.a!=='d'&&!/checkbox|radio/.test(t.type)){let v=t.value;if(['vacas','pessoas'].includes(t.dataset.f)){const c=v.replace(/\D/g,'');if(c!==v){const p=t.selectionStart-(v.length-c.length);t.value=c;try{t.setSelectionRange(p,p)}catch(_){}v=c}}relSet(+t.dataset.a,t.dataset.f,v);return relTalvez()}
+  if(t.dataset.rc&&t.type!=='radio'){const c=d.custos,k=t.dataset.rc;if(k.startsWith('exp_')){c.exp=c.exp||{};c.exp[k.slice(4)]=t.value}else c[k]=t.value;return relTalvez()}
+  if(t.dataset.rk2&&t.tagName==='TEXTAREA'){d[t.dataset.rk2]=t.value;return relTalvez()}
 });
 document.addEventListener('change',e=>{
   const t=e.target,d=S.relDraft;if(!d||!t.closest||!t.closest('#frel2'))return;
   if(t.matches('.cb-in'))return;
   if(t.dataset.a==='d'&&t.dataset.f==='sem'){const D=d.dias[d.dia];D.sem=t.checked;if(!D.sem&&!D.at.length)D.at.push(novaAtiv(d._pre));return relRe()}
+  if(t.dataset.a==='d'&&t.dataset.f==='just'){d.dias[d.dia].just=t.checked?t.value:'';return relRe()}
+  if(t.dataset.a==='d')return;
+  if(t.dataset.rc){if(t.dataset.rc==='aluguel'){d.custos.aluguel=t.value;if(t.value==='Não')d.custos.aluguelVal='';return relRe()}if(t.dataset.rc==='aereo'){d.custos.aereo=t.value;if(t.value==='Não')d.custos.passagem='';return relRe()}return relTalvez()}
   if(t.dataset.a!=null){const i=+t.dataset.a,f=t.dataset.f,a=d.dias[d.dia].at[i];
     if(t.type==='checkbox'){const l=a[f]=a[f]||[];if(t.checked){if(!l.includes(t.value))l.push(t.value)}else a[f]=l.filter(x=>x!==t.value);if(f==='tl'&&!a.tl.includes('gen'))a.genOpc='';if(f==='tl'&&!a.tl.includes('sw'))a.swOpc=[];return relRe()}
-    if(t.type==='radio'){const v=t.checked?t.value:'';
-      if(f==='k'&&v!==a.k){const keep={nome:a.nome,codigo:a.codigo,cidade:a.cidade,prog:a.prog};Object.assign(a,novaAtiv(v==='acw'?{}:temasSel(byId(S.sol,S.relId).temas)),{k:v},['at','acw','dc'].includes(v)?keep:{});if(v==='acw'&&keep.nome&&!S.clientes.some(x=>x.n===keep.nome))a.nome=''}
-      else if(f==='cli'&&v!==a.cli){a.cli=v;a.nome='';a.codigo='';a.prog='';a.cidade='';a.vacas='';a.contato=''}
+    if(t.type==='radio'){const v=t.checked?t.value:'',s=byId(S.sol,S.relId);
+      if(f==='k'&&v!==a.k){const keep={nome:a.nome,codigo:a.codigo,cidade:a.cidade,prog:a.prog,cli:a.cli,extras:a.extras};const m=solDem(s,v)||{};
+        Object.assign(a,novaAtiv(Object.assign(v==='acw'?{}:temasSel(s.temas),{modo:m.modo||'',ambito:m.ambito||'',pais:m.pais||''})),{k:v},['at','acw','dc'].includes(v)?keep:{});
+        if(v==='acw'){a.cli='Cliente';if(keep.nome&&!S.clientes.some(x=>x.n===keep.nome)){a.nome='';a.cidade=''}}}
+      else if(f==='cli'&&v!==a.cli){a.cli=v;a.nome='';a.codigo='';a.prog='';a.cidade='';a.vacas='';a.contato='';a.extras=[];a.extNao=[];a._cidHint=''}
+      else if(f==='ambito'&&v!==a.ambito){a.ambito=v;a.pais='';a.cidade='';a._cidHint=''}
+      else if(f==='modo'&&v!==a.modo){a.modo=v;if(a.k==='pal'&&v==='On-line'){a.cidade=''}}
       else a[f]=v;return relRe()}
-    relSet(i,f,t.value);if(S._relSig!==relSig())return setTimeout(relRe,0);return relRes()}
+    relSet(i,f,t.value);return relTalvez()}
   if(t.dataset.rk2){const k=t.dataset.rk2;
     if(k==='inicio'||k==='fim'){d[k]=t.value;diasDoPeriodo(d.inicio,d.fim).forEach(x=>{if(!d.dias[x])d.dias[x]={sem:false,at:[novaAtiv(d._pre)]}});return relRe()}
     if(k==='notaOrg'){d.notaOrg=t.checked?+t.value:null;return relRe()}
     if(k==='roteiro'){d.roteiro=t.checked?t.value:'';return relRe()}
     if(k==='acaoGestao'){d.acaoGestao=t.checked;return relRe()}
-    d[k]=t.value;if(S._relSig!==relSig())return setTimeout(relRe,0);return relRes()}
+    d[k]=t.value;return relTalvez()}
 });
+document.addEventListener('focusout',e=>{const t=e.target;if(!S.relDraft||!t.closest||!t.closest('#frel2')||!t.dataset||!t.dataset.rc||t.type==='radio')return;const n=lerBRL(t.value);if(n!=null&&t.value.trim()){const v=n.toLocaleString('pt-BR',{minimumFractionDigits:2,maximumFractionDigits:2});if(v!==t.value){t.value=v;const c=S.relDraft.custos,k=t.dataset.rc;if(k.startsWith('exp_'))c.exp[k.slice(4)]=v;else c[k]=v}}});
 document.addEventListener('click',e=>{
   const d=S.relDraft;if(!d||!e.target.closest||!e.target.closest('#frel2'))return;
   const dia=e.target.closest('[data-rdia]');if(dia){d.dia=dia.dataset.rdia;drawRel2();const p=$('#rst-dia');if(p)p.scrollIntoView({block:'start'});return}
-  if(e.target.closest('[data-radd]')){const D=d.dias[d.dia];if(D.at.length<MAX_ATIV_DIA)D.at.push(novaAtiv(d._pre));drawRel2();return}
-  const del=e.target.closest('[data-rdel]');if(del){d.dias[d.dia].at.splice(+del.dataset.rdel,1);drawRel2()}
+  if(e.target.closest('[data-radd]')){const D=d.dias[d.dia];D.at.push(novaAtiv(d._pre));drawRel2();return}
+  const del=e.target.closest('[data-rdel]');if(del){d.dias[d.dia].at.splice(+del.dataset.rdel,1);drawRel2();return}
+  const ad=e.target.closest('[data-rext]');if(ad){const a=d.dias[d.dia].at[+ad.dataset.rext];if(!a.extras.includes(ad.dataset.n))a.extras.push(ad.dataset.n);drawRel2();return}
+  const no=e.target.closest('[data-rextno]');if(no){const a=d.dias[d.dia].at[+no.dataset.rextno];a.extNao.push(no.dataset.n);drawRel2();return}
+  const rx=e.target.closest('[data-rextx]');if(rx){const[i,j]=rx.dataset.rextx.split('|').map(Number);d.dias[d.dia].at[i].extras.splice(j,1);drawRel2()}
 });
 document.addEventListener('submit',async e=>{
   if(e.target.id!=='frel2')return;e.preventDefault();e.stopImmediatePropagation();
@@ -3909,28 +4055,32 @@ document.addEventListener('submit',async e=>{
   if(fal.length){relRes();const e2=$('#rerr2');e2.textContent='Complete os itens da lista para enviar.';e2.hidden=false;
     const f0=fal[0];if(f0[0]==='dia'&&f0[2]&&f0[2]!==d.dia){d.dia=f0[2];drawRel2()}const alvo=$('#rst-'+f0[0]);if(alvo)alvo.scrollIntoView({block:'start',behavior:'smooth'});return}
   const dias=diasDoPeriodo(d.inicio,d.fim);
-  const limpa=a=>{const u=USA[a.k],o={k:a.k,atividade:REL_ROT[a.k]};
-    if(u.includes('modo'))o.modo=a.modo;if(u.includes('titulo'))o.titulo=a.titulo.trim();if(u.includes('evNome'))o.evNome=a.evNome.trim();
-    if(u.includes('cliente')||u.includes('clienteAlta')||u.includes('faturamento')){o.cli=a.k==='acw'||a.k==='dc'?(a.k==='dc'&&!S.clientes.some(x=>x.n===a.nome)?'Prospecto':'Cliente'):a.cli;o.nome=a.nome.trim();if(a.codigo)o.codigo=a.codigo;o.prog=a.cli==='Prospecto'?'':progDe(a.nome);if(a.contato)o.contato=a.contato.trim()}
-    if(u.includes('fazenda'))o.fazenda=a.fazenda.trim();
-    if(a.cidade&&(u.some(x=>/cidade|cliente|clienteAlta/.test(x))))o.cidade=a.cidade;
-    if(u.includes('publico'))o.publico=a.publico;if(u.includes('pessoas'))o.pessoas=+a.pessoas||0;
-    o.focos=u.includes('focos')||a.k==='acw'?focosDe(a,pf):[];
-    if(u.includes('vacas')&&a.vacas!=='')o.vacas=+a.vacas;if(u.includes('nota'))o.nota=a.nota.trim();return o};
-  const diasOut=dias.map(x=>{const D=d.dias[x]||{};return D.sem?{data:x,sem:true,atividades:[]}:{data:x,atividades:(D.at||[]).map(limpa)}});
+  const limpa=a=>{const o={k:a.k,atividade:REL_ROT[a.k]},cs=camposAtiv(a);
+    if(cs.includes('modo'))o.modo=a.modo;if(cs.includes('titulo'))o.titulo=a.titulo.trim();if(cs.includes('evNome'))o.evNome=a.evNome.trim();
+    if(cs.includes('ambito'))o.ambito=a.ambito;if(cs.includes('pais'))o.pais=a.pais;
+    if(cs.includes('nome')){o.cli=a.k==='acw'?'Cliente':a.cli;o.nome=a.nome.trim();if(a.codigo)o.codigo=a.codigo;o.prog=o.cli==='Prospecto'?'':progDe(a.nome);if(a.contato&&o.cli==='Prospecto')o.contato=a.contato.trim();if(o.cli!=='Prospecto'&&a.extras.length)o.extras=a.extras.slice()}
+    if(cs.includes('fazenda'))o.fazenda=a.fazenda.trim();
+    if(cs.includes('cidade')&&a.cidade)o.cidade=a.cidade.trim();
+    if(cs.includes('publico'))o.publico=a.publico.slice();if(cs.includes('pessoas'))o.pessoas=+a.pessoas||0;
+    o.focos=cs.includes('focos')||a.k==='acw'?focosDe(a,pf):[];
+    if(cs.includes('vacas')&&a.vacas!=='')o.vacas=+a.vacas;if(cs.includes('nota'))o.nota=a.nota.trim();return o};
+  const diasOut=dias.map(x=>{const D=d.dias[x]||{};return D.sem?{data:x,sem:true,atividades:[],justificativa:D.just,...(String(D.justTxt||'').trim()?{justTxt:D.justTxt.trim()}:{})}:{data:x,atividades:(D.at||[]).map(limpa)}});
   const todas=diasOut.flatMap(D=>D.atividades.map(a=>({...a,data:D.data})));
   /* compatível com os indicadores: clientes, atividades e público */
   const cmap=new Map();
-  todas.filter(a=>['at','acw','dc'].includes(a.k)&&a.nome).forEach(a=>{const key=a.codigo||'n:'+normKey(a.nome);
+  todas.filter(a=>['at','acw','dc'].includes(a.k)&&a.nome).flatMap(a=>[a,...(a.extras||[]).map(n=>{const x=S.clientes.find(y=>y.n===n);return{...a,nome:n,codigo:x?.c||'',prog:progDe(n),extraDe:a.nome}})]).forEach(a=>{const key=a.codigo||'n:'+normKey(a.nome);
     const tipo=a.cli==='Prospecto'?'Prospecto':a.prog==='Alta CRIA'?'Cliente Alta CRIA':a.prog==='Alta Integra'?'Cliente Alta Integra':'Cliente Alta';
-    const c=cmap.get(key)||{tipo,nome:a.nome,...(a.codigo?{codigo:a.codigo}:{}),...(a.contato?{contato:a.contato}:{}),cidade:a.cidade||'',foco:'',focos:[],nota:'',datas:[],atividades:[],faturamento:null};
-    a.focos.forEach(x=>{if(!c.focos.includes(x))c.focos.push(x)});c.foco=c.focos[0]||'';if(a.nota)c.nota=c.nota?c.nota+'\n'+a.nota:a.nota;if(!c.datas.includes(a.data))c.datas.push(a.data);if(!c.atividades.includes(a.atividade))c.atividades.push(a.atividade);if(a.vacas!=null)c.vacas=a.vacas;if(a.modo)c.modo=a.modo;cmap.set(key,c)});
+    const c=cmap.get(key)||{tipo,nome:a.nome,...(a.codigo?{codigo:a.codigo}:{}),...(a.contato?{contato:a.contato}:{}),...(a.extraDe?{mesmoClienteDe:a.extraDe}:{}),cidade:a.cidade||'',foco:'',focos:[],nota:'',datas:[],atividades:[],faturamento:null};
+    a.focos.forEach(x=>{if(!c.focos.includes(x))c.focos.push(x)});c.foco=c.focos[0]||'';if(a.nota&&!a.extraDe)c.nota=c.nota?c.nota+'\n'+a.nota:a.nota;if(!c.datas.includes(a.data))c.datas.push(a.data);if(!c.atividades.includes(a.atividade))c.atividades.push(a.atividade);if(a.vacas!=null&&!a.extraDe)c.vacas=a.vacas;if(a.modo)c.modo=a.modo;cmap.set(key,c)});
   const old=new Map((s.relatorio?.clientes||[]).map(c=>[c.codigo||'n:'+normKey(c.nome),c]));
   const clientes=[...cmap.entries()].map(([k,c])=>{const o=old.get(k);return o?{...c,...(o.situacao?{situacao:o.situacao}:{}),...(o.fatDepois!=null?{fatDepois:o.fatDepois,fatDepoisEm:o.fatDepoisEm||null}:{}),faturamento:o.faturamento??null}:c});
   const n=k=>todas.filter(a=>k.includes(a.k)).length,soma=k=>todas.filter(a=>k.includes(a.k)).reduce((t,a)=>t+(a.pessoas||0),0);
+  const c=d.custos||{},ws=semanasDe(d.inicio,d.fim);
+  const custos=soOnline(s)?null:{aereo:c.aereo,...(c.aereo==='Sim'?{passagem:lerBRL(c.passagem)||0}:{}),aluguel:{tipo:c.aluguel,...(c.aluguel!=='Não'?{valor:lerBRL(c.aluguelVal)||0}:{})},expensify:ws.map(w=>({semana:w,valor:lerBRL((c.exp||{})[w])||0})),total:totalCustos(d,s)};
   const rel={v:2,inicio:d.inicio,fim:d.fim,dias:diasOut,clientes,
     ativ:{treinEquipe:n(['trein']),palestras:n(['pal']),coops:0,eventos:n(['ev','dc','expo','julg'])},
-    pub:{treinEquipe:soma(['trein']),palestras:soma(['pal']),eventos:soma(['ev','dc','expo'])},
+    pub:{treinEquipe:soma(['trein']),palestras:soma(['pal']),eventos:0},
+    ...(custos?{custos}:{}),
     notaOrg:d.notaOrg,roteiro:d.roteiro,roteiroExpl:d.roteiro==='Sim'?'':d.roteiroExpl.trim(),sugestoes:d.sugestoes.trim(),acaoGestao:d.acaoGestao,
     enviadoEm:s.relatorio?.enviadoEm||Date.now(),atualizadoEm:Date.now()};
   if(s.relatorio?.acaoVista&&d.acaoGestao)rel.acaoVista=s.relatorio?.acaoVista;
@@ -3940,9 +4090,9 @@ document.addEventListener('submit',async e=>{
     await S.db.collection(P_SOL).doc(S.relId).update({status:'Concluída',relatorio:rel,atualizadoEm:Date.now()});
     const tec=s.agendamento?.tecnicoId||'';
     for(const a of todas.filter(a=>['at','acw','dc'].includes(a.k)&&a.nome)){
-      if(a.cli==='Prospecto'&&!(S.prosp||[]).some(p=>normKey(p.nome)===normKey(a.nome))){try{await S.db.collection('prospectos').add({nome:a.nome,cidade:a.cidade||'',contato:a.contato||'',regional:s.regional,distrital:s.distrital||'',tecnicoId:tec,solId:s.id,criadoEm:Date.now(),criadoPor:S.uid||null});S.prosp=[...(S.prosp||[]),{nome:a.nome}]}catch(_){}}
+      if(a.cli==='Prospecto'&&!(S.prosp||[]).some(p=>normKey(p.nome)===normKey(a.nome))){try{await S.db.collection('prospectos').add({nome:a.nome,cidade:a.cidade||'',contato:a.contato||'',regional:s.regional,distrital:s.distrital||'',tecnicoId:tec,solId:s.id,origem:REL_ROT[a.k],criadoEm:Date.now(),criadoPor:S.uid||null});S.prosp=[...(S.prosp||[]),{nome:a.nome}]}catch(_){}}
       const fid=fichaId(a);if(!fid)continue;const fi=(S.fichas||{})[fid]||{};
-      const nf={nome:a.nome,...(a.codigo?{codigo:a.codigo}:{}),cidade:a.cidade||fi.cidade||'',tipo:a.cli==='Prospecto'?'Prospecto':'Cliente',atualizadoEm:Date.now()};
+      const nf={nome:a.nome,...(a.codigo?{codigo:a.codigo}:{}),cidade:a.cidade||fi.cidade||'',tipo:a.cli==='Prospecto'?'Prospecto':'Cliente',...(a.extras&&a.extras.length?{outrosNomes:[...new Set([...(fi.outrosNomes||[]),...a.extras])]}:{}),atualizadoEm:Date.now()};
       if(a.vacas!=null&&(!fi.vacas||fi.vacas.em<=rel.fim)){nf.vacas={n:a.vacas,em:a.data,tec,sol:s.id};nf.historicoVacas=[...(fi.historicoVacas||[]).filter(h=>h.sol!==s.id),{n:a.vacas,em:a.data,tec,sol:s.id}].slice(-30)}
       try{await S.db.collection('fichas').doc(fid).set({...fi,...nf});if(S.fichas)S.fichas[fid]={...fi,...nf}}catch(_){}
     }
@@ -3953,10 +4103,21 @@ document.addEventListener('submit',async e=>{
 /* detalhe do relatório (v2) */
 function relResumo(s){
   const r=s.relatorio;if(!r||r.v!==2)return relResumoV1(s);
-  const lin=a=>{const p=[];if(a.modo)p.push(a.modo);if(a.titulo)p.push('“'+a.titulo+'”');if(a.evNome)p.push(a.evNome);if(a.nome)p.push(a.nome+(a.prog&&a.prog!=='Cliente Alta'?' ('+a.prog+')':a.cli==='Prospecto'?' (prospecto)':''));if(a.fazenda)p.push('Fazenda '+a.fazenda);if(a.cidade)p.push(a.cidade);if(a.publico)p.push('Público: '+a.publico);if(a.pessoas!=null&&a.pessoas!=='')p.push(a.pessoas+' pessoas');if(a.vacas!=null)p.push(a.vacas+' vacas em lactação');if((a.focos||[]).length)p.push('Foco: '+a.focos.join(', '));return p.map(esc).join(' · ')};
-  return `<h3>Relatório de atendimento</h3><dl class="dl"><dt>Período realizado</dt><dd>${fmtD(r.inicio)}${r.fim&&r.fim!==r.inicio?' a '+fmtD(r.fim):''}</dd><dt>Enviado em</dt><dd>${fmtTs(r.enviadoEm)}</dd></dl>
-   <div class="rel-dias">${(r.dias||[]).map(D=>`<div class="rel-dia"><b>${DSEM_X[wdia(D.data)].replace('-feira','')} ${ddmm(D.data)}</b>${D.sem?'<p class="muted">Sem atividade</p>':`<ol>${D.atividades.map(a=>`<li><b>${esc(a.atividade)}</b> — ${lin(a)}${a.nota?`<br><span class="muted">${esc(a.nota)}</span>`:''}</li>`).join('')}</ol>`}</div>`).join('')}</div>
-   <dl class="dl"><dt>Organização da agenda</dt><dd class="num">${r.notaOrg??'—'} / 10</dd><dt>Roteiro cumprido</dt><dd>${esc(r.roteiro)}${r.roteiroExpl?' — '+esc(r.roteiroExpl):''}</dd>${r.sugestoes?`<dt>Sugestões</dt><dd>${esc(r.sugestoes)}</dd>`:''}${r.acaoGestao?`<dt>Ação da gestão</dt><dd>${r.acaoVista?'Tratada':'Solicitada pelo técnico'}</dd>`:''}</dl>`;
+  const lin=a=>{const p=[];if(a.modo)p.push(a.modo);if(a.titulo)p.push('“'+a.titulo+'”');if(a.evNome)p.push(a.evNome);if(a.fazenda)p.push(/^fazenda\b/i.test(a.fazenda)?a.fazenda:'Fazenda '+a.fazenda);if(a.nome)p.push(a.nome+(a.prog&&a.prog!=='Cliente Alta'?' ('+a.prog+')':a.cli==='Prospecto'?' (prospecto)':''));if((a.extras||[]).length)p.push('também faturado como '+a.extras.join(', '));if(a.cidade)p.push(a.cidade+(a.pais?', '+a.pais:''));else if(a.pais)p.push(a.pais);const pub=arr(a.publico);if(pub.length)p.push('Público: '+pub.join(', '));if(a.pessoas!=null&&a.pessoas!==''&&['trein','pal'].includes(a.k))p.push(a.pessoas+(a.k==='trein'?' pessoas treinadas':' ouvintes'));if(a.vacas!=null)p.push(a.vacas+' vacas em lactação');if((a.focos||[]).length)p.push('Foco: '+a.focos.join(', '));return p.map(esc).join(' · ')};
+  const c=r.custos,verCus=c&&S.area!=='rep';
+  return `<h3>Relatório de atendimento</h3><dl class="dl"><dt>Período</dt><dd>${fmtD(r.inicio)}${r.fim&&r.fim!==r.inicio?' a '+fmtD(r.fim):''}</dd><dt>Enviado em</dt><dd>${fmtTs(r.enviadoEm)}</dd></dl>
+   <div class="rel-dias">${(r.dias||[]).map(D=>`<div class="rel-dia"><b>${DSEM_X[wdia(D.data)].replace('-feira','')} ${ddmm(D.data)}</b>${D.sem?`<p class="muted">Sem atividade${D.justificativa?' — '+esc(D.justificativa):''}${D.justTxt?': '+esc(D.justTxt):''}</p>`:`<ol>${D.atividades.map(a=>`<li><b>${esc(a.atividade)}</b> — ${lin(a)}${a.nota?`<br><span class="muted">${esc(a.nota)}</span>`:''}</li>`).join('')}</ol>`}</div>`).join('')}</div>
+   ${verCus?`<dl class="dl dl-sep"><dt>Custos da viagem</dt><dd class="num"><b>${fmtBRL(c.total)}</b></dd><dt>Passagem aérea</dt><dd>${c.passagem!=null?`<span class="num">${fmtBRL(c.passagem)}</span>`:'Não houve'}</dd><dt>Aluguel de carro</dt><dd>${c.aluguel?.tipo==='Não'||!c.aluguel?'Não houve':`${c.aluguel.tipo==='Completo'?'Percurso completo':'Parte do percurso'} · <span class="num">${fmtBRL(c.aluguel.valor)}</span>`}</dd>${(c.expensify||[]).map(e=>`<dt>Expensify · semana de ${ddmm(e.semana)}</dt><dd class="num">${fmtBRL(e.valor)}</dd>`).join('')}${c.outros?`<dt>Outros custos</dt><dd>${esc(c.outros.descricao)} · <span class="num">${fmtBRL(c.outros.valor)}</span></dd>`:''}</dl>`:''}
+   <dl class="dl dl-sep"><dt>Organização da agenda</dt><dd class="num">${r.notaOrg??'—'} / 10</dd><dt>Roteiro cumprido</dt><dd>${esc(r.roteiro)}${r.roteiroExpl?' — '+esc(r.roteiroExpl):''}</dd>${r.sugestoes?`<dt>Sugestões</dt><dd>${esc(r.sugestoes)}</dd>`:''}${r.acaoGestao?`<dt>Ação da gestão</dt><dd>${r.acaoVista?'Tratada':'Solicitada pelo técnico'}</dd>`:''}</dl>`;
+}
+
+/* cidade da planilha de vendas → "Cidade/UF" no padrão do IBGE */
+function fmtCidUF(c,uf){
+  c=String(c??'').trim();uf=String(uf??'').trim().toUpperCase();if(!c)return'';
+  const m=/^(.*?)\s*[\/\-–,]\s*([A-Za-z]{2})$/.exec(c);if(m&&(!uf||m[2].toUpperCase()===uf)){c=m[1].trim();uf=m[2].toUpperCase()}
+  if(S.cidades&&!S._cidIx){S._cidIx=new Map();S._cidNm=new Map();S.cidades.forEach(o=>{const[nm,u]=o.v.split('/');S._cidIx.set(norm(nm)+'/'+u,o.v);const k=norm(nm);S._cidNm.set(k,[...(S._cidNm.get(k)||[]),o.v])})}
+  if(/^[A-Z]{2}$/.test(uf)){const h=S._cidIx&&S._cidIx.get(norm(c)+'/'+uf);if(h)return h;return c.toLowerCase().replace(/(^|[\s-])(\S)/g,(x,b,d)=>b+d.toUpperCase()).replace(/ (Da|De|Do|Das|Dos|E) /g,x=>x.toLowerCase())+'/'+uf}
+  const l=S._cidNm&&S._cidNm.get(norm(c));return l&&l.length===1?l[0]:'';
 }
 
 

@@ -3241,6 +3241,10 @@ function rlista(){
   const dist=papelPlat()==='distrital',rs=S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais();
   if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}
   S.f.q='';
+  const comInd=true,sub=comInd&&S.sub.rlista==='ind'?'ind':'acomp';
+  const cab=`<div class="bar"><h2>Minhas solicitações</h2>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:""}</div>${comInd?subnav('rlista',[['acomp','Acompanhamento'],['ind','Indicadores']]).replace(`data-sub="rlista:${sub}" aria-selected="false"`,`data-sub="rlista:${sub}" aria-selected="true"`):''}`;
+  if(sub==='ind'){const regs=S.gestor?sortN(S.reg).map(r=>r.nome):dist?rs:(()=>{const has=v=>String(v||'').toLowerCase().split(/[\s,;\/]+/).includes(em);const l=S.reg.filter(r=>has(r.email)).map(r=>r.nome);if(!l.length&&S.perfil?.regional)l.push(S.perfil.regional);return [...new Set(l)]})();
+    return cab+`<p class="fd-h ind-esc">${S.gestor?'Todas as regionais.':(regs.length===1?`Indicadores da regional ${esc(regs[0])}.`:!regs.length?'Indicadores das suas solicitações.':`Indicadores das ${regs.length} regionais do seu distrito.`)} As metas são as mesmas da gestão.</p>`+gsolInd({rep:true,base:S.gestor?S.sol:S.sol.filter(s=>regs.includes(s.regional)||own(s)),regs})}
   let base=S.gestor?S.sol:S.f.rtodas?S.sol.filter(s=>rs.includes(s.regional)||own(s)):S.sol.filter(own);
   if(S.f.rreg)base=base.filter(s=>s.regional===S.f.rreg);
   if(S.f.rtec)base=base.filter(s=>(s.agendamento?.tecnicoId||s.tecPref||(s.tecPrefs||[])[0])===S.f.rtec||(!s.agendamento&&(s.tecPrefs||[]).includes(S.f.rtec)));
@@ -3255,7 +3259,7 @@ function rlista(){
   const fReg=(S.gestor||rs.length>1)&&(S.gestor||S.f.rtodas)?cb('cbRRegs',{kind:'rregs',value:S.f.rreg||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rreg=v;render()}}):'';
   const fTec=cb('cbRTec',{kind:'tec',value:S.f.rtec?tecNome(S.f.rtec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.rtec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}});
   const fTema=cb('cbRTema',{kind:'tema',value:S.f.rtema||'',allLabel:'Todos os temas',placeholder:'Temas · procurar…',onPick:v=>{S.f.rtema=v;render()}});
-  return `<div class="bar"><h2>Minhas solicitações</h2>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:""}</div>
+  return `${cab}
   ${escopo?`<div class="filters">${escopo}</div>`:''}
   <div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
   <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-rlimpar="1">✕ Limpar filtros</button>':''}</div>
@@ -3311,10 +3315,10 @@ function kpisSol(lAll,r){
   return{rec,dec,ag,naoAg,canc,aguard,resp,ate7,urg,urgOk,tp,tpOk,reag,realiz,relNoPrazo,relAtras,med,
     tAg:pctN(ag.length,dec.length),t7:pctN(ate7,resp.length),tUrg:pctN(urgOk,urg.length),tTp:pctN(tpOk,tp.length),tReag:pctN(reag.length,ag.length),tRel:pctN(relNoPrazo,realiz.length),sol,solOk,tSol:pctN(solOk,sol.length),tCanc:pctN(canc.length,rec.length)};
 }
-function gsolInd(){
-  S.f.iper=S.f.iper||'mes';S.f.iref=S.f.iref||hoje().slice(0,8)+'01';
+function gsolInd(o){
+  o=o||{};S.f.iper=S.f.iper||'mes';S.f.iref=S.f.iref||hoje().slice(0,8)+'01';
   const C=Object.assign({metaUrg:85,metaTecPref:80,metaReag:10},cfg());
-  const lAll=filtroGest(S.sol),r=iRange(S.f.iper,S.f.iref),rp=iRange(S.f.iper,iShift(S.f.iper,S.f.iref,-1)),ry=anoAntes(r);
+  const lAll=o.rep?o.base.filter(s=>(!S.f.rireg||s.regional===S.f.rireg)&&(!S.f.ritec||(s.agendamento?.tecnicoId||s.tecPref)===S.f.ritec)):filtroGest(S.sol),r=iRange(S.f.iper,S.f.iref),rp=iRange(S.f.iper,iShift(S.f.iper,S.f.iref,-1)),ry=anoAntes(r);
   const K=kpisSol(lAll,r),P=kpisSol(lAll,rp),Y=kpisSol(lAll,{...ry});
   const futuro=r.ini>hoje();
   const dlt=(a,b,pp,modo)=>{if(a==null||b==null)return'<span class="kd kd-0">sem base</span>';const d=pp?a-b:b?Math.round((a-b)/b*100):null;if(d==null)return'<span class="kd kd-0">sem base</span>';const bom=modo==='neutro'?null:modo==='menor'?d<0:d>0;return `<span class="kd ${d===0||bom==null?'kd-n':bom?'kd-up':'kd-dn'}" title="${pp===1?'diferença em pontos percentuais':pp===2?'diferença em dias':'variação percentual'}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}${pp?(pp===2?' d':' p.p.'):'%'}</span>`};
@@ -3353,8 +3357,8 @@ function gsolInd(){
    <section class="panel"><h3>Solicitações por mês<span class="hint">últimos 12 meses · em destaque o período</span></h3>${saz}</section>
    <div class="grid2"><section class="panel"><h3>Por tipo de demanda<span class="hint">${K.rec.length} solicitações</span></h3>${barras(tipos,K.rec.length)}</section>
    <section class="panel"><h3>Por tema<span class="hint">uma solicitação pode ter mais de um tema</span></h3>${barras(temas,K.rec.length)}</section></div>
-   <section class="panel"><h3>Por distrital</h3><p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>${tabReg('distrital','Distrital')}</section>
-   <section class="panel"><h3>Por regional</h3>${tabReg('regional','Regional')}</section>`;
+   ${o.rep?'':`<section class="panel"><h3>Por distrital</h3><p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>${tabReg('distrital','Distrital')}</section>
+`}<section class="panel"><h3>Por regional</h3>${o.rep?'<p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>':''}${tabReg('regional','Regional')}</section>`;
   /* 2 · destino */
   const tot=K.rec.length,seg=(n,c,l)=>n?`<i class="${c}" style="flex:${n}" title="${l}: ${n}"></i>`:'';
   const sec2=`<h3 class="sec" id="sec-dest">Destino dos pedidos: quanto a equipe conseguiu absorver</h3>
@@ -3375,10 +3379,10 @@ function gsolInd(){
    <section class="panel"><h3>Relatórios<span class="hint">atendimentos realizados no período · prazo de ${C.prazoRel} dias</span></h3>${barras([['Entregues no prazo',K.relNoPrazo],['Entregues fora do prazo',K.realiz.filter(s=>s.relatorio?.enviadoEm).length-K.relNoPrazo],['Pendentes em atraso',K.relAtras.length]],K.realiz.length)}</section>`;
   const nav=`<div class="ip"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.map(([k,t])=>`<button type="button" data-iper="${k}" aria-pressed="${S.f.iper===k}">${t}</button>`).join('')}</div>
     <div class="ip-n"><button type="button" class="btn small" data-inav="-1" aria-label="Período anterior">‹</button><b>${r.rot}</b><button type="button" class="btn small" data-inav="1" aria-label="Próximo período" ${futuro||r.fim>=hoje()?'disabled':''}>›</button></div>
-    <button class="btn small" type="button" data-act="exportarSol">Exportar solicitações</button></div>`;
-  const filtros=`<div class="tb-f ip-f">${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}</div>`;
+    ${o.rep?'':'<button class="btn small" type="button" data-act="exportarSol">Exportar solicitações</button>'}</div>`;
+  const filtros=o.rep?`<div class="tb-f ip-f">${o.regs.length>1?cb('cbRIReg',{kind:'rregs',value:S.f.rireg||'',allLabel:`Todas as regionais (${o.regs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rireg=v;render()}}):''}${cb('cbRITec',{kind:'tec',value:S.f.ritec?tecNome(S.f.ritec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.ritec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}})}</div>`:`<div class="tb-f ip-f">${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}</div>`;
   return `<div class="ind"><section class="tb">${nav}${filtros}<p class="ip-x">${fmtD(r.ini)} a ${fmtD(r.fim)} · comparado com ${fmtD(rp.ini)} a ${fmtD(rp.fim)} e com ${fmtD(ry.ini)} a ${fmtD(ry.fim)}. Volume e destino pela data do pedido; relatórios pela data do fim do atendimento.</p></section>
-   <h3 class="sec">Resumo do período<span><button class="linkbtn" type="button" data-tab="gcad">ajustar metas</button></span></h3>${resumo}${sec1}${sec2}${sec3}</div>`;
+   <h3 class="sec">Resumo do período${o.rep?'':'<span><button class="linkbtn" type="button" data-tab="gcad">ajustar metas</button></span>'}</h3>${resumo}${sec1}${sec2}${sec3}</div>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-iper]');if(b){S.f.iper=b.dataset.iper;render();return}
   const n=e.target.closest?.('[data-inav]');if(n&&!n.disabled){S.f.iref=iShift(S.f.iper||'mes',S.f.iref||hoje().slice(0,8)+'01',+n.dataset.inav);render()}});

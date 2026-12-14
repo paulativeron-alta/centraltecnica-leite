@@ -1105,6 +1105,28 @@ form.f label[hidden],.mot-outro[hidden]{display:none!important}
 .dts-nota.dts-alerta{background:#fff8e6;border:1px solid #e7c873}
 .chs-2.chs-full{grid-template-columns:repeat(2,minmax(0,1fr))}
 
+/* ===== Revisão de padronização (14/12) ===== */
+/* cartões de número: mesmo desenho dos indicadores (rótulo em texto normal, número grande, barra lateral neutra) */
+.kpi{border-radius:14px;border-top:1px solid var(--line);position:relative;overflow:hidden;padding:14px 16px 12px}
+.kpi::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.kpi .lbl{font-size:.82rem;text-transform:none;letter-spacing:0;font-weight:700;color:var(--muted)}
+.kpi .val{font-size:2rem;color:var(--alta-deep);line-height:1.1;margin-top:2px}
+.kpi .sub{font-size:.78rem;line-height:1.35}
+/* títulos de colunas: texto normal, como nas tabelas dos indicadores */
+th{text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:700;color:var(--muted)}
+.cli-head,.prefill span,h4.subsec,.lblf,.agres .lbl{text-transform:none;letter-spacing:0}
+/* barra de filtros: o mesmo painel branco em todas as telas */
+.filters{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;margin:0 0 16px;gap:10px;box-shadow:0 8px 24px -22px rgba(7,20,39,.45)}
+.filters .cb{flex:1 1 200px;max-width:none}
+.filters .f-exp{margin-left:auto}
+.filters.f-in{border:0;box-shadow:none;padding:0;margin:0 0 14px;background:none}
+.filters.f-vertec .cb{flex:0 1 420px}
+.disp-at{margin:-6px 0 12px;font-size:.84rem}
+.etapa-h .etapa-sub{max-width:80ch}
+.etapa-h .grow{flex:1 1 auto;min-width:0}
+.filters .cb{flex:1 1 200px;max-width:340px}
+.filters .seg{flex:0 0 auto}
+
 </style>
 </head>
 <body>
@@ -1547,11 +1569,12 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   const segs=['A','B','C'].map(x=>{const a=cl.filter(r=>segmento(r.f)===x);return{x,n:a.length,v:a.reduce((t,r)=>t+(r.f||0),0)}});
   const semFat=cl.filter(r=>!segmento(r.f)).length;
   const c=cfg();
-  return `<div class="bar"><h2>${titulo}</h2>${rows.length?`<button class="btn small" type="button" data-act="exportar">Exportar planilha</button>`:''}</div>${cabecalhoExtra}
-  <div class="filters">
+  const _ex=/^<div class="filters">([\s\S]*)<\/div>$/.exec((cabecalhoExtra||'').trim());
+  return `${pgTit(titulo)}${_ex?'':cabecalhoExtra}
+  <div class="filters">${_ex?_ex[1]:''}
     <div class="seg" role="group" aria-label="Período">${[['mes','Este mês'],['tri','Trimestre'],['ano','Este ano'],['tudo','Tudo']].map(([k,lb])=>`<button type="button" data-cper="${k}" aria-pressed="${S.f.cper===k}">${lb}</button>`).join('')}</div>
     ${S.area==='gest'?cbFiltroReg('cbCReg','creg'):''}
-    ${S.tec.length&&S.area!=='tec'?`<select class="field" id="fctec">${tecOpts(S.f.ctec)}</select>`:''}
+    ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}${rows.length?`<button class="btn small f-exp" type="button" data-act="exportar">Exportar planilha</button>`:''}
   </div>
   ${!l.length?`<div class="empty"><b>Nenhum atendimento concluído neste período</b><p>Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes visitados, as áreas de foco e o faturamento.</p></div>`:`
   <div class="kpis">
@@ -1568,21 +1591,21 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
 function rconc(){return telaConcluidas(minhas(),'Visitas concluídas',escopoRep())}
 
 /* ================= EQUIPE TÉCNICA ================= */
-function seletorTec(){return S.gestor?`<div class="filters"><select class="field" id="fvertec" style="max-width:320px">${tecOpts(S.verTec,'— Ver a área de qual técnico? —')}</select></div>`:''}
+function seletorTec(){return S.gestor?`<div class="filters f-vertec">${cb('cbVerTec',{kind:'tec',value:S.verTec?tecNome(S.verTec):'',placeholder:'Ver a área de qual técnico? Procurar…',onPick:v=>{S.verTec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}})}</div>`:''}
 function doTec(){const id=meuTecId();return id?S.sol.filter(s=>s.agendamento?.tecnicoId===id&&s.status!=='Cancelada'):[]}
 function semTec(){return S.gestor&&!meuTecId()?`<div class="empty"><b>Escolha um técnico</b><p>Como gestão, você pode ver a área de qualquer técnico.</p></div>`:''}
-function tagenda(){const _cal=typeof tagendaCal==='function'?tagendaCal():'';return _cal+tagendaLista();}
+function tagenda(){const _cal=typeof tagendaCal==='function'?tagendaCal():'';const l=tagendaLista(),sel=seletorTec();const i=sel?l.indexOf(sel):-1;if(i>=0)return l.slice(0,i+sel.length)+_cal+l.slice(i+sel.length);const j=l.indexOf('</div>',l.indexOf('etapa-h'));return j>=0?l.slice(0,j+6)+_cal+l.slice(j+6):_cal+l}
 function tagendaLista(){
   const l=doTec().filter(s=>etapa(s)==='Agendada').sort(ordAg),pend=doTec().filter(s=>etapa(s)==='Relatório pendente');
-  return `<div class="bar"><h2>Minha agenda</h2></div>${seletorTec()}${semTec()||`
+  return `${pgTit('Minha agenda')}${seletorTec()}${semTec()||`
   ${pend.length?`<div class="notice bad">Você tem ${pend.length} relatório${pend.length===1?'':'s'} de atendimento pendente${pend.length===1?'':'s'}. <button class="linkbtn" type="button" data-tab="tpend">Responder agora</button></div>`:''}
   ${l.length?`<section class="panel"><div class="rows">${l.map(s=>solRow(s,'tec')).join('')}</div></section>`:`<div class="empty"><b>Nenhum atendimento agendado</b><p>Quando a gestão reservar uma demanda com você, ela aparece aqui com todos os detalhes da solicitação, e você recebe o e-mail de confirmação em cópia.</p></div>`}`}`;
 }
 function tpend(){
   const l=doTec().filter(s=>etapa(s)==='Relatório pendente').sort(ordAg);
-  return `<div class="bar"><h2>Relatórios pendentes</h2></div>${seletorTec()}${semTec()||(l.length?`<p class="muted" style="margin:0 0 12px">O atendimento só aparece como concluído depois que você envia o relatório. Prazo: até ${cfg().prazoRel} dia${cfg().prazoRel==1?'':'s'} após o fim da visita.</p><section class="panel"><div class="rows">${l.map(s=>`<div class="row" data-act="relatorio" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(s.cidadeChegada||'')} · Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div><div class="s">${periodoCurto(s.agendamento)} · solicitado por ${esc(s.gerenteNome)}</div><div class="s">${(s.temas||[]).map(esc).join(', ')}</div></div><div class="end">${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:`<span class="chip dot st-Pendente">Responder</span>`}<span class="btn small primary">Preencher relatório</span></div></div>`).join('')}</div></section>`:`<div class="empty"><b>Nenhum relatório pendente</b><p>Depois da data de término de cada atendimento, ele aparece aqui para você responder o relatório.</p></div>`)}`;
+  return `${pgTit('Relatórios pendentes')}${seletorTec()}${semTec()||(l.length?`<p class="muted" style="margin:0 0 12px">O atendimento só aparece como concluído depois que você envia o relatório. Prazo: até ${cfg().prazoRel} dia${cfg().prazoRel==1?'':'s'} após o fim da visita.</p><section class="panel"><div class="rows">${l.map(s=>`<div class="row" data-act="relatorio" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(s.cidadeChegada||'')} · Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div><div class="s">${periodoCurto(s.agendamento)} · solicitado por ${esc(s.gerenteNome)}</div><div class="s">${(s.temas||[]).map(esc).join(', ')}</div></div><div class="end">${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:`<span class="chip dot st-Pendente">Responder</span>`}<span class="btn small primary">Preencher relatório</span></div></div>`).join('')}</div></section>`:`<div class="empty"><b>Nenhum relatório pendente</b><p>Depois da data de término de cada atendimento, ele aparece aqui para você responder o relatório.</p></div>`)}`;
 }
-function tconc(){const id=meuTecId();if(!id)return `<div class="bar"><h2>Concluídos</h2></div>${seletorTec()}${semTec()}`;const save=S.f.ctec;S.f.ctec='';const h=telaConcluidas(doTec(),'Concluídos',seletorTec());S.f.ctec=save;return h}
+function tconc(){const id=meuTecId();if(!id)return `${pgTit('Concluídos')}${seletorTec()}${semTec()}`;const save=S.f.ctec;S.f.ctec='';const h=telaConcluidas(doTec(),'Concluídos',seletorTec());S.f.ctec=save;return h}
 
 /* ---------- relatório de atendimento ---------- */
 function novoCliente(s){return{tipo:'',nome:'',codigo:'',cidade:'',contato:'',foco:(s?.temas||[])[0]||'',nota:''}}
@@ -2726,7 +2749,8 @@ function grel2(){
   let corpo='';
   if(sub==='cap')corpo=P.head+agCapacidadeHtml()+(P.capacidade||'').replace('Capacidade e carga da equipe técnica','Carga das visitas agendadas')+(P.placarTec||'').replace('Placar individual','Placar dos técnicos');
   if(sub==='cob')corpo=P.head+(P.cobertura||'')+(P.placarReg||'');
-  if(sub==='res')corpo=P.head+(P.resultado||'')+`<h3 class="sec">Relatórios de atendimento</h3>`+grel().replace(filtrosGest(false),'');
+  if(sub==='res')corpo=P.head+(P.resultado||'')+grel().replace(filtrosGest(false),'');
+  corpo=expNoFiltro(corpo);
   return titulo(3,'Relatórios','Capacidade da equipe, cobertura da carteira e resultado dos atendimentos.')+subnav('grel2',[['cap','Capacidade de atendimento'],['cob','Cobertura da carteira'],['res','Resultados']])+corpo;
 }
 
@@ -2947,7 +2971,7 @@ function agCapacidadeHtml(){
    <div class="kpi" style="--k:var(--c3)"><div class="lbl">Treinamento, eventos e reuniões</div><div class="val num">${tot.trein||0}</div><div class="sub">dias</div></div>
    <div class="kpi" style="--k:var(--line)"><div class="lbl">Dias úteis sem registro</div><div class="val num">${tot.vazio||0}</div><div class="sub">lançar na agenda melhora a leitura</div></div>
   </div>
-  <section class="panel" style="margin-bottom:16px"><div class="tablewrap"><table class="plac" style="min-width:860px"><thead><tr><th>Técnico</th><th class="r">Dias úteis</th><th class="r">🐄 Atendimento</th><th class="r">🚗 Deslocamento</th><th class="r">🎓 Trein./evento/reunião</th><th class="r">🏠 Home office</th><th class="r">🏖️ Férias/folga</th><th class="r">Sem registro</th><th class="r">Em campo</th></tr></thead><tbody>
+  <section class="panel" style="margin-bottom:16px"><div class="tablewrap"><table class="plac" style="min-width:860px"><thead><tr><th>Técnico</th><th class="r">Dias úteis</th><th class="r">Atendimento</th><th class="r">Deslocamento</th><th class="r">Trein./evento/reunião</th><th class="r">Home office</th><th class="r">Férias/folga</th><th class="r">Sem registro</th><th class="r">Em campo</th></tr></thead><tbody>
    ${linhas.map(o=>{const p=pc(o.campo,disp(o)),f=farolFaixa(p,cfg().ocupMin,cfg().ocupMax);return `<tr style="cursor:default"><td><b>${esc(o.t.nome)}</b></td><td class="r num">${o.uteis}</td><td class="r num">${o.atend}</td><td class="r num">${o.desl}</td><td class="r num">${o.trein}</td><td class="r num">${o.ho}</td><td class="r num">${o.aus}</td><td class="r num muted">${o.vazio}</td><td class="r num"><span class="chip ${f.cls?'f-'+f.cls:''}">${pctTxt(p)}</span></td></tr>`}).join('')}
   </tbody></table></div><p class="mini-empty" style="font-size:.8rem;margin-top:8px">Cada dia útil conta pela atividade principal lançada na agenda (visitas agendadas na Central contam como atendimento). "Em campo" = atendimento + deslocamento sobre os dias disponíveis. Faixa ideal ${cfg().ocupMin}–${cfg().ocupMax}%.</p></section>`;
 }
@@ -3230,8 +3254,7 @@ function gBanco(){
   const saldo=tecs.map(t=>{const p=S.banco.filter(x=>x.tecnicoId===t.id&&x.status==='A compensar');return{t,n:p.length,h:p.reduce((s,x)=>s+(+x.horas||0),0)}}).filter(x=>x.n);
   return `<section class="panel"><p class="muted" style="margin:0 0 12px;max-width:75ch">Quando a gestão aceita um atendimento com sábado, domingo ou feriado no período (incluindo os dias de ida e volta), cada um desses dias entra aqui como <b>${BANCO_HORAS_DIA} horas a compensar</b> para o técnico. Se o atendimento for cancelado, reagendado ou voltar para aguardando agendamento, a Central ajusta sozinha. Vale para atendimentos a partir de ${fmtD(BANCO_DESDE)}.</p>
    ${saldo.length?`<div class="bh-saldo">${saldo.map(x=>`<button type="button" class="bh-c${f===x.t.id?' is-on':''}" data-bfil="${x.t.id}"><b>${esc(x.t.nome)}</b><span>${x.n} dia${x.n>1?'s':''} · ${x.h} h a compensar</span></button>`).join('')}</div>`:'<p class="mini-empty">Nenhum técnico com dias a compensar.</p>'}</section>
-  <section class="panel"><div class="bh-fil"><label>Técnico <select class="field" id="bTec"><option value="">Todos</option>${tecs.map(t=>`<option value="${t.id}"${f===t.id?' selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>
-   <label>Situação <select class="field" id="bSt">${['A compensar','Compensado','Todos'].map(o=>`<option${st===o?' selected':''}>${o}</option>`).join('')}</select></label></div>
+  <section class="panel"><div class="filters f-in">${cbTecF('cbBTec','btec')}<div class="seg" role="group" aria-label="Situação">${['A compensar','Compensado','Todos'].map(o=>`<button type="button" data-bst="${o}" aria-pressed="${st===o}">${o}</button>`).join('')}</div></div>
    ${l.length?`<div class="tablewrap"><table><thead><tr><th>Dia</th><th>Técnico</th><th>Atendimento</th><th>Horas</th><th>Situação</th></tr></thead><tbody>${l.map(x=>`<tr><td class="num">${fmtD(x.data)}<br><small class="muted">${esc(x.motivo)}${x.viagem?' · viagem':''}</small></td><td>${esc(tecNome(x.tecnicoId))}</td><td><button class="linkish" type="button" data-act="ver" data-id="${x.solId}">${esc(x.codigo||'')}</button><br><small class="muted">${esc(x.regional||'')}</small></td>
      <td><input class="field bh-h" type="number" min="0" max="24" step="0.5" value="${esc(x.horas??BANCO_HORAS_DIA)}" data-bhoras="${x.id}" aria-label="Horas"></td>
      <td>${x.status==='Compensado'?`<b class="ok-t">Compensado</b><br><small class="muted">folga em ${fmtD(x.compensadoEm)}</small><br><button class="linkish" type="button" data-bdesf="${x.id}">Desfazer</button>`:`<span class="bh-comp"><input class="field" type="date" data-bdata="${x.id}" aria-label="Dia da folga"><button class="btn small" type="button" data-bcomp="${x.id}">Marcar compensado</button></span>`}</td></tr>`).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada nesta lista.</p>'}</section>`;
@@ -3257,7 +3280,7 @@ function rlista(){
   if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}
   S.f.q='';
   const comInd=true,sub=comInd&&S.sub.rlista==='ind'?'ind':'acomp';
-  const cab=`<div class="bar"><h2>Minhas solicitações</h2>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:""}</div>${comInd?subnav('rlista',[['acomp','Acompanhamento'],['ind','Indicadores']]).replace(`data-sub="rlista:${sub}" aria-selected="false"`,`data-sub="rlista:${sub}" aria-selected="true"`):''}`;
+  const cab=`${pgTit('Minhas solicitações',S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda</button>`:'')}${comInd?subnav('rlista',[['acomp','Acompanhamento'],['ind','Indicadores']]).replace(`data-sub="rlista:${sub}" aria-selected="false"`,`data-sub="rlista:${sub}" aria-selected="true"`):''}`;
   if(sub==='ind'){const regs=S.gestor?sortN(S.reg).map(r=>r.nome):dist?rs:(()=>{const has=v=>String(v||'').toLowerCase().split(/[\s,;\/]+/).includes(em);const l=S.reg.filter(r=>has(r.email)).map(r=>r.nome);if(!l.length&&S.perfil?.regional)l.push(S.perfil.regional);return [...new Set(l)]})();
     return cab+`<p class="fd-h ind-esc">${S.gestor?'Todas as regionais.':(regs.length===1?`Indicadores da regional ${esc(regs[0])}.`:!regs.length?'Indicadores das suas solicitações.':`Indicadores das ${regs.length} regionais do seu distrito.`)} As metas são as mesmas da gestão.</p>`+gsolInd({rep:true,base:S.gestor?S.sol:S.sol.filter(s=>regs.includes(s.regional)||own(s)),regs})}
   let base=S.gestor?S.sol:S.f.rtodas?S.sol.filter(s=>rs.includes(s.regional)||own(s)):S.sol.filter(own);
@@ -3650,6 +3673,26 @@ Object.assign(MODOS_PED,{
      <div class="blk">${fd('dg_motivo','Motivo',false,'<textarea class="field" id="dg_motivo" name="motivo" rows="2" placeholder="Ex.: aceite feito por engano"></textarea>','Opcional.')}</div>
      <p class="ferr" id="dgerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Desfazer agendamento</button></div></div></form></div>`}
 });
+
+
+/* ===== padronização (14/12): cabeçalho de página igual em todas as áreas ===== */
+const PG={
+  nova:[1,'Preencha uma etapa de cada vez: a próxima aparece quando a anterior estiver completa. O resumo ao lado mostra o que já está pronto e o que falta.'],
+  rlista:[2,'Acompanhe o que foi pedido e agendado, e os indicadores das suas regionais.'],
+  rconc:[3,'Atendimentos com relatório entregue: clientes visitados, áreas de foco e faturamento.'],
+  disp:[0,'Consulte os dias livres antes de sugerir as datas na sua solicitação. Aparecem só os períodos ocupados, sem detalhes dos atendimentos.'],
+  tagenda:[1,'Calendário do mês, visitas agendadas e compromissos.'],
+  tpend:[2,'Visitas realizadas que ainda precisam do relatório.'],
+  tconc:[3,'Atendimentos com relatório entregue.']
+};
+function pgTit(t,dir){const p=PG[S.tab]||[0,''];const n=S.tab==='nova'&&S.area!=='rep'?0:p[0];return titulo(n,t,p[1],dir)}
+const cbTecF=(id,key)=>cb(id,{kind:'tec',value:S.f[key]?tecNome(S.f[key]):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f[key]=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}});
+/* botão de exportar vai para dentro da barra de filtros */
+function expNoFiltro(h){const m=/<div class="bar">\s*(<button[^>]*data-act="exportar(?:Sol)?"[^>]*>[^<]*<\/button>)\s*<\/div>/.exec(h);if(!m)return h;
+  h=h.replace(m[0],'');const i=h.indexOf('<div class="filters">');if(i<0)return m[0]+h;
+  let d=0,j=i;const re=/<\/?div\b[^>]*>/g;re.lastIndex=i;let x;while((x=re.exec(h))){d+=x[0][1]==='/'?-1:1;if(!d){j=x.index;break}}
+  return h.slice(0,j)+m[1].replace('class="btn small"','class="btn small f-exp"')+h.slice(j)}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bst]');if(b){S.f.bst=b.dataset.bst;render()}});
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';
@@ -4179,7 +4222,7 @@ ${d.hospResp==='Técnico'?`          <div class="hoteis"><p class="fd-l">Sugest�
     qd+=`<div class="blk termos"><h4 class="blk-t">Termos e condições</h4><ol class="termos-l">${TERMOS.map(t=>`<li>${t}</li>`).join('')}</ol>${chx('checkbox','termosOk','1','<span>Li e estou de acordo com os termos acima <em class="obr">*</em></span>',d.termosOk)}</div>`;
   }
   const sec=(n,id,t,desc,body,bloq)=>`<section class="st${bloq?' is-bloq':''}" id="st-${id}"><header class="st-h"><span class="st-n" aria-hidden="true">${n}</span><div><h3>${t}</h3><p>${bloq?'Aparece quando a etapa anterior estiver completa.':desc}</p></div>${bloq?'<span class="st-lock" aria-hidden="true">🔒</span>':''}</header>${bloq?'':`<div class="st-b">${body}</div>`}</section>`;
-  return `<div class="nv-top"><h2>Solicitar agenda técnica</h2><p>Preencha uma etapa de cada vez: a próxima aparece quando a anterior estiver completa. O resumo ao lado mostra o que já está pronto e o que falta.</p></div>
+  return `${pgTit('Solicitar agenda técnica')}
   <form class="nv" id="fnova" novalidate><div class="nv-grid"><div class="nv-main">
    ${sec(1,'quem','Quem está solicitando','Seus dados e a regional que vai receber o atendimento.',quem,false)}
    ${sec(2,'dem','A demanda','Perfil, temas e o que precisa ser feito.',dem,!ok1)}
@@ -4285,8 +4328,7 @@ function disp(){
   const nav=(k)=>{const d=new Date(y,mm-1+k,1);return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}`};
   const nomeMes=(m=>m[0].toUpperCase()+m.slice(1))(new Date(y,mm-1,1).toLocaleDateString('pt-BR',{month:'long',year:'numeric'}));
   const wd=d=>new Date(d+'T12:00').getDay();
-  return `<div class="bar"><h2>Disponibilidade dos técnicos</h2></div>
-  <p class="muted" style="margin:-4px 0 14px;max-width:70ch">Consulte os dias livres antes de sugerir as datas na sua solicitação. Aqui aparecem só os períodos ocupados, sem detalhes dos atendimentos.${S.ocup?.atualizadoEm?` Agenda pessoal dos técnicos atualizada em ${fmtTs(S.ocup.atualizadoEm)}.`:''}</p>
+  return `${pgTit('Disponibilidade dos técnicos')}${S.ocup?.atualizadoEm?`<p class="muted disp-at">Agenda pessoal dos técnicos atualizada em ${fmtTs(S.ocup.atualizadoEm)}.</p>`:''}
   <div class="disp-nav"><button class="btn small" type="button" data-dmes="${nav(-1)}" aria-label="Mês anterior">‹</button><b>${nomeMes}</b><button class="btn small" type="button" data-dmes="${nav(1)}" aria-label="Próximo mês">›</button>
    <span class="disp-leg"><i class="c-l"></i>Livre <i class="c-p"></i>Compromisso parcial <i class="c-o"></i>Ocupado <i class="c-f"></i>Feriado / fim de semana</span></div>
   <section class="panel disp-wrap"><table class="disp"><thead><tr><th>Técnico</th>${dias.map(d=>`<th class="${[0,6].includes(wd(d))?'fds':''}"><span>${'DSTQQSS'[wd(d)]}</span>${+d.slice(8)}</th>`).join('')}</tr></thead>

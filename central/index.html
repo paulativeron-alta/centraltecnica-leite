@@ -1091,7 +1091,19 @@ form.f .lab-like{display:grid;gap:5px;font-size:.86rem;font-weight:600;color:var
 /* asterisco de obrigatório logo depois do nome do campo, em todos os formulários */
 form.f label:not(.chk-mail):not(.full.chk-mail){display:block}
 form.f label:not(.chk-mail)>.req{display:inline;margin-left:3px}
-form.f label:not(.chk-mail)>:is(input,select,textarea,.field,.cb,.ufcid,small){display:block;width:100%;margin-top:5px}
+form.f label:not(.chk-mail)>:is(input:not([type=radio]):not([type=checkbox]),select,textarea,.cb,.ufcid,small){display:block;width:100%;margin-top:5px}
+form.f .opts label{display:flex!important}
+form.f label[hidden],.mot-outro[hidden]{display:none!important}
+/* pedidos de mudança */
+.ped-av{border:1.5px solid #e7c873;background:#fff8e6;border-radius:14px;padding:12px 16px;margin-bottom:12px}
+.ped-av .ped-t{margin:0 0 6px;color:var(--alta-deep,#17305C)}
+.ped-av .dl{margin:0}
+.ped-av .fd-h{margin:8px 0 0}
+.ped-av.ped-rec{border-color:var(--line);background:var(--sunk,#eef1f5)}
+.chip.ped-chip{background:#fff1cc;color:#7a5400;border:1px solid #e7c873;font-weight:700}
+.pxc.pxc-ped{border-color:#e7c873;background:#fff8e6}.pxc.pxc-ped b{color:#7a5400}
+.dts-nota.dts-alerta{background:#fff8e6;border:1px solid #e7c873}
+.chs-2.chs-full{grid-template-columns:repeat(2,minmax(0,1fr))}
 
 </style>
 </head>
@@ -2121,9 +2133,10 @@ function openSol(id,modo){
   const gest=S.gestor,souTec=S.perfil?.papel==='tecnico'&&a?.tecnicoId===S.perfil.tecnicoId;
   let corpo='';
   if(modo==='agendar')corpo=formAgendar(s);
+  else if(MODOS_PED[modo])corpo=MODOS_PED[modo](s);
   else if(modo==='naoag')corpo=`<div class="box"><b>Não agendar esta solicitação</b><form class="f" id="fnaoag" data-id="${s.id}" novalidate><fieldset class="full"><legend>Motivo <span class="req">*</span></legend><div class="opts">${MOT_NAOAG.map((m,i)=>`<label><input type="radio" name="motivo" id="na_${i}" value="${m}"> ${m}</label>`).join('')}</div></fieldset><label class="full">Observação para o solicitante<textarea class="field" id="na_obs" name="obs" placeholder="Ex.: sugerimos remarcar para a segunda quinzena de novembro."></textarea></label>${chkEmail()}<p class="ferr" id="naerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn primary" type="submit">Confirmar</button></div></div></form></div>`;
   else if(modo==='desagendar')corpo=`<div class="box"><b>Voltar para aguardando agendamento</b><p class="aviso-canc">O aceite e o agendamento com ${esc(tecNome(s.agendamento?.tecnicoId))} (${fmtD(s.agendamento?.inicio)}${s.agendamento?.fim&&s.agendamento.fim!==s.agendamento.inicio?' a '+fmtD(s.agendamento.fim):''}) serão desfeitos. A solicitação volta para a lista de pedidos aguardando agendamento, e a visita sai da agenda do técnico. Nenhum e-mail é enviado.</p><form class="f" id="fdesag" data-id="${s.id}" novalidate><label class="full">Motivo (opcional)<textarea class="field" id="dg_motivo" name="motivo" placeholder="Ex.: aceite feito por engano"></textarea></label><p class="ferr" id="dgerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn primary" type="submit">Confirmar</button></div></div></form></div>`;
-  else if(modo==='cancelar')corpo=`<div class="box"><b>Cancelar esta solicitação</b>${s.relatorio?'<p class="aviso-canc">Esta solicitação já tem relatório. Ao cancelar, o relatório deixa de contar nos indicadores, mas fica guardado aqui. Se for engano, use <b>Reabrir</b> para voltar como estava.</p>':''}<form class="f" id="fcanc" data-id="${s.id}" novalidate><fieldset class="full"><legend>Cancelamento por necessidade de quem? <span class="req">*</span></legend><div class="opts">${ORIGENS.map((o,i)=>`<label><input type="radio" name="origem" id="xo_${i}" value="${o}"> ${o}</label>`).join('')}</div></fieldset><label class="full">Motivo <span class="req">*</span><textarea class="field" id="x_motivo" name="motivo"></textarea></label>${s.relatorio?'':chkEmail(s.agendamento?.tecnicoId?'Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico':'')}<p class="ferr" id="xerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn danger" type="submit">Confirmar cancelamento</button></div></div></form></div>`;
+  else if(modo==='cancelar')corpo=`<div class="box"><b>Cancelar esta solicitação</b>${s.relatorio?'<p class="aviso-canc">Esta solicitação já tem relatório. Ao cancelar, o relatório deixa de contar nos indicadores, mas fica guardado aqui. Se for engano, use <b>Reabrir</b> para voltar como estava.</p>':''}<form class="f" id="fcanc" data-id="${s.id}" novalidate><fieldset class="full"><legend>Cancelamento por necessidade de quem? <span class="req">*</span></legend><div class="opts">${ORIGENS.map((o,i)=>`<label><input type="radio" name="origem" id="xo_${i}" value="${o}"${pedAberto(s)?.tipo==='canc'&&pedAberto(s).origem===o?' checked':''}> ${o}</label>`).join('')}</div></fieldset>${motivosOpts('motivo',motLista(MOT_CANC,!gest),pedAberto(s)?.tipo==='canc'?pedAberto(s).motivo:'','x_motivo')}${s.relatorio||!gest?'':chkEmail(s.agendamento?.tecnicoId?'Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico':'')}<p class="ferr" id="xerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button><button class="btn danger" type="submit">Confirmar cancelamento</button></div></div></form></div>`;
   else{
     const ac=[];
     if(gest&&e==='Solicitada')ac.push(`<button class="btn primary" type="button" data-act="agendar" data-id="${s.id}">Dar aceite e agendar</button>`,`<button class="btn" type="button" data-act="naoag" data-id="${s.id}">Não agendar</button>`);
@@ -2132,9 +2145,10 @@ function openSol(id,modo){
     if((souTec||gest)&&(e==='Relatório pendente'||(e==='Agendada'&&hoje()>=a.inicio)))ac.push(`<button class="btn primary" type="button" data-act="relatorio" data-id="${s.id}">Preencher relatório</button>`);
     if((souTec||gest)&&e==='Concluída')ac.push(`<button class="btn" type="button" data-act="relatorio" data-id="${s.id}">${r?.enviadoEm?'Editar relatório':'Preencher relatório'}</button>`);
     if(gest&&r?.acaoGestao&&!r?.acaoVista)ac.push(`<button class="btn" type="button" data-act="acaovista" data-id="${s.id}">Marcar ação como tratada</button>`);
-    if(S.canWrite&&(e==='Solicitada'&&(gest||s.criadoPor===S.uid)||gest&&(e==='Agendada'||e==='Relatório pendente'||e==='Concluída')))ac.push(`<button class="btn danger" type="button" data-act="cancelar" data-id="${s.id}">Cancelar</button>`);
+    if(S.canWrite&&(e==='Solicitada'&&gest||gest&&(e==='Agendada'||e==='Relatório pendente'||e==='Concluída')))ac.push(`<button class="btn danger" type="button" data-act="cancelar" data-id="${s.id}">Cancelar</button>`);
     if(gest&&(e==='Cancelada'||e==='Não agendada'))ac.push(`<button class="btn" type="button" data-act="reabrir" data-id="${s.id}">Reabrir</button>`);
-    corpo=(typeof dispensaRel==='function'&&dispensaRel(s)?`<p class="hint-box" style="margin:0 0 8px">Concluída sem relatório: em 2026, ${ehOnline(s)?'atendimentos online':'atendimentos de '+esc(tecNome(a.tecnicoId))} não precisavam enviar relatório.</p>`:'')+barraAcoes(ac,e)
+    ac.push(...acoesPed(s,e));
+    corpo=(typeof dispensaRel==='function'&&dispensaRel(s)?`<p class="hint-box" style="margin:0 0 8px">Concluída sem relatório: em 2026, ${ehOnline(s)?'atendimentos online':'atendimentos de '+esc(tecNome(a.tecnicoId))} não precisavam enviar relatório.</p>`:'')+barraAcoes(ac,e,s)
      +(a?.tecnicoId&&!encerrada(s)?`<h3>Agendamento</h3><dl class="dl"><dt>Técnico</dt><dd class="dd-tec">${typeof avTec==='function'?avTec(byId(S.tec,a.tecnicoId),'av-sm'):''}${esc(tecNome(a.tecnicoId))}${[byId(S.tec,a.tecnicoId)?.email,byId(S.tec,a.tecnicoId)?.telefone].filter(Boolean).map(x=>' · '+esc(x)).join('')}</dd><dt>Período</dt><dd>${periodoCurto(a)}</dd>${s.tecPref?`<dt>Técnico sugerido</dt><dd>${esc(tecNome(s.tecPref))}${s.tecPref!==a.tecnicoId?` · <b>trocado</b>${a.trocaMotivo?' ('+esc(a.trocaMotivo)+')':''}`:' · mantido'}</dd>`:''}${a.obs?`<dt>Observação</dt><dd>${esc(a.obs)}</dd>`:''}<dt>Confirmação por e-mail</dt><dd>${s.emailEnviadoEm?'Enviada em '+fmtTs(s.emailEnviadoEm):'Ainda não enviada'}</dd></dl>`:'')
      +(gest&&a?.tecnicoId&&!encerrada(s)&&e!=='Concluída'?painelEmail(s):'')
      +(r?.enviadoEm?relResumo(s):'')
@@ -2222,7 +2236,7 @@ document.addEventListener('click',async e=>{
    case'fechar':return closeSheet();
    case'perfil':return openPerfil();
    case'ver':return openSol(id);
-   case'agendar':case'cancelar':case'naoag':case'desagendar':return openSol(id,a);
+   case'agendar':case'cancelar':case'naoag':case'desagendar':case'repdatas':case'pedreag':case'pedcanc':case'pedrecusar':case'pedretirar':return openSol(id,a);
    case'relatorio':return openRelatorio(id);
    case'outra':S.enviado=null;render();return;
    case'cad':return openCad(t.dataset.tipo,id);
@@ -2278,7 +2292,7 @@ document.addEventListener('submit',async e=>{
     const mudou=!s.agendamento||s.agendamento.tecnicoId!==ag.tecnicoId||s.agendamento.inicio!==ag.inicio||s.agendamento.fim!==ag.fim;
     let reags=s.reagendamentos||[];
     if(s.agendamento?.tecnicoId&&mudou){const fd=new FormData(f),ro=fd.get('reagOrigem'),rm=(fd.get('reagMotivo')||'').trim();if(!ro||!rm)return erro(err,'Informe por necessidade de quem é o reagendamento e o motivo.');const o=s.agendamento;reags=[...reags,{em:Date.now(),origem:ro,motivo:rm,de:{tecnicoId:o.tecnicoId,inicio:o.inicio,fim:o.fim||o.inicio},por:S.uid||null}]}
-    try{await S.db.collection(P_SOL).doc(id).update({status:'Agendada',agendamento:ag,reagendamentos:reags,emailEnviadoEm:mudou?null:(s.emailEnviadoEm||null),atualizadoEm:Date.now()});await posAcao(id,{...s,status:'Agendada',agendamento:ag,reagendamentos:reags},f,(s.agendamento?.tecnicoId&&mudou?'Reagendamento confirmado':'Agendamento confirmado')+' e incluído na agenda de '+tecNome(ag.tecnicoId))}
+    try{await S.db.collection(P_SOL).doc(id).update({status:'Agendada',agendamento:ag,reagendamentos:reags,...resolvePed(s,'reag'),emailEnviadoEm:mudou?null:(s.emailEnviadoEm||null),atualizadoEm:Date.now()});await posAcao(id,{...s,status:'Agendada',agendamento:ag,reagendamentos:reags},f,(s.agendamento?.tecnicoId&&mudou?'Reagendamento confirmado':'Agendamento confirmado')+' e incluído na agenda de '+tecNome(ag.tecnicoId))}
     catch(x){erro(err,'Não foi possível salvar. Verifique a conexão.')}return}
   if(f.id==='fnaoag'){const id=f.dataset.id,err=$('#naerr'),mot=new FormData(f).get('motivo'),obs=f.elements.obs.value.trim();
     if(!mot)return erro(err,'Escolha o motivo.');if(mot==='Outro motivo'&&!obs)return erro(err,'Descreva o motivo na observação.');
@@ -2291,7 +2305,7 @@ document.addEventListener('submit',async e=>{
     if(!og)return erro(err,'Informe se o cancelamento foi por necessidade da equipe técnica ou comercial.');
     if(!m)return erro(err,'Escreva o motivo do cancelamento.');
     const s0=byId(S.sol,id),rc=s0?.relatorio?{relatorio:null,relatorioCancelado:{...s0.relatorio,canceladoEm:Date.now(),canceladoPor:S.uid}}:{};
-    try{await S.db.collection(P_SOL).doc(id).update({status:'Cancelada',motivoCancelamento:m,cancelOrigem:og,emailEnviadoEm:null,...rc,atualizadoEm:Date.now()});await posAcao(id,{...s0,status:'Cancelada',motivoCancelamento:m,cancelOrigem:og,...rc},f,'Solicitação cancelada')}catch(x){erro(err,'Não foi possível cancelar.')}return}
+    try{await S.db.collection(P_SOL).doc(id).update({status:'Cancelada',motivoCancelamento:m,cancelOrigem:og,emailEnviadoEm:null,...rc,...resolvePed(s0,'canc'),atualizadoEm:Date.now()});await posAcao(id,{...s0,status:'Cancelada',motivoCancelamento:m,cancelOrigem:og,...rc},f,'Solicitação cancelada')}catch(x){erro(err,'Não foi possível cancelar.')}return}
   if(f.id==='frel'){const d=S.relDraft,err=$('#rerr'),s=byId(S.sol,S.relId);
     const cl=d.clientes.filter(c=>(c.nome||'').trim()||(c.nota||'').trim()||c.tipo);
     const falta=[];
@@ -2638,7 +2652,7 @@ function linhaTempo(s){
 }
 function linhaAcomp(s){
   const e=etapa(s),a=s.agendamento;
-  const extra=e==='Relatório pendente'&&atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:e==='Solicitada'&&s.urgencia==='Alta'?'<span class="chip urg-Alta">Urgente</span>':'';
+  const extra=pedAberto(s)?`<span class="chip ped-chip">${pedAberto(s).tipo==='reag'?'Pede reagendamento':'Pede cancelamento'}</span>`:e==='Relatório pendente'&&atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:e==='Solicitada'&&s.urgencia==='Alta'?'<span class="chip urg-Alta">Urgente</span>':'';
   return `<div class="trow" data-act="ver" data-id="${s.id}" role="button" tabindex="0">
    <div class="tr-main"><div class="t">Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div>
     <div class="s">${esc(s.gerenteNome||'')} · ${(s.temas||[]).map(esc).join(', ')}</div>
@@ -2686,14 +2700,15 @@ async function exportarAcompXlsx(bt){
 function gsolAcomp(){
   const base=filtroGest(S.sol).filter(noPeriodoA);
   const remarc=s=>(s.reagendamentos||[]).length>0;
-  let l;if(S.f.st==='Remarcada'){S.f.st='Todas';l=filtroLista(base).filter(remarc);S.f.st='Remarcada'}else l=filtroLista(base);
-  const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:base.filter(s=>etapa(s)===k).length;
+  const ped=s=>!!pedAberto(s);
+  let l;if(S.f.st==='Remarcada'||S.f.st==='PedAlt'){const k=S.f.st;S.f.st='Todas';l=k==='PedAlt'?filtroGest(S.sol).filter(ped):filtroLista(base).filter(remarc);S.f.st=k}else l=filtroLista(base);
+  const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:k==='PedAlt'?filtroGest(S.sol).filter(ped).length:base.filter(s=>etapa(s)===k).length;
   const temFiltro=!!(S.f.dist||S.f.reg||S.f.tec||S.f.q||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
   l=ordenarAcomp(l);S.listaAcomp=l;
   const lim=S.f.lim||60;
   const P=painelPartes();
   return `<div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
-  <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data']].map(([k,t,d])=>`<button type="button" class="pxc" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
+  <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data'],['PedAlt','Pedidos de mudança','Pedidos de reagendamento ou cancelamento feitos pelos distritais e regionais']].map(([k,t,d])=>`<button type="button" class="pxc${k==='PedAlt'&&cnt(k)?' pxc-ped':''}" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
   ${barraFiltros(filtrosGest(false,true).replace(/^\s*<div class="filters">|<\/div>\s*$/g,''),`<input class="field tb-q" id="fq" type="search" placeholder="Buscar por representante, tema, cidade, técnico ou código" value="${esc(S.f.q||'')}">`,S.sol.length,l.length)}
   ${!S.sol.length?`<div class="empty"><b>Nenhuma solicitação ainda</b><p>Quando um distrital ou regional pedir agenda, o pedido aparece aqui em "Aguardando agendamento".</p></div>`:l.length?`<section class="panel trows">${l.slice(0,lim).map(linhaAcomp).join('')}${l.length>lim?`<button class="btn small" type="button" data-act="mais" style="margin-top:10px">Mostrar mais ${Math.min(60,l.length-lim)} de ${l.length-lim}</button>`:''}</section>`:`<div class="empty"><b>Nada com esses filtros</b></div>`}
   <details class="att-det" ${P.atencao.includes('Tudo em dia')?'':'open'}><summary>O que precisa da sua atenção</summary>${P.atencao}</details>`;
@@ -3388,8 +3403,13 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-iper]');
   const n=e.target.closest?.('[data-inav]');if(n&&!n.disabled){S.f.iref=iShift(S.f.iper||'mes',S.f.iref||hoje().slice(0,8)+'01',+n.dataset.inav);render()}});
 
 /* detalhe da solicitação: ações agrupadas na ordem do atendimento (11/12) */
-function barraAcoes(ac,e){
-  if(!ac.length)return'';
+const PROX_REP={Solicitada:'Aguardando a gestão aceitar e agendar o atendimento.',Agendada:'Atendimento agendado. Para mudar a data ou cancelar, use os botões abaixo: a gestão recebe o pedido e confirma.','Relatório pendente':'Atendimento realizado. Aguardando o relatório do técnico.',Concluída:'Atendimento concluído, com relatório entregue.','Não agendada':'Esta solicitação não pôde ser agendada. O motivo está abaixo.',Cancelada:'Esta solicitação foi cancelada.'};
+function barraAcoes(ac,e,s){
+  const pa=s?pedAberto(s):null,av=s?avisoPed(s)+ultimaRespostaPed(s):'';
+  if(!S.gestor&&S.perfil?.papel!=='tecnico'){const t=pa?'':PROX_REP[e];if(!t&&!ac.length&&!av)return'';
+    return av+`<div class="acts acts-rep">${t?`<p class="acts-t">${t}</p>`:''}${ac.length?`<div class="acts-r">${ac.map(b=>b.replace('>Cancelar</button>','>Cancelar solicitação</button>')).join('')}</div>`:''}</div>`}
+  if(pa&&S.gestor){ac=ac.map(b=>pa.tipo==='reag'&&/data-act="agendar"/.test(b)?b.replace('class="btn"','class="btn primary"'):b);const P0=ac.filter(b=>/class="btn primary/.test(b)&&!/data-act="agendar"/.test(b));if(pa.tipo==='reag')ac=ac.filter(b=>!P0.includes(b)).concat(P0.map(b=>b.replace('btn primary','btn')))}
+  if(!ac.length)return av;
   const tipo=b=>/class="btn danger/.test(b)?'d':/class="btn primary/.test(b)?'p':'s';
   const ren=b=>b.replace('>Cancelar</button>','>Cancelar solicitação</button>').replace('>Voltar para aguardando agendamento</button>','>Desfazer agendamento</button>').replace('class="btn"','class="btn"');
   const ordem=['naoag','relatorio','acaovista','desagendar','agendar','reabrir'];
@@ -3397,7 +3417,8 @@ function barraAcoes(ac,e){
   const P=ac.filter(b=>tipo(b)==='p'),Sx=ac.filter(b=>tipo(b)==='s').sort((x,y)=>ordem.indexOf(act(x))-ordem.indexOf(act(y))),D=ac.filter(b=>tipo(b)==='d');
   const prox={Solicitada:'Próximo passo: aceitar e agendar o atendimento.',Agendada:P.length?'Próximo passo: preencher o relatório do atendimento.':'Aguardando a data do atendimento.','Relatório pendente':'Próximo passo: preencher o relatório do atendimento.',Concluída:'Atendimento concluído.'}[e]||'';
   const rotS=e==='Solicitada'?'Outras opções':(e==='Concluída'?'Outras opções':'Alterar agendamento');
-  return `<div class="acts">${prox?`<p class="acts-t">${prox}</p>`:''}<div class="acts-r">${P.map(ren).join('')}${Sx.length||D.length?`<div class="acts-s">${P.length&&rotS?`<span class="acts-l">${rotS}</span>`:''}${[...Sx,...D].map(ren).join('')}</div>`:''}</div></div>`;
+  const prox2=pa&&S.gestor?(pa.tipo==='reag'?'Próximo passo: responder ao pedido de reagendamento.':'Próximo passo: responder ao pedido de cancelamento.'):prox;
+  return av+`<div class="acts">${prox2?`<p class="acts-t">${prox2}</p>`:''}<div class="acts-r">${P.map(ren).join('')}${Sx.length||D.length?`<div class="acts-s">${P.length&&rotS?`<span class="acts-l">${rotS}</span>`:''}${[...Sx,...D].map(ren).join('')}</div>`:''}</div></div>`;
 }
 
 /* ================= E-mails da Central (11/12): confirmação → combinados → próximos passos ================= */
@@ -3482,7 +3503,8 @@ ${assinaturaMail()}`;
 /* ================= Dar aceite e agendar (11/12): mesmo padrão do formulário de solicitação ================= */
 function formAgendar(s){
   const a=s.agendamento||{},prefs=prefsDe(s),sel=a.tecnicoId||prefs[0]||'',on=s.v===2&&soOnline(s);
-  const v={ida:a.ida||s.dataIda||'',inicio:a.inicio||s.dataInicio||s.dataSugerida||'',fim:a.fim||s.dataFim||'',volta:a.volta||s.dataVolta||''};
+  const pq=pedAberto(s)?.tipo==='reag'?pedAberto(s):null,pd=pq?.datas||{};
+  const v={ida:pd.ida||a.ida||s.dataIda||'',inicio:pd.inicio||a.inicio||s.dataInicio||s.dataSugerida||'',fim:pd.fim||a.fim||s.dataFim||'',volta:pd.volta||a.volta||s.dataVolta||''};
   const req=s.v===2&&!on;
   const seq=on?[['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true]]:[['ida','Data de ida',req,'Dia em que o técnico viaja'],['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true],['volta','Data de volta',req,'Dia em que o técnico volta']];
   const dt=([k,l,r,dica],i)=>`<div class="dt"><label class="fd-l" for="a_${k==='inicio'?'ini':k==='fim'?'fim':k}"><i class="dt-n" aria-hidden="true">${i+1}</i><span>${l}${r?' <em class="obr" aria-label="obrigatório">*</em>':''}</span></label><input class="field" type="date" id="a_${k==='inicio'?'ini':k==='fim'?'fim':k}" name="${k}" value="${esc(v[k])}">${dica?`<p class="fd-h">${dica}</p>`:''}</div>`;
@@ -3491,9 +3513,9 @@ function formAgendar(s){
    <form class="nv ag-nv" id="fag" data-id="${s.id}" novalidate>
     ${fd('a_tec','Técnico responsável',true,`<select class="field" id="a_tec" name="tecnicoId" data-prefs="${esc(prefs.join(','))}">${tecOpts(sel,'— Selecione o técnico —')}</select>`,prefs.length?`Técnico de preferência no pedido: <b>${prefs.map(x=>esc(tecNome(x))).join(', ')}</b>`:'')}
     ${prefs.length?`<div id="wrapTroca" ${sel&&!prefs.includes(sel)?'':'hidden'}>${grupo('Por que outro técnico?',true,`<div class="chs chs-3">${MOT_TROCA.map(m=>chx('radio','trocaMotivo',m,m,a.trocaMotivo===m)).join('')}</div>`)}</div>`:''}
-    <div class="blk dts"><h4 class="blk-t">Datas</h4>${pedido?`<p class="dts-nota">${pedido} Ajuste se a agenda do técnico pedir outras datas.</p>`:''}<div class="dts-g">${seq.map(dt).join('')}</div><div id="agConf"></div></div>
-    ${a.tecnicoId?`<div class="blk">${grupo('Reagendamento por necessidade de quem?',true,`<div class="chs chs-3">${ORIGENS.map(o=>chx('radio','reagOrigem',o,o,false)).join('')}</div>`)}
-    ${fd('a_rmot','Motivo do reagendamento',true,'<input class="field" id="a_rmot" name="reagMotivo" placeholder="Ex.: chuva impediu o acesso à fazenda; técnico deslocado para urgência">')}</div>`:''}
+    <div class="blk dts"><h4 class="blk-t">Datas</h4>${pq?`<p class="dts-nota"><b>Preenchidas com as datas sugeridas por ${esc(pq.porNome||'solicitante')}.</b> Pode confirmar estas ou escolher outras.</p>`:pedido?`<p class="dts-nota">${pedido} Ajuste se a agenda do técnico pedir outras datas.</p>`:''}<div class="dts-g">${seq.map(dt).join('')}</div><div id="agConf"></div></div>
+    ${a.tecnicoId?`<div class="blk">${grupo('Reagendamento por necessidade de quem?',true,`<div class="chs chs-3">${ORIGENS.map(o=>chx('radio','reagOrigem',o,o,pq?.origem===o)).join('')}</div>`)}
+    ${motivosCh('reagMotivo',MOT_REAG,pq?.motivo||'','a_rmot')}</div>`:''}
     <div class="blk">${fd('a_obs','Observação para o e-mail',false,`<textarea class="field" id="a_obs" name="obs" rows="2" placeholder="Ex.: chegada prevista às 8h na fazenda.">${esc(a.obs||'')}</textarea>`,'Opcional.')}
     <p class="dts-nota">Ao confirmar, o atendimento entra automaticamente na agenda do técnico escolhido.</p>
     ${chkEmail('Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico')}</div>
@@ -3502,7 +3524,132 @@ function formAgendar(s){
    </form></div>`;
 }
 document.addEventListener('change',e=>{const t=e.target;if(t.id==='a_tec'){const w=document.getElementById('wrapTroca'),p=(t.dataset.prefs||'').split(',').filter(Boolean);if(w)w.hidden=!p.length||!t.value||p.includes(t.value)}
-  if(t.closest&&t.closest('#fag')&&t.matches('input[type=radio]')){const l=t.closest('.chs');if(l)l.querySelectorAll('.ch').forEach(c=>c.classList.toggle('is-on',!!c.querySelector('input:checked')))}});
+  if(t.closest&&t.closest('.ag-nv')&&t.matches('input[type=radio],input[type=checkbox]')){const l=t.closest('.chs');if(l)l.querySelectorAll('.ch').forEach(c=>c.classList.toggle('is-on',!!c.querySelector('input:checked')))}});
+
+/* ================= Pedidos de mudança do distrital/regional (14/12) =================
+   Antes do aceite: o solicitante muda as datas ou cancela direto.
+   Depois do aceite: ele PEDE reagendamento ou cancelamento; a gestão reagenda (em qualquer data) ou recusa. */
+const ORIG_REP=['Necessidade da equipe comercial','Necessidade do cliente'];
+const pedAberto=s=>s&&s.pedidoAlt&&s.pedidoAlt.status==='pendente'?s.pedidoAlt:null;
+const souRep=()=>!S.gestor&&S.perfil?.papel!=='tecnico';
+const meuNome=()=>S.perfil?.nome||ALTA.usuario()?.nome||ALTA.usuario()?.email||'';
+function resolvePed(s,tipo,status,resp){const p=pedAberto(s);if(!p||(tipo&&p.tipo!==tipo))return{};
+  return{pedidoAlt:null,pedidosAlt:[...(s.pedidosAlt||[]),{...p,status:status||'atendido',resolvidoEm:Date.now(),resolvidoPor:S.uid||null,...(resp?{resposta:resp}:{})}]}}
+function acoesPed(s,e){
+  const ac=[],p=pedAberto(s),b=(act,t,cls)=>`<button class="btn${cls?' '+cls:''}" type="button" data-act="${act}" data-id="${s.id}">${t}</button>`;
+  if(S.gestor){if(p&&['Agendada','Relatório pendente'].includes(e))ac.push(b('pedrecusar','Recusar pedido'));return ac}
+  if(!S.canWrite)return ac;
+  if(S.perfil?.papel==='tecnico'){if(e==='Solicitada'&&s.criadoPor===S.uid)ac.push(b('cancelar','Cancelar solicitação','danger'));return ac}
+  if(e==='Solicitada')ac.push(b('repdatas','Reagendar'),b('cancelar','Cancelar solicitação','danger'));
+  else if(e==='Agendada'){if(p)ac.push(b('pedretirar','Desistir do pedido'));else ac.push(b('pedreag','Reagendar'),b('pedcanc','Cancelar','danger'))}
+  return ac;
+}
+function avisoPed(s){const p=pedAberto(s);if(!p)return'';
+  const dts=p.datas?[p.datas.ida&&'ida '+fmtD(p.datas.ida),p.datas.inicio&&'atendimentos '+fmtD(p.datas.inicio)+(p.datas.fim&&p.datas.fim!==p.datas.inicio?' a '+fmtD(p.datas.fim):''),p.datas.volta&&'volta '+fmtD(p.datas.volta)].filter(Boolean).join(' · '):'';
+  return `<div class="ped-av"><p class="ped-t"><b>${p.tipo==='reag'?'Pedido de reagendamento':'Pedido de cancelamento'}</b> de ${esc(p.porNome||'solicitante')}, em ${fmtTs(p.em)}${S.gestor?'':' · aguardando a gestão'}</p>
+   <dl class="dl"><dt>Por necessidade de quem</dt><dd>${esc(p.origem||'—')}</dd><dt>Motivo</dt><dd>${esc(p.motivo||'—')}</dd>${dts?`<dt>Datas sugeridas</dt><dd>${dts}</dd>`:''}</dl>
+   ${S.gestor?`<p class="fd-h">${p.tipo==='reag'?'Use <b>Reagendar</b> para confirmar nas datas sugeridas ou em outras datas, ou <b>Recusar pedido</b>.':'Use <b>Cancelar solicitação</b> para confirmar o cancelamento, ou <b>Recusar pedido</b>.'}</p>`:''}</div>`}
+function ultimaRespostaPed(s){const h=(s.pedidosAlt||[]).slice(-1)[0];if(!h||h.status!=='recusado'||pedAberto(s))return'';
+  if(Date.now()-(h.resolvidoEm||0)>30*864e5)return'';
+  return `<div class="ped-av ped-rec"><p class="ped-t"><b>${h.tipo==='reag'?'Pedido de reagendamento':'Pedido de cancelamento'} recusado</b> em ${fmtTs(h.resolvidoEm)}</p>${h.resposta?`<p class="fd-h">${esc(h.resposta)}</p>`:''}</div>`}
+
+const datasGrupo=(v,on,pre)=>{const seq=on?[['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true]]:[['ida','Data de ida',true],['inicio','Início dos atendimentos',true],['fim','Fim dos atendimentos',true],['volta','Data de volta',true]];
+  return `<div class="dts-g">${seq.map(([k,l],i)=>`<div class="dt"><label class="fd-l" for="${pre}_${k}"><i class="dt-n" aria-hidden="true">${i+1}</i><span>${l} <em class="obr" aria-label="obrigatório">*</em></span></label><input class="field" type="date" id="${pre}_${k}" name="${k}" value="${esc(v[k]||'')}"></div>`).join('')}</div>`};
+const voltarBtn=s=>`<button class="btn" type="button" data-act="ver" data-id="${s.id}">Voltar</button>`;
+const MODOS_PED={
+  repdatas:s=>{const on=s.v===2&&soOnline(s),v={ida:s.dataIda,inicio:s.dataInicio||s.dataSugerida,fim:s.dataFim,volta:s.dataVolta};
+    return `<div class="box ag-box"><h3 class="ag-tit">Alterar as datas do pedido</h3><form class="nv ag-nv" id="frepdt" data-id="${s.id}" novalidate>
+     <p class="dts-nota">O pedido ainda não foi aceito, então as novas datas valem direto. A gestão vê a mudança ao agendar.</p>
+     <div class="blk dts"><h4 class="blk-t">Novas datas</h4>${datasGrupo(v,on,'rd')}</div>
+     <div class="blk">${motivosCh('motivo',motLista(MOT_REAG,true),'','rd_mot')}</div>
+     <p class="ferr" id="rderr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Salvar novas datas</button></div></div></form></div>`},
+  pedreag:s=>{const a=s.agendamento||{},on=s.v===2&&soOnline(s);
+    return `<div class="box ag-box"><h3 class="ag-tit">Pedir reagendamento</h3><form class="nv ag-nv" id="fpedreag" data-id="${s.id}" novalidate>
+     <p class="dts-nota">Hoje: ${esc(tecNome(a.tecnicoId))}, ${periodoCurto(a)}. O atendimento já está na agenda do técnico, então a gestão confere a agenda e confirma a nova data. Até lá, vale a data atual.</p>
+     <div class="blk">${grupo('Por necessidade de quem?',true,`<div class="chs chs-2">${ORIG_REP.map(o=>chx('radio','origem',o,o.replace('Necessidade da ','').replace('Necessidade do ','').replace(/^./,c=>c.toUpperCase()),false)).join('')}</div>`)}
+     ${motivosCh('motivo',motLista(MOT_REAG,true),'','pr_mot')}</div>
+     <div class="blk dts"><h4 class="blk-t">Datas sugeridas</h4><p class="dts-nota">Sugira as novas datas. A gestão pode confirmar estas ou propor outras.</p>${datasGrupo({ida:a.ida,inicio:a.inicio,fim:a.fim,volta:a.volta},on,'pr')}</div>
+     <p class="ferr" id="prerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Enviar pedido</button></div></div></form></div>`},
+  pedcanc:s=>{const a=s.agendamento||{};
+    return `<div class="box ag-box"><h3 class="ag-tit">Pedir cancelamento</h3><form class="nv ag-nv" id="fpedcanc" data-id="${s.id}" novalidate>
+     <p class="dts-nota">Hoje: ${esc(tecNome(a.tecnicoId))}, ${periodoCurto(a)}. A gestão confirma o cancelamento e libera a agenda do técnico. Até lá, o atendimento continua agendado.</p>
+     <div class="blk">${grupo('Por necessidade de quem?',true,`<div class="chs chs-2">${ORIG_REP.map(o=>chx('radio','origem',o,o.replace('Necessidade da ','').replace('Necessidade do ','').replace(/^./,c=>c.toUpperCase()),false)).join('')}</div>`)}
+     ${motivosCh('motivo',motLista(MOT_CANC,true),'','pc_mot')}</div>
+     <p class="ferr" id="pcerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn danger" type="submit">Enviar pedido de cancelamento</button></div></div></form></div>`},
+  pedrecusar:s=>{const p=pedAberto(s)||{};
+    return `<div class="box ag-box"><h3 class="ag-tit">Recusar o pedido de ${p.tipo==='canc'?'cancelamento':'reagendamento'}</h3><form class="nv ag-nv" id="fpedrec" data-id="${s.id}" novalidate>
+     <p class="dts-nota">O atendimento continua como está agendado. ${esc(p.porNome||'O solicitante')} vê a sua resposta na solicitação.</p>
+     <div class="blk">${fd('pf_resp','Resposta para o solicitante',true,'<textarea class="field" id="pf_resp" name="resposta" rows="2" placeholder="Ex.: o técnico não tem outra data neste mês; mantivemos a data atual."></textarea>')}</div>
+     <p class="ferr" id="pferr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Recusar pedido</button></div></div></form></div>`},
+  pedretirar:s=>`<div class="box ag-box"><h3 class="ag-tit">Desistir do pedido</h3><form class="nv ag-nv" id="fpedret" data-id="${s.id}" novalidate>
+     <p class="dts-nota">O pedido sai da lista da gestão e o atendimento continua como está agendado.</p>
+     <p class="ferr" id="pterr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Desistir do pedido</button></div></div></form></div>`
+};
+function lerDatas(f,on){const g=k=>f.elements[k]?.value||'';const d={inicio:g('inicio'),fim:g('fim')};if(!on){d.ida=g('ida');d.volta=g('volta')}return d}
+function errDatas(d,on){if(!d.inicio||!d.fim||(!on&&(!d.ida||!d.volta)))return'Preencha todas as datas.';if(d.fim<d.inicio)return'O fim dos atendimentos não pode ser antes do início.';if(!on&&d.ida>d.inicio)return'A data de ida não pode ser depois do início dos atendimentos.';if(!on&&d.volta<d.fim)return'A data de volta não pode ser antes do fim dos atendimentos.';return''}
+document.addEventListener('submit',async e=>{const f=e.target;if(!['frepdt','fpedreag','fpedcanc','fpedrec','fpedret'].includes(f.id))return;
+  e.preventDefault();e.stopImmediatePropagation();
+  const id=f.dataset.id,s=byId(S.sol,id);if(!s)return;const on=s.v===2&&soOnline(s),ref=S.db.collection(P_SOL).doc(id),fdt=new FormData(f);
+  const er=(sel,m)=>erro($(sel),m),bt=f.querySelector('button[type=submit]');
+  const salvar=async(obj,msg,sel)=>{if(bt)bt.disabled=true;try{await ref.update({...obj,atualizadoEm:Date.now()});flash(msg,id)}catch(x){if(bt)bt.disabled=false;er(sel,'Não foi possível salvar. Verifique a conexão.')}};
+  if(f.id==='frepdt'){const d=lerDatas(f,on),[m,mx]=lerMotivo(f,'motivo'),x=errDatas(d,on);if(x)return er('#rderr',x);if(mx)return er('#rderr',mx);if(!m)return er('#rderr','Escolha o motivo da mudança.');
+    const de={ida:s.dataIda||'',inicio:s.dataInicio||s.dataSugerida||'',fim:s.dataFim||'',volta:s.dataVolta||''};
+    return salvar({dataInicio:d.inicio,dataFim:d.fim,...(on?{}:{dataIda:d.ida,dataVolta:d.volta}),...(s.v===2?{}:{dataSugerida:d.inicio}),alteracoesDatas:[...(s.alteracoesDatas||[]),{em:Date.now(),por:S.uid||null,porNome:meuNome(),de,para:d,motivo:m}]},'Datas do pedido alteradas','#rderr')}
+  if(f.id==='fpedreag'||f.id==='fpedcanc'){const sel=f.id==='fpedreag'?'#prerr':'#pcerr',o=fdt.get('origem'),[m,mx]=lerMotivo(f,'motivo');
+    if(!o)return er(sel,'Informe se é por necessidade da equipe comercial ou do cliente.');if(mx)return er(sel,mx);if(!m)return er(sel,'Escolha o motivo.');
+    const p={tipo:f.id==='fpedreag'?'reag':'canc',status:'pendente',origem:o,motivo:m,em:Date.now(),por:S.uid||null,porNome:meuNome(),porEmail:ALTA.usuario()?.email||''};
+    if(p.tipo==='reag'){const d=lerDatas(f,on),x=errDatas(d,on);if(x)return er(sel,x);p.datas=d}
+    return salvar({pedidoAlt:p},p.tipo==='reag'?'Pedido de reagendamento enviado à gestão':'Pedido de cancelamento enviado à gestão',sel)}
+  if(f.id==='fpedrec'){const r=(fdt.get('resposta')||'').trim();if(!r)return er('#pferr','Escreva a resposta para o solicitante.');return salvar(resolvePed(s,'', 'recusado',r),'Pedido recusado. O atendimento continua como estava.','#pferr')}
+  if(f.id==='fpedret')return salvar(resolvePed(s,'','retirado'),'Pedido retirado','#pterr');
+},true);
+
+/* motivos padronizados (14/12): lista fechada + "Outro motivo" com descrição, para os indicadores agruparem */
+const MOT_REAG=['Cliente indisponível na data','Cliente pediu para adiar','Clima ou condição das estradas','Conflito com outra agenda comercial','Técnico indisponível (saúde ou urgência)','Conflito na agenda do técnico','Problema de deslocamento (voo ou veículo)','Outro motivo'];
+const MOT_CANC=['Cliente desistiu do atendimento','Negociação com o cliente encerrada','Demanda resolvida de outra forma','Fazenda vendida ou atividade encerrada','Pedido duplicado ou feito por engano','Técnico indisponível, sem nova data possível','Outro motivo'];
+const motTec=m=>/Técnico|técnico/.test(m);
+const motLista=(l,rep)=>rep?l.filter(m=>!motTec(m)):l;
+function motSel(v,l){v=String(v||'');if(!v)return['',''];if(l.includes(v))return[v,''];const m=/^Outro motivo:\s*(.*)$/s.exec(v);return['Outro motivo',m?m[1]:v]}
+/* novo padrão (cartões) */
+function motivosCh(name,lista,val,txtId){const[sel,txt]=motSel(val,lista);
+  return `${grupo('Motivo',true,`<div class="chs chs-3">${lista.map(m=>chx('radio',name,m,m,sel===m)).join('')}</div>`)}<div class="mot-outro" data-mot="${name}" ${sel==='Outro motivo'?'':'hidden'}>${fd(txtId,'Descreva o motivo',true,`<input class="field" id="${txtId}" name="${name}Txt" value="${esc(txt)}">`)}</div>`}
+/* padrão antigo (formulário de cancelamento da gestão) */
+function motivosOpts(name,lista,val,txtId){const[sel,txt]=motSel(val,lista);
+  return `<fieldset class="full"><legend>Motivo <span class="req">*</span></legend><div class="opts">${lista.map((m,i)=>`<label><input type="radio" name="${name}" value="${esc(m)}"${sel===m?' checked':''}> ${esc(m)}</label>`).join('')}</div></fieldset><label class="full mot-outro" data-mot="${name}" ${sel==='Outro motivo'?'':'hidden'}>Descreva o motivo <span class="req">*</span><input class="field" id="${txtId}" name="${name}Txt" value="${esc(txt)}"></label>`}
+function lerMotivo(f,name){const v=new FormData(f).get(name)||'';if(v!=='Outro motivo')return[v,''];const t=(f.elements[name+'Txt']?.value||'').trim();return t?['Outro motivo: '+t,'']:['','Descreva o motivo.']}
+document.addEventListener('change',e=>{const t=e.target;if(!t.matches?.('input[type=radio]'))return;const w=t.form&&t.form.querySelector(`.mot-outro[data-mot="${t.name}"]`);if(w){w.hidden=t.value!=='Outro motivo';if(!w.hidden)setTimeout(()=>w.querySelector('input')?.focus(),0)}});
+/* antes do envio dos formulários da gestão: junta "Outro motivo" com a descrição no próprio campo */
+document.addEventListener('submit',e=>{const f=e.target;const map={fag:'reagMotivo',fcanc:'motivo'};const n=map[f.id];if(!n)return;
+  const r=[...f.querySelectorAll(`input[type=radio][name="${n}"]`)];if(!r.length)return;const c=r.find(x=>x.checked);
+  const errEl=f.querySelector(f.id==='fag'?'#aerr':'#xerr');
+  if(c&&c.value==='Outro motivo'){const t=(f.elements[n+'Txt']?.value||'').trim();if(!t){e.preventDefault();e.stopImmediatePropagation();erro(errEl,'Descreva o motivo.');return}c.value='Outro motivo: '+t;setTimeout(()=>{c.value='Outro motivo'},0)}
+  else if(!c&&f.id==='fcanc'){const og=new FormData(f).get('origem');if(og){e.preventDefault();e.stopImmediatePropagation();erro(errEl,'Escolha o motivo do cancelamento.')}}
+},true);
+
+/* Cancelar, Não agendar e Desfazer agendamento no padrão visual da Central (14/12).
+   Mesmos ids e nomes de campos: o salvamento continua o mesmo. */
+Object.assign(MODOS_PED,{
+  cancelar:s=>{const p=pedAberto(s)?.tipo==='canc'?pedAberto(s):null,gest=S.gestor,a=s.agendamento||{};
+    const ors=gest?ORIGENS:ORIG_REP;
+    return `<div class="box ag-box"><h3 class="ag-tit">Cancelar solicitação</h3><form class="nv ag-nv" id="fcanc" data-id="${s.id}" novalidate>
+     ${a.tecnicoId?`<p class="dts-nota">Agendada com ${esc(tecNome(a.tecnicoId))}, ${periodoCurto(a)}. Ao cancelar, o atendimento sai da agenda do técnico.</p>`:''}
+     ${s.relatorio?'<p class="dts-nota dts-alerta"><b>Esta solicitação já tem relatório.</b> Ao cancelar, o relatório deixa de contar nos indicadores, mas fica guardado aqui. Se for engano, use <b>Reabrir</b> para voltar como estava.</p>':''}
+     ${p?`<p class="dts-nota"><b>Preenchido com o pedido de ${esc(p.porNome||'solicitante')}.</b> Confira e confirme.</p>`:''}
+     <div class="blk">${grupo('Cancelamento por necessidade de quem?',true,`<div class="chs chs-3">${ors.map(o=>chx('radio','origem',o,o,p?.origem===o)).join('')}</div>`)}</div>
+     <div class="blk">${motivosCh('motivo',motLista(MOT_CANC,!gest),p?.motivo||'','x_motivo')}</div>
+     ${s.relatorio||!gest?'':`<div class="blk">${chkEmail(a.tecnicoId?'Enviar e-mail agora ao solicitante, com cópia para o distrital e o técnico':'')}</div>`}
+     <p class="ferr" id="xerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn danger" type="submit">Confirmar cancelamento</button></div></div></form></div>`},
+  naoag:s=>`<div class="box ag-box"><h3 class="ag-tit">Não agendar</h3><form class="nv ag-nv" id="fnaoag" data-id="${s.id}" novalidate>
+     <p class="dts-nota">Use quando a equipe técnica não puder atender este pedido. O solicitante fica sabendo o motivo.</p>
+     <div class="blk">${grupo('Motivo',true,`<div class="chs chs-2 chs-full">${MOT_NAOAG.map(m=>chx('radio','motivo',m,m,false)).join('')}</div>`)}
+     ${fd('na_obs','Observação para o solicitante',false,'<textarea class="field" id="na_obs" name="obs" rows="2" placeholder="Ex.: sugerimos remarcar para a segunda quinzena de novembro."></textarea>','Obrigatória quando o motivo for "Outro motivo".')}</div>
+     <div class="blk">${chkEmail()}</div>
+     <p class="ferr" id="naerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Confirmar</button></div></div></form></div>`,
+  desagendar:s=>{const a=s.agendamento||{};return `<div class="box ag-box"><h3 class="ag-tit">Desfazer agendamento</h3><form class="nv ag-nv" id="fdesag" data-id="${s.id}" novalidate>
+     <p class="dts-nota">O agendamento com ${esc(tecNome(a.tecnicoId))} (${periodoCurto(a)}) será desfeito. A solicitação volta para <b>Aguardando agendamento</b> e a visita sai da agenda do técnico. Nenhum e-mail é enviado.</p>
+     <div class="blk">${fd('dg_motivo','Motivo',false,'<textarea class="field" id="dg_motivo" name="motivo" rows="2" placeholder="Ex.: aceite feito por engano"></textarea>','Opcional.')}</div>
+     <p class="ferr" id="dgerr" hidden></p><div class="actions"><div class="right">${voltarBtn(s)}<button class="btn primary" type="submit">Desfazer agendamento</button></div></div></form></div>`}
+});
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

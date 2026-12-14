@@ -1055,6 +1055,44 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
 .ag-nv .actions{margin-top:4px}
 .ag-box{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px 18px 14px}
 
+/* ===== v.8 ===== */
+/* tabelas ordenáveis */
+table.ord thead th[aria-sort]{cursor:pointer;user-select:none;white-space:nowrap}
+table.ord thead th[aria-sort]:hover{color:var(--alta-deep)}
+table.ord thead th[aria-sort]:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.ord-i{display:inline-block;width:.9em;margin-left:4px;opacity:.35;font-size:.85em}
+.ord-i::before{content:"↕"}
+th[aria-sort="ascending"] .ord-i,th[aria-sort="descending"] .ord-i{opacity:1;color:var(--alta)}
+th[aria-sort="ascending"] .ord-i::before{content:"▲"}
+th[aria-sort="descending"] .ord-i::before{content:"▼"}
+table.it-lim:not(.is-all) tbody tr:nth-child(n+11){display:none}
+.it-mais{text-align:center}
+/* voltar à tela inicial */
+.volta-ini{display:flex;justify-content:center;margin:32px 0 8px}
+.volta-ini .btn{gap:8px}
+/* UF e depois a cidade */
+.ufcid{display:grid;grid-template-columns:minmax(96px,120px) minmax(0,1fr);gap:8px;width:100%}
+.ufcid .cb{max-width:none;width:100%}
+.ufcid .cb-in:disabled{background:var(--soft,#f3f5f9);cursor:not-allowed}
+.cb-list{max-height:min(320px,50vh);min-height:0}
+.ufcid .cb[data-cb$="_uf"] .cb-list{min-width:220px}
+.hosp-add .ufcid{flex:1 1 320px}
+form.f .lab-like{display:grid;gap:5px;font-size:.86rem;font-weight:600;color:var(--muted)}
+/* nomes parecidos: cidade e regional */
+.sim-m{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.sim-tag{display:inline-flex;align-items:center;gap:4px;font-size:.78rem;font-weight:600;padding:3px 9px;border-radius:999px;background:#eef1f6;color:var(--muted)}
+.sim-tag em{font-style:normal;font-weight:500}
+.sim-tag.is-ok{background:#e3f4ea;color:#17603a}
+.sim-tag.is-x{background:#f3f4f6;color:#6b7280}
+/* listas de busca não ficam mais cortadas dentro dos cartões de atividade */
+.atv{overflow:visible}
+.atv>.atv-h{border-radius:12px 12px 0 0}
+.cx-btn>span[aria-hidden]{margin-right:6px}
+/* asterisco de obrigatório logo depois do nome do campo, em todos os formulários */
+form.f label:not(.chk-mail):not(.full.chk-mail){display:block}
+form.f label:not(.chk-mail)>.req{display:inline;margin-left:3px}
+form.f label:not(.chk-mail)>:is(input,select,textarea,.field,.cb,.ufcid,small){display:block;width:100%;margin-top:5px}
+
 </style>
 </head>
 <body>
@@ -1067,7 +1105,7 @@ table.disp tbody th b{font-weight:600;color:var(--ink,#0f172a)}
       <span class="cx-div" aria-hidden="true"></span>
       <div class="grow"><h1>Central de Atendimento Técnico de <span class="ouro">Leite</span></h1><small id="cxArea">Equipe técnica de leite</small></div>
       <div id="areaCtl"></div>
-      <div class="cx-user"><span class="cx-av" id="cxAv" aria-hidden="true"></span><span class="cx-quem"><b id="cxNome"></b><small id="cxPapel"></small></span><a class="cx-btn" href="../">Áreas</a><button class="cx-btn" type="button" id="cxSair">Sair</button></div>
+      <div class="cx-user"><span class="cx-av" id="cxAv" aria-hidden="true"></span><span class="cx-quem"><b id="cxNome"></b><small id="cxPapel"></small></span><a class="cx-btn" href="../" title="Voltar à tela inicial"><span aria-hidden="true">⌂</span> Tela inicial</a><button class="cx-btn" type="button" id="cxSair">Sair</button></div>
     </div>
     <nav class="tabs" role="tablist" id="tabs"></nav>
   </div>
@@ -2052,7 +2090,7 @@ function openCad(tipo,id){
    <label class="full">Nome do técnico <span class="req">*</span><input class="field" id="k_nome" name="nome" value="${esc(d.nome||'')}"></label>
    <label>E-mail <span class="req">*</span><input class="field" id="k_email" name="email" type="email" value="${esc(d.email||'')}"></label>
    <label>Telefone<input class="field" id="k_ttel" name="telefone" type="tel" value="${esc(d.telefone||'')}"></label>
-   <label>Cidade de moradia<input class="field" id="k_tcid" name="cidadeBase" placeholder="Ex.: Uberaba/MG" value="${esc(d.cidadeBase||'')}"></label>
+   <div class="lab-like full"><span>Cidade de moradia</span>${cbCidade('k_tcid','cidadeBase',d.cidadeBase||'',()=>{})}</div>
    <label>Região de atuação<input class="field" id="k_regiao" name="regiao" value="${esc(d.regiao||'')}"></label>
    <label class="full">Tratamento no e-mail<select class="field" id="k_trat" name="tratamento"><option value="o" ${d.tratamento!=='a'?'selected':''}>com o (ex.: "reservada com o Alexandre")</option><option value="a" ${d.tratamento==='a'?'selected':''}>com a (ex.: "reservada com a Ana")</option></select></label>`}
   else if(tipo==='reg'){const d=id?regInfo(id)||{}:{};titulo=id?'Editar regional':'Nova regional';corpo=`
@@ -3308,7 +3346,7 @@ function gsolInd(){
     const pc=v=>v==null?'—':v+'%';
     const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="num">${x.n}</td><td class="num">${pc(x.ag)}<small>${x.nag}</small></td><td class="num${x.reag!=null&&x.reag>C.metaReag?' it-x':''}">${pc(x.reag)}<small>${x.nreag}</small></td><td class="num${x.sol!=null&&x.sol<C.metaUrg?' it-x':''}">${pc(x.sol)}<small>${x.dsol?x.nsol+' de '+x.dsol:''}</small></td></tr>`;
     const cab=`<thead><tr><th>${rot}</th><th>Recebidas</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
-    if(linhas.length>10)return `<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(0,10).map(lin).join('')}</tbody></table></div><details class="it-mais"><summary class="btn small">Ver as outras ${linhas.length-10}</summary><div class="tablewrap"><table class="it">${cab}<tbody>${linhas.slice(10).map(lin).join('')}</tbody></table></div></details>`;
+    if(linhas.length>10)return `<div class="tablewrap"><table class="it it-lim">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div><div class="it-mais"><button type="button" class="btn small" data-itall="${linhas.length-10}">Ver as outras ${linhas.length-10}</button></div>`;
     return linhas.length?`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada no período.</p>'};
   const tipos=contar(K.rec,tipoDe),temas=contar(K.rec,temaDe);
   const sec1=`<h3 class="sec" id="sec-dem">Demanda: o que o campo está pedindo</h3>
@@ -3710,21 +3748,38 @@ function atualizarDlCidades(){
   if(!S.cidades||document.getElementById('dl_cid'))return;
   const dl=document.createElement('datalist');dl.id='dl_cid';dl.innerHTML=S.cidades.map(c=>`<option value="${esc(c.v)}">`).join('');document.body.appendChild(dl);
 }
-const CAMPOS_CIDADE='#k_tcid,[data-ck="cidade"],#n_cidadeChegada,#n_cidadeHospedagem';
+const CAMPOS_CIDADE='[data-ck="cidade"],#n_cidadeChegada,#n_cidadeHospedagem';
 document.addEventListener('focusin',e=>{const i=e.target;if(i.matches?.(CAMPOS_CIDADE)){i.setAttribute('list','dl_cid');i.setAttribute('autocomplete','off');if(!S.cidades)carregarCidades()}},true);
 
 /* novas listas no campo de seleção com busca */
 cbOptions=(base=>c=>{
   if(c.kind==='tecSol'){const gp=new Set((S.gp||[]).map(g=>String(g.email||'').toLowerCase()).filter(Boolean)),gn=new Set((S.gp||[]).map(g=>norm(g.nome)));
     return sortN(S.tec).filter(t=>!gp.has(String(t.email||'').toLowerCase())&&!gn.has(norm(t.nome))).map(t=>({v:t.nome,l:t.nome,s:t.cidadeBase||''}))}
-  if(c.kind==='cid')return S.cidades||[];
+  if(c.kind==='cid'){if(!c.uf||!S.cidades)return S.cidades||[];S._cidUF=S._cidUF&&S._cidUF.src===S.cidades?S._cidUF:{src:S.cidades};
+    return S._cidUF[c.uf]||(S._cidUF[c.uf]=S.cidades.filter(o=>o.v.endsWith('/'+c.uf)).map(o=>{const n=o.v.slice(0,-3);return{v:o.v,l:n,s:'',q:norm(n)}}))}
+  if(c.kind==='uf')return UFS.map(([u,n])=>({v:u,l:u,s:n,q:norm(u+' '+n)}));
   if(c.kind==='rregs')return (S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais()).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
   if(c.kind==='tema')return [...TEMAS_LEITE.flatMap(x=>x.radio?x.radio.filter(r=>r!=='Ambos').map(r=>'Genética - '+r):x.chk?x.chk.map(o=>'Softwares - '+o):[x.v]).map(v=>({v,l:v,s:'Leite'})),...TEMAS_CORTE.map(x=>({v:x.v,l:x.v,s:'Corte'}))];
   if(c.kind==='aero')return AEROPORTOS;
   if(c.kind==='pais')return PAISES.map(p=>({v:p,l:p,s:''}));
   return base(c);
 })(cbOptions);
-const cbCidade=(id,name,value,onPick,ph)=>cb(id,{kind:'cid',name,value,placeholder:ph||'Digite o nome da cidade…',livre:!S.cidades,onPick});
+/* cidade em dois passos: primeiro a UF, depois a cidade daquela UF (guarda "Cidade/UF") */
+const UFS=[['AC','Acre'],['AL','Alagoas'],['AP','Amapá'],['AM','Amazonas'],['BA','Bahia'],['CE','Ceará'],['DF','Distrito Federal'],['ES','Espírito Santo'],['GO','Goiás'],['MA','Maranhão'],['MT','Mato Grosso'],['MS','Mato Grosso do Sul'],['MG','Minas Gerais'],['PA','Pará'],['PB','Paraíba'],['PR','Paraná'],['PE','Pernambuco'],['PI','Piauí'],['RJ','Rio de Janeiro'],['RN','Rio Grande do Norte'],['RS','Rio Grande do Sul'],['RO','Rondônia'],['RR','Roraima'],['SC','Santa Catarina'],['SP','São Paulo'],['SE','Sergipe'],['TO','Tocantins']];
+const UFSEL={};
+function cbCidade(id,name,value,onPick,ph){
+  if(!S.cidades){carregarCidades();return cb(id,{kind:'cid',name,value,placeholder:ph||'Digite a cidade e a UF (ex.: Uberaba/MG)',livre:true,onPick})}
+  const m=/\/([A-Z]{2})$/.exec(value||''),uf=m?m[1]:(UFSEL[id]||'');if(uf)UFSEL[id]=uf;
+  const c=cb(id,{kind:'cid',uf,name,value,placeholder:uf?(ph||'Digite o nome da cidade…'):'Primeiro, a UF',livre:false,onPick});
+  return `<div class="ufcid">${cb(id+'_uf',{kind:'uf',value:uf,placeholder:'UF',onPick:u=>ufPick(id,u)})}${uf?c:c.replace('class="field cb-in"','class="field cb-in" disabled')}</div>`;
+}
+function ufPick(id,u){
+  UFSEL[id]=u||'';const c=CBS[id],w=cbEl(id);if(!c||!w)return;c.uf=u||'';
+  const inp=w.querySelector('.cb-in');inp.disabled=!u;inp.placeholder=u?'Digite o nome da cidade…':'Primeiro, a UF';
+  const cur=w.dataset.value;
+  if(cur&&!cur.endsWith('/'+u)){cbPick(id,'');setTimeout(()=>{const i=document.getElementById(id);if(i&&!i.disabled)i.focus()},60)}
+  else if(u)setTimeout(()=>inp.focus(),0);
+}
 
 /* ---- o que falta, por etapa ---- */
 function faltasNova(d){
@@ -3932,7 +3987,7 @@ function nova(){
           const saida=tl.length?`<p class="fd-h">Saindo de ${tl.map(t=>`<b>${esc(t.cidadeBase||'cidade não cadastrada')}</b> (${esc(primeiroNome(t.nome))})`).join(', ')}.</p>`:`<p class="fd-h">Marque um técnico de preferência para já vermos a cidade de saída.</p>`;
           const sugBusca=[r.representante,di.nome].filter(Boolean);
           const busca=(rot,extra)=>`<div class="row2">${fd('n_buscaNome',rot,true,inp('buscaNome',d.buscaNome,`placeholder="${esc(sugBusca.length?'Ex.: '+sugBusca.join(' ou '):'Nome de quem busca')}" list="dl_busca"`)+`<datalist id="dl_busca">${sugBusca.map(n=>`<option value="${esc(n)}">`).join('')}</datalist>`)}${extra}</div>`;
-          const cidDest=(rot,ph)=>fd('cbNCid',rot,true,cbCidade('cbNCid','cidadeChegada',d.cidadeChegada,()=>{S.draft=lerNova($('#fnova'));rr()},ph));
+          const cidDest=(rot,ph)=>fd('cbNCid_uf',rot,true,cbCidade('cbNCid','cidadeChegada',d.cidadeChegada,()=>{S.draft=lerNova($('#fnova'));rr()},ph));
           if(tp==='Técnico'){const lr=linkRota(orig,d.cidadeChegada);
             qd+=`<div class="row2">${cidDest('Cidade de destino')}${fd('n_horaChegada','Precisa chegar até',true,inp('horaChegada',d.horaChegada,'type="time"'),'Horário aproximado no dia da ida.')}</div>
             <div class="ext">${saida}<a class="btn ext-b${lr?'':' is-off'}" ${lr?`href="${lr}" target="_blank" rel="noopener"`:'aria-disabled="true"'}>Ver rota no Google Maps</a></div>
@@ -4110,6 +4165,69 @@ function carregarFotos(){
 function iniciais(n){const p=String(n||'').trim().split(/\s+/);return((p[0]||'')[0]||'').toUpperCase()+((p.length>1?p[p.length-1][0]:'')||'').toUpperCase()}
 function avTec(t,cls){if(!t)return'';if(!S.fotos)carregarFotos();const f=S.fotos&&S.fotos[t.id];return f?`<img class="av-tec ${cls||''}" src="${f}" alt="" loading="lazy">`:`<span class="av-tec av-ini ${cls||''}" aria-hidden="true">${esc(iniciais(t.nome))}</span>`}
 
+/* ================= v.8: ordenar tabelas, datas em sequência, voltar à tela inicial ================= */
+/* 1 · toda tabela ordena ao clicar no título da coluna (crescente ↔ decrescente) */
+const ORD={};
+const ordChave=t=>(S.tab||'')+'|'+[...t.tHead.rows[0].cells].map(c=>c.textContent.trim()).join('|');
+function ordValor(td){
+  if(!td)return null;const tx=td.textContent.replace(/\s+/g,' ').trim();
+  if(!tx||/^[—–](\s|\d|$)|^-$/.test(tx))return null;
+  let m=/(\d{2})\/(\d{2})\/(\d{4})/.exec(tx);if(m)return{n:+(m[3]+m[2]+m[1])};
+  m=/^(\d{2})\/(\d{2})\b/.exec(tx);if(m)return{n:+(m[2]+m[1])};
+  m=/^(?:R\$\s*)?(-?[\d.]*\d(?:,\d+)?)\s*(%|h|dias?\b)?/.exec(tx);if(m)return{n:parseFloat(m[1].replace(/\./g,'').replace(',','.'))};
+  return{s:tx};
+}
+function ordAplicar(t){
+  const st=ORD[t.dataset.ordk];const tb=t.tBodies[0];if(!tb)return;
+  [...t.tHead.rows[0].cells].forEach((c,i)=>{if(!c.textContent.trim())return;c.setAttribute('aria-sort',st&&st.c===i?(st.d>0?'ascending':'descending'):'none')});
+  if(!st)return;
+  const rows=[...tb.rows],ix=new Map(rows.map((r,i)=>[r,i]));
+  const ord=rows.slice().sort((a,b)=>{const x=ordValor(a.cells[st.c]),y=ordValor(b.cells[st.c]);
+    if(!x&&!y)return ix.get(a)-ix.get(b);if(!x)return 1;if(!y)return -1;
+    const r=x.n!=null&&y.n!=null?x.n-y.n:String(x.s??x.n).localeCompare(String(y.s??y.n),'pt-BR',{numeric:true,sensitivity:'base'});
+    return r*st.d||ix.get(a)-ix.get(b)});
+  if(ord.some((r,i)=>r!==rows[i]))ord.forEach(r=>tb.appendChild(r));
+}
+function ordPreparar(root){
+  (root||document).querySelectorAll('table').forEach(t=>{
+    if(t.classList.contains('agmat')||t.classList.contains('disp')||!t.tHead||!t.tHead.rows[0]||!t.tBodies[0])return;
+    if(t.tBodies[0].rows.length<2||t.tBodies[0].querySelector('td[colspan]'))return;
+    if(!t.dataset.ordk){t.dataset.ordk=ordChave(t);t.classList.add('ord');
+      [...t.tHead.rows[0].cells].forEach(c=>{if(c.textContent.trim()&&!c.querySelector('.ord-i')){c.tabIndex=0;c.insertAdjacentHTML('beforeend','<span class="ord-i" aria-hidden="true"></span>')}})}
+    ordAplicar(t)});
+}
+function ordClicar(th){
+  const t=th.closest('table.ord');if(!t)return;const i=th.cellIndex,k=t.dataset.ordk,st=ORD[k];
+  ORD[k]=st&&st.c===i?{c:i,d:-st.d}:{c:i,d:ordValor(t.tBodies[0].rows[0]?.cells[i])?.n!=null?-1:1};
+  ordAplicar(t);
+}
+document.addEventListener('click',e=>{const th=e.target.closest?.('table.ord thead th');if(th&&th.textContent.trim()){ordClicar(th);return}
+  const b=e.target.closest?.('[data-itall]');if(b){const t=b.closest('.it-mais')?.previousElementSibling?.querySelector('table');if(t){const on=t.classList.toggle('is-all');b.textContent=on?'Mostrar só os 10 primeiros':'Ver as outras '+b.dataset.itall}}});
+document.addEventListener('keydown',e=>{const th=e.target.closest?.('table.ord thead th');if(th&&(e.key==='Enter'||e.key===' ')){e.preventDefault();ordClicar(th)}});
+
+/* 3 · datas em sequência: cada data só aceita o mesmo dia ou depois das anteriores */
+function seqDatas(root){
+  (root||document).querySelectorAll('.dts-g').forEach(g=>{let mx='';
+    g.querySelectorAll('input[type=date]').forEach(i=>{if(i.dataset.min0==null)i.dataset.min0=i.getAttribute('min')||'';
+      const mn=[i.dataset.min0,mx].filter(Boolean).sort().pop()||'';if(mn)i.min=mn;else i.removeAttribute('min');
+      if(i.value&&i.value>mx)mx=i.value})});
+}
+document.addEventListener('change',e=>{const i=e.target;if(!i.matches?.('.dts-g input[type=date]')||!i.value)return;
+  const g=i.closest('.dts-g'),l=[...g.querySelectorAll('input[type=date]')],k=l.indexOf(i);
+  const ant=l.slice(0,k).map(x=>x.value).filter(Boolean).sort().pop();
+  if(ant&&i.value<ant){i.value='';i.dispatchEvent(new Event('input',{bubbles:true}));toast('Escolha uma data igual ou depois de '+fmtD(ant)+'.');return}
+  l.slice(k+1).forEach(x=>{if(x.value&&x.value<i.value){x.value='';x.dispatchEvent(new Event('input',{bubbles:true}))}});
+  seqDatas(g.parentNode)},true);
+
+/* 2 · botão de voltar à tela inicial no fim de toda página */
+function voltarInicio(){
+  const app=document.getElementById('app');if(!app||!app.firstElementChild)return;
+  const v=app.querySelector(':scope>.volta-ini');if(v&&v===app.lastElementChild)return;if(v)v.remove();
+  app.insertAdjacentHTML('beforeend','<div class="volta-ini"><a class="btn" href="../"><span aria-hidden="true">⌂</span> Voltar à tela inicial</a></div>');
+}
+let _v8T=0;
+new MutationObserver(()=>{if(_v8T)return;_v8T=requestAnimationFrame(()=>{_v8T=0;if(S.db&&!S.cidades)try{carregarCidades()}catch(_){}ordPreparar();seqDatas();voltarInicio()})}).observe(document.body,{childList:true,subtree:true});
+
 
 /* ================= Relatório de atendimento v2 (09/12, revisto 11/12): por dia, atividades ilimitadas, campos em cascata ================= */
 const REL_ATIV=[
@@ -4162,6 +4280,7 @@ function camposAtiv(a){
   if(!a.k)return[];
   return ORDEM[a.k].filter(c=>{
     if(c==='pais')return intlAt(a);
+    if(c==='cidade'&&intlAt(a))return false;
     if(c==='cidade'&&a.k==='pal')return a.modo==='Presencial';
     if(c==='vacas')return a.modo==='Presencial';
     return true});
@@ -4189,7 +4308,7 @@ function faltasAtiv(a,pf){if(!a.k)return['Tipo de atividade'];return camposAtiv(
 function faltasCustos(d,s){
   if(soOnline(s))return[];const f=[],c=d.custos||{};
   if(!c.aereo)f.push(['cus','Se houve compra de passagem aérea']);else if(c.aereo==='Sim'&&lerBRL(c.passagem)==null)f.push(['cus','Valor das passagens aéreas']);
-  if(!c.aluguel)f.push(['cus','Se houve aluguel de carro']);else if(c.aluguel!=='Não'&&lerBRL(c.aluguelVal)==null)f.push(['cus','Valor do aluguel do carro']);
+  if(!c.aluguel||(c.aereo==='Sim'&&c.aluguel==='Completo'))f.push(['cus','Se houve aluguel de carro']);else if(c.aluguel!=='Não'&&lerBRL(c.aluguelVal)==null)f.push(['cus','Valor do aluguel do carro']);
   semanasDe(d.inicio,d.fim).forEach(w=>{if(lerBRL((c.exp||{})[w])==null)f.push(['cus',`Expensify: semana de ${ddmm(w)}`])});
   return f;
 }
@@ -4231,10 +4350,12 @@ function similares(a,s){
     const ri=regInfo(s.regional)||{},rgOk=x=>!!x&&[s.regional,ri.representante].filter(Boolean).some(y=>normKey(y)===normKey(x));
     const mesmaCid=!!(a.cidade&&(c.ci===a.cidade||(ev&&ev.cid.has(a.cidade)))),mesmaReg=!!(s.regional&&(rgOk(c.rg)||(ev&&ev.reg.has(s.regional))));
     if(!(dois||mesmaCid||mesmaReg))continue;
-    out.push({n:c.n,p:progDe(c.n),pq:[mesmaCid?'mesma cidade':'',mesmaReg?'mesma regional':'',dois?'mesmos sobrenomes':''].filter(Boolean).join(', '),sc:(mesmaCid?4:0)+(mesmaReg?2:0)+(dois?1:0)});
+    const cid=c.ci||(ev&&ev.cid.size===1?[...ev.cid][0]:''),reg=c.rg||(ev&&ev.reg.size===1?[...ev.reg][0]:'');
+    out.push({n:c.n,p:progDe(c.n),cid,reg,mesmaCid,mesmaReg,dois,sc:(mesmaCid?4:0)+(mesmaReg?2:0)+(dois?1:0)});
     if(out.length>200)break}
   return out.sort((x,y)=>y.sc-x.sc||x.n.localeCompare(y.n,'pt-BR')).slice(0,6);
 }
+const simTag=(ok,txt,st)=>`<span class="sim-tag${ok?' is-ok':st?' is-x':''}">${ok?'<i aria-hidden="true">✓</i>':''}${esc(txt)}${st?` <em>(${st})</em>`:''}</span>`;
 function cidadeAuto(a,s){
   const cl=S.clientes.find(y=>y.n===a.nome&&(!a.codigo||y.c===a.codigo))||S.clientes.find(y=>y.n===a.nome);if(cl&&cl.ci)return[cl.ci,'Preenchida pela base de vendas. Confira.'];
   const fi=(S.fichas||{})[fichaId(a)];if(fi&&fi.cidade)return[fi.cidade,'Preenchida pela ficha do cliente. Confira.'];
@@ -4272,13 +4393,13 @@ const rinp=(i,f,v,attrs='')=>`<input class="field" id="ra${i}_${f}" data-a="${i}
 function ativCard(a,i,n,dia,s){
   const pf=perfisSol(s),fal=faltasAtiv(a,pf);
   let b=grupo('Tipo de atividade',true,`<div class="chs chs-4">${REL_ATIV.map(x=>rch('radio',i,'k',x.k,x.l,a.k===x.k)).join('')}</div>`);
-  const cidCb=(rot,hint)=>fd(`cbRA${i}c`,rot,true,cb(`cbRA${i}c`,{kind:'cid',name:'',value:a.cidade,placeholder:'Digite o nome da cidade…',livre:!S.cidades,onPick:v=>{relSet(i,'cidade',v);a._cidHint='';drawRel2()}}),hint);
+  const cidCb=(rot,hint)=>fd(`cbRA${i}c_uf`,rot,true,cbCidade(`cbRA${i}c`,'',a.cidade,v=>{relSet(i,'cidade',v);a._cidHint='';drawRel2()}),hint);
   const cliCb=(livre)=>cb(`cbRA${i}n`,{kind:'cli',livre,value:a.nome,placeholder:'Procurar pelo nome de faturamento…',onPick:v=>{pegarCliente(i,v);drawRel2()}});
   const progBadge=a.nome&&a.cli!=='Prospecto'?(()=>{const p=progDe(a.nome);return p?`<span class="prog prog-${p==='Cliente Alta'?'alta':p.includes('CRIA')?'cria':'int'}">${p}</span>`:'<span class="prog prog-x">Nome não encontrado na base de clientes. Confira a grafia.</span>'})():'';
   const extrasBox=()=>{if(a.cli==='Prospecto'||!a.nome)return'';let h='';
     if(a.extras.length)h+=`<div class="ext-ja"><span class="fd-h">Também faturado como:</span>${a.extras.map((n,j)=>`<span class="chip ext-chip">${esc(n)}<button type="button" class="ext-x" data-rextx="${i}|${j}" aria-label="Tirar ${esc(n)}">×</button></span>`).join('')}</div>`;
     const sim=similares(a,s);
-    if(sim.length)h+=`<div class="sim"><p class="sim-t"><b>Nomes de faturamento parecidos</b> Um cliente pode ter mais de um nome de faturamento. Se algum destes for do mesmo cliente, adicione-o também para não separar as análises.</p><ul>${sim.map(x=>`<li><span><b>${esc(x.n)}</b><small>${esc([x.p,x.pq].filter(Boolean).join(' · '))}</small></span><button type="button" class="btn small" data-rext="${i}" data-n="${esc(x.n)}">+ Adicionar</button></li>`).join('')}</ul></div>`;
+    if(sim.length)h+=`<div class="sim"><p class="sim-t"><b>Nomes de faturamento parecidos</b> Um cliente pode ter mais de um nome de faturamento. Se algum destes for do mesmo cliente, adicione-o também para não separar as análises.</p><ul>${sim.map(x=>`<li><span><b>${esc(x.n)}</b><small>${esc([x.p,x.dois?'mesmos sobrenomes':'mesmo sobrenome'].filter(Boolean).join(' · '))}</small><span class="sim-m">${simTag(x.mesmaCid,x.cid?'Cidade: '+x.cid:'Cidade não informada',x.mesmaCid?'mesma cidade':x.cid&&a.cidade?'outra cidade':'')}${simTag(x.mesmaReg,x.reg?'Regional: '+x.reg:'Regional não informada',x.mesmaReg?'mesma regional':x.reg?'outra regional':'')}</span></span><button type="button" class="btn small" data-rext="${i}" data-n="${esc(x.n)}">+ Adicionar</button></li>`).join('')}</ul></div>`;
     return h};
   const H={
     titulo:()=>fd(`ra${i}_titulo`,'Título da palestra',true,rinp(i,'titulo',a.titulo,'placeholder="Ex.: Manejo de bezerras do nascimento ao desaleitamento"')),
@@ -4292,7 +4413,7 @@ function ativCard(a,i,n,dia,s){
       if(a.k==='acw')return fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb(false)+progBadge)+extrasBox();
       if(a.cli==='Prospecto')return `<div class="row2">${fd(`cbRA${i}n`,a.k==='dc'?'Nome do cliente (prospecto)':'Nome do prospecto',true,cb(`cbRA${i}n`,{kind:'prosp',livre:true,value:a.nome,placeholder:'Digite o nome ou procure um prospecto já cadastrado',onPick:v=>{pegarProspecto(i,v);drawRel2()}}),a.k==='dc'?'O prospecto fica cadastrado na Central para acompanharmos se ele passa a comprar.':'O prospecto fica cadastrado na Central.')}${fd(`ra${i}_contato`,'Contato (telefone)',false,rinp(i,'contato',a.contato,'type="tel" placeholder="(00) 00000-0000"'))}</div>`;
       return fd(`cbRA${i}n`,'Nome de faturamento',true,cliCb(true)+progBadge)+extrasBox()},
-    cidade:()=>intlAt(a)?`<div class="row2">${fd(`ra${i}_cidade`,'Cidade',true,rinp(i,'cidade',a.cidade,'placeholder="Cidade no exterior"'))}</div>`:`<div class="row2">${cidCb('Cidade/UF',a._cidHint||'')}</div>`,
+    cidade:()=>`<div class="row2">${cidCb('UF e cidade',a._cidHint||'')}</div>`,
     publico:()=>grupo('Público principal',true,`<div class="chs chs-4">${PUBLICOS.map(p=>rch('checkbox',i,'publico',p,p,a.publico.includes(p))).join('')}</div>`,'pode marcar mais de um'),
     pessoas:()=>`<div class="row2">${fd(`ra${i}_pessoas`,a.k==='trein'?'Número de pessoas treinadas':'Número de ouvintes',true,rinp(i,'pessoas',a.pessoas,'type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off"'))}</div>`,
     focos:()=>{
@@ -4342,7 +4463,7 @@ function custosBody(d,s){
   const pass=[];
   pass.push([!!c.aereo&&(c.aereo==='Não'||lerBRL(c.passagem)!=null),grupo('Houve compra de passagem aérea?',true,`<div class="chs chs-3">${[['Sim','Sim'],['Não','Não']].map(([v,l])=>`<label class="ch ch-r${c.aereo===v?' is-on':''}"><input type="radio" name="rc_aereo" data-rc="aereo" value="${v}"${c.aereo===v?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${l}</span></label>`).join('')}</div>`)
     +(c.aereo==='Sim'?`<div class="row2">${fd('rc_passagem','Valor das passagens (ida e volta)',true,mi('passagem',c.passagem),'Valor total das passagens desta viagem.')}</div>`:'')]);
-  pass.push([!!c.aluguel&&(c.aluguel==='Não'||lerBRL(c.aluguelVal)!=null),grupo('Houve aluguel de carro?',true,`<div class="chs chs-3">${ALUGUEL.map(([v,l])=>`<label class="ch ch-r${c.aluguel===v?' is-on':''}"><input type="radio" name="rc_aluguel" data-rc="aluguel" value="${v}"${c.aluguel===v?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${l}</span></label>`).join('')}</div>`)
+  pass.push([!!c.aluguel&&(c.aluguel==='Não'||lerBRL(c.aluguelVal)!=null),grupo('Houve aluguel de carro?',true,`<div class="chs chs-${c.aereo==='Sim'?2:3}">${ALUGUEL.filter(([v])=>!(c.aereo==='Sim'&&v==='Completo')).map(([v,l])=>`<label class="ch ch-r${c.aluguel===v?' is-on':''}"><input type="radio" name="rc_aluguel" data-rc="aluguel" value="${v}"${c.aluguel===v?' checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">${l}</span></label>`).join('')}</div>`)
     +(c.aluguel&&c.aluguel!=='Não'?`<div class="row2">${fd('rc_aluguelVal','Valor do aluguel do carro',true,mi('aluguelVal',c.aluguelVal))}</div>`:'')]);
   const ws=semanasDe(d.inicio,d.fim);
   pass.push([ws.every(w=>lerBRL((c.exp||{})[w])!=null),grupo('Total lançado no Expensify',true,`<p class="fd-h cus-h">Informe só o total da semana lançado no app (alimentação, combustível, pedágio e outras notas). Não precisa detalhar.</p><div class="cus-sem">${ws.map(w=>`<div class="fd"><label class="fd-l" for="rc_exp_${w}">Semana de ${ddmm(w)} a ${ddmm(addDias(w,6))}</label>${mi('exp_'+w,(c.exp||{})[w])}</div>`).join('')}</div>`)]);
@@ -4407,7 +4528,7 @@ document.addEventListener('change',e=>{
   if(t.dataset.a==='d'&&t.dataset.f==='sem'){const D=d.dias[d.dia];D.sem=t.checked;if(!D.sem&&!D.at.length)D.at.push(novaAtiv(d._pre));return relRe()}
   if(t.dataset.a==='d'&&t.dataset.f==='just'){d.dias[d.dia].just=t.checked?t.value:'';return relRe()}
   if(t.dataset.a==='d')return;
-  if(t.dataset.rc){if(t.dataset.rc==='aluguel'){d.custos.aluguel=t.value;if(t.value==='Não')d.custos.aluguelVal='';return relRe()}if(t.dataset.rc==='aereo'){d.custos.aereo=t.value;if(t.value==='Não')d.custos.passagem='';return relRe()}return relTalvez()}
+  if(t.dataset.rc){if(t.dataset.rc==='aluguel'){d.custos.aluguel=t.value;if(t.value==='Não')d.custos.aluguelVal='';return relRe()}if(t.dataset.rc==='aereo'){d.custos.aereo=t.value;if(t.value==='Não')d.custos.passagem='';if(t.value==='Sim'&&d.custos.aluguel==='Completo'){d.custos.aluguel='';d.custos.aluguelVal=''}return relRe()}return relTalvez()}
   if(t.dataset.a!=null){const i=+t.dataset.a,f=t.dataset.f,a=d.dias[d.dia].at[i];
     if(t.type==='checkbox'){const l=a[f]=a[f]||[];if(t.checked){if(!l.includes(t.value))l.push(t.value)}else a[f]=l.filter(x=>x!==t.value);if(f==='tl'&&!a.tl.includes('gen'))a.genOpc='';if(f==='tl'&&!a.tl.includes('sw'))a.swOpc=[];return relRe()}
     if(t.type==='radio'){const v=t.checked?t.value:'',s=byId(S.sol,S.relId);

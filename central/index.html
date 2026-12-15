@@ -1201,6 +1201,22 @@ body.ag-colando .agundo{bottom:130px}
 .agcat:focus-visible{outline:2px solid #295097;outline-offset:2px}
 #fagdia>.blk:first-child,#fagdia>.dts-nota+.blk{border-top:0;padding-top:0;margin-top:0}
 .agoutros{grid-template-columns:repeat(3,minmax(0,1fr))}.agoutros .ch-t{font-size:.84rem}
+/* agenda: histórico, alterações, pedidos, celular */
+.agn em.ag-novo,.ag-mud em.ag-novo{background:#fff1cc;color:#7a5400;border:1px solid #e7c873;font-weight:700}
+.agn em.ag-ped{background:#fdecea;color:#a1271f;border:1px solid #f1b8b2;font-weight:700}
+.ag-mud{margin:0;padding:10px 24px;background:#fff8e6;border-bottom:1px solid #e7c873;font-size:.88rem;color:#5c4300}
+.ag-peds{margin-bottom:14px;border-color:#e7c873;background:#fffdf6}
+.ag-pedl{display:flex;justify-content:space-between;gap:14px;align-items:flex-start;padding:10px 0;border-top:1px solid var(--line)}.ag-pedl p{margin:4px 0}
+.aghist{list-style:none;margin:0;padding:0;display:grid;gap:4px;font-size:.84rem;color:#33425a}.aghist span{color:var(--muted)}
+.agver-l{display:grid;gap:6px}
+.ag-pst{margin:0 0 6px;padding:8px 12px;border-radius:10px;background:var(--sunk,#eef1f5);font-size:.86rem}.ag-pst-pendente{background:#fff8e6}.ag-pst-feito{background:#e3f4ea}.ag-pst-recusado{background:#fdecea}
+.hint-box.ag-aus{background:#fdecea;border-color:#f1b8b2;color:#7a1d17}
+.agd[data-agver]{cursor:pointer}.agd[data-agver]:hover{background:#f5f8fd}
+.aglista{display:none;padding:12px 16px}.aglista h4{margin:0 0 8px;color:#17305C}
+.agli{display:grid;grid-template-columns:86px 1fr;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.agli.hoje .agli-d b{color:#295097}
+.agli-d{display:grid;gap:2px;font-size:.82rem}.agli-d span{color:var(--muted)}.agli-c{display:grid;gap:4px}
+.aglista-mes{margin-top:10px;width:100%}
+@media (max-width:760px){.aglista{display:block}.agcal:not(.ag-mes-on) .aggrid{display:none}.ag-pedl{flex-direction:column}}
 
 </style>
 </head>
@@ -2955,11 +2971,12 @@ function agCalendario(p){
   for(let d=1;d<=nd;d++){agItens(p,isoDe(a,m,d)).forEach(x=>{resumo[x.cat]=(resumo[x.cat]||0)+1;if(x.cat==='aniversario')aniv.push(x.txt.replace(/^niver\s*/i,''))})}
   const cel=[];for(let i=0;i<dow;i++)cel.push('<div class="agd vazio"></div>');
   for(let d=1;d<=nd;d++){const iso=isoDe(a,m,d),it=agItens(p,iso),fer=it.some(x=>x.fer);
-    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>Hoje</em>':''}</div>${it.map(x=>pode&&x.i!=null&&!x.fer&&!x.sol?chipAg(x,p).replace('<span class="agchip"',`<span class="agchip agdrag" draggable="true" data-agchip="${x.i}" data-agiso="${iso}"`).replace(/<\/span>$/,`<button type="button" class="agc-b" data-agcp="${x.i}" data-agiso="${iso}" title="Copiar" aria-label="Copiar ${esc(x.txt)}">⧉</button><button type="button" class="agc-b agc-x" data-agrm="${x.i}" data-agiso="${iso}" title="Remover" aria-label="Remover ${esc(x.txt)}">✕</button></span>`):chipAg(x,p)).join('')}${pode&&S.agClip?`<button type="button" class="agpaste" data-agpaste="${iso}">Colar</button>`:''}</div>`)}
+    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:agPodeVer(p)?` data-agver="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: ver e pedir ajuste"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>Hoje</em>':''}${agSelos(p,iso)}</div>${it.map(x=>pode&&x.i!=null&&!x.fer&&!x.sol?chipAg(x,p).replace('<span class="agchip"',`<span class="agchip agdrag" draggable="true" data-agchip="${x.i}" data-agiso="${iso}"`).replace(/<\/span>$/,`<button type="button" class="agc-b" data-agcp="${x.i}" data-agiso="${iso}" title="Copiar" aria-label="Copiar ${esc(x.txt)}">⧉</button><button type="button" class="agc-b agc-x" data-agrm="${x.i}" data-agiso="${iso}" title="Remover" aria-label="Remover ${esc(x.txt)}">✕</button></span>`):chipAg(x,p)).join('')}${pode&&S.agClip?`<button type="button" class="agpaste" data-agpaste="${iso}">Colar</button>`:''}</div>`)}
   return `<section class="agcal">
    <header class="agcab"><div><small>Agenda de</small><h3>${esc(agPessoaNome(p))}</h3><span>${pode?'Clique em um dia para lançar. Passe o mouse num compromisso para copiar ou remover, ou arraste para outro dia.':'Programas e Serviços Leite'}</span></div><b class="agmesb">${MESES[m-1]} ${a}</b></header>
    <div class="agres"><span class="lbl">Resumo do mês</span>${Object.keys(resumo).sort((x,y)=>AG_PRIO.indexOf(x)-AG_PRIO.indexOf(y)).map(k=>`<span><i style="background:${AG_CAT[k][1]}"></i>${AG_CAT[k][2]} ${AG_CAT[k][0]} <b class="num">${resumo[k]}</b></span>`).join('')||'<span class="muted">Nada lançado neste mês</span>'}</div>
    ${aniv.length?`<div class="aganiv">🎂 <b>Aniversariantes do mês:</b> ${esc([...new Set(aniv)].join(', '))}</div>`:''}
+   ${agMudBanner(p)}${agLista(p)}
    <div class="aggrid">${DSEM.map((x,i)=>`<div class="agw${i===0||i===6?' fds':''}">${x}</div>`).join('')}${cel.join('')}</div>
   </section>`;
 }
@@ -2975,8 +2992,9 @@ function agEquipe(){
 function gagt(){
   const sub=['cal','equipe','visitas','banco'].includes(S.sub.gagt)?S.sub.gagt:'cal';
   let corpo='';
-  if(sub==='cal')corpo=agControles('cal')+agCalendario(agPessoaPadrao());
-  if(sub==='equipe')corpo=agControles('equipe')+agEquipe();
+  if(sub==='cal')corpo=agPedidosPainel()+agControles('cal')+agCalendario(agPessoaPadrao());
+  if(sub==='equipe')corpo=agPedidosPainel();
+  if(sub==='equipe')corpo+=agControles('equipe')+agEquipe();
   if(sub==='visitas')corpo=gagenda().replace(/<div class="bar"><h2>Agenda técnica<\/h2><\/div>/,'');
   if(sub==='banco')corpo=gBanco();
   return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. As visitas agendadas na Central entram sozinhas.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Visitas agendadas'],['banco','Banco de horas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
@@ -4006,7 +4024,7 @@ document.addEventListener('drop',async e=>{if(!agDrag)return;const cell=e.target
   if(mesmo){const l=src.slice();if(!copia){l.splice(D.i,1);if(j!=null&&j>D.i)j--}l.splice(j==null?l.length:j,0,item);mapa[D.iso]=l}
   else{const dst=agBruto(D.p,isoB).slice();dst.splice(j==null?dst.length:Math.min(j,dst.length),0,item);mapa[isoB]=dst;if(!copia){src.splice(D.i,1);mapa[D.iso]=src}}
   const antes={};Object.keys(mapa).forEach(iso=>antes[iso]=agBruto(D.p,iso).slice());
-  try{await agGravar(D.p,mapa);render();S.agDesfazer={p:D.p,mapa:antes};
+  try{await agGravar(D.p,mapa,mesmo?'':(copia?'copiado':'arrastado')+` de ${agDiaCurto(D.iso)} para ${agDiaCurto(isoB)}`);render();S.agDesfazer={p:D.p,mapa:antes};
     agAvisoDesfazer(copia?'Compromisso copiado para '+agDiaCurto(isoB):mesmo?'Ordem do dia alterada':'Compromisso movido para '+agDiaCurto(isoB))}
   catch(x){toast('Não foi possível salvar. Verifique a conexão.')}
 });
@@ -4076,6 +4094,92 @@ async function agSalvarDia(){
     closeSheet();S.agEd=null;render();toast(outros.length?`Agenda salva para ${outros.length+1} técnicos`:'Agenda salva');
   }catch(x){if(bt){bt.disabled=false;bt.textContent='Salvar'}err.textContent=x&&x.message||'Não foi possível salvar.';err.hidden=false}
 }
+
+
+/* ================= Agenda: histórico, "alterado", pedidos de ajuste, conflitos e lista no celular (15/12) ================= */
+const AG_AUS=['ferias','livre','particular'];
+const agDoc=(p,ano)=>S.ag.docs[agDocId(p,ano)]||{};
+const agNome=()=>meuNome()||'Gestão';
+/* 5 · histórico e 2 · marca de alteração: toda gravação da agenda passa por aqui */
+async function agGravar(p,mapa,obs){
+  const muda={};const agora=Date.now(),quem=agNome();
+  Object.entries(mapa).forEach(([iso,l])=>{const ano=iso.slice(0,4),id=agDocId(p,ano),dd=iso.slice(5),antes=agBruto(p,iso);
+    const o=muda[id]||(muda[id]={_pessoa:p,_ano:+ano,_log:(agDoc(p,ano)._log||[]).slice(-280),_mud:{...(agDoc(p,ano)._mud||{})}});o[dd]=l;
+    const add=l.filter(x=>!antes.includes(x)),rem=antes.filter(x=>!l.includes(x));
+    if(!add.length&&!rem.length&&antes.join('§')!==l.join('§'))o._log.push({em:agora,por:quem,d:dd,a:'o',t:''});
+    add.forEach(t=>o._log.push({em:agora,por:quem,d:dd,a:'+',t,...(obs?{o:obs}:{})}));rem.forEach(t=>o._log.push({em:agora,por:quem,d:dd,a:'-',t,...(obs?{o:obs}:{})}));
+    if(add.length||rem.length||antes.join('§')!==l.join('§'))o._mud[dd]=agora});
+  for(const id of Object.keys(muda)){await S.db.collection(P_AG).doc(id).update(muda[id]);Object.assign(S.ag.docs[id]=S.ag.docs[id]||{},muda[id])}
+}
+const agLogDia=(p,iso)=>(agDoc(p,iso.slice(0,4))._log||[]).filter(x=>x.d===iso.slice(5)).slice(-8).reverse();
+const agLogTxt=x=>{const it=x.t?agParse(x.t):null,nm=it?`${(AG_CAT[it.cat]||AG_CAT.outros)[2]} ${esc(it.txt)}`:'';return x.a==='+'?`incluiu ${nm}`:x.a==='-'?`removeu ${nm}`:'mudou a ordem dos compromissos'};
+const agHistHtml=(p,iso)=>{const l=agLogDia(p,iso);return l.length?`<div class="blk"><h4 class="blk-t">Histórico deste dia</h4><ul class="aghist">${l.map(x=>`<li><span>${new Date(x.em).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}</span> <b>${esc(x.por||'')}</b> ${agLogTxt(x)}${x.o?` <em>(${esc(x.o)})</em>`:''}</li>`).join('')}</ul></div>`:''};
+/* 2 · selo de alteração para o técnico */
+const agVendoComoTec=p=>S.area==='tec'||(!S.gestor&&S.perfil?.papel==='tecnico');
+function agSelos(p,iso){const m=agDoc(p,iso.slice(0,4))._mud?.[iso.slice(5)];let h='';
+  if(m&&Date.now()-m<7*864e5&&agVendoComoTec(p))h+=`<em class="ag-novo" title="Alterado em ${fmtTs(m)}">Alterado</em>`;
+  if(agPedidosDe(p).some(x=>x.status==='pendente'&&x.ano+'-'+x.d===iso))h+=`<em class="ag-ped" title="Há um pedido de ajuste para este dia">Ajuste pedido</em>`;return h}
+function agMudBanner(p){if(!agVendoComoTec(p))return'';let k='agvisto_'+p,ult=0;try{ult=+localStorage.getItem(k)||0}catch(_){}
+  const ds=[];[S.ag.ano-1,S.ag.ano,S.ag.ano+1].forEach(a=>Object.entries(agDoc(p,a)._mud||{}).forEach(([d,t])=>{if(t>ult&&Date.now()-t<30*864e5)ds.push(a+'-'+d)}));
+  setTimeout(()=>{try{localStorage.setItem(k,String(Date.now()))}catch(_){}},4000);
+  if(!ult||!ds.length)return'';ds.sort();
+  return `<div class="ag-mud"><b>${ds.length>1?ds.length+' dias da sua agenda mudaram':'1 dia da sua agenda mudou'} desde a sua última visita:</b> ${ds.slice(0,8).map(d=>fmtD(d).slice(0,5)).join(', ')}${ds.length>8?'…':''}. Os dias alterados aparecem com o selo <em class="ag-novo">Alterado</em>.</div>`}
+/* 1 · pedidos de ajuste do técnico (ficam no documento da agenda dele) */
+const agPodeVer=p=>!agPodeEditar(p)&&!!S.db&&(S.perfil?.papel==='tecnico'&&S.perfil.tecnicoId===p||S.gestor);
+function agPedidosDe(p){const out=[];[S.ag.ano-1,S.ag.ano,S.ag.ano+1].forEach(a=>(agDoc(p,a)._ped||[]).forEach(x=>out.push({...x,p,ano:a})));return out}
+function agPedidosTodos(){return sortN(S.tec).flatMap(t=>agPedidosDe(t.id))}
+function agPedidosPainel(){if(!S.gestor)return'';const l=agPedidosTodos().filter(x=>x.status==='pendente').sort((a,b)=>a.em-b.em);if(!l.length)return'';
+  return `<section class="panel ag-peds"><div class="rv-ph"><h4>Pedidos de ajuste dos técnicos</h4><span>${l.length} aguardando você</span></div>${l.map(x=>`<div class="ag-pedl"><div><b>${esc(tecNome(x.p))}</b> · ${fmtD(x.ano+'-'+x.d)}<p>${esc(x.txt)}</p><small class="muted">pedido em ${fmtTs(x.em)}</small></div><div class="acts-r"><button class="btn small primary" type="button" data-agpabre="${x.p}|${x.ano}-${x.d}">Abrir o dia</button><button class="btn small" type="button" data-agpok="${x.p}|${x.ano}|${x.id}">Marcar como feito</button><button class="btn small" type="button" data-agprec="${x.p}|${x.ano}|${x.id}">Recusar</button></div></div>`).join('')}</section>`}
+async function agPedSalvar(p,ano,fn){const id=agDocId(p,ano),l=(agDoc(p,ano)._ped||[]).map(x=>({...x}));fn(l);await S.db.collection(P_AG).doc(id).update({_pessoa:p,_ano:+ano,_ped:l});Object.assign(S.ag.docs[id]=S.ag.docs[id]||{},{_ped:l})}
+function agVerDia(p,iso){const dt=new Date(iso+'T12:00'),it=agItens(p,iso),meus=agPedidosDe(p).filter(x=>x.ano+'-'+x.d===iso).slice(-3).reverse(),souTec=S.perfil?.papel==='tecnico'&&S.perfil.tecnicoId===p;
+  sheet(`<div class="shead"><div><small class="muted">Agenda de ${esc(agPessoaNome(p))}</small><h2>${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</h2></div><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
+   <div class="box ag-box"><form class="nv ag-nv" id="fagped" data-p="${p}" data-iso="${iso}" novalidate>
+    <div class="blk"><h4 class="blk-t">Compromissos</h4>${it.length?`<div class="agver-l">${it.map(x=>`<div>${chipAg(x,p)}</div>`).join('')}</div>`:'<p class="muted">Nada lançado neste dia.</p>'}</div>
+    ${agHistHtml(p,iso)}
+    ${meus.length?`<div class="blk"><h4 class="blk-t">Seus pedidos para este dia</h4>${meus.map(x=>`<p class="ag-pst ag-pst-${x.status}"><b>${x.status==='pendente'?'Aguardando a gestão':x.status==='feito'?'Feito pela gestão':'Recusado'}</b> · ${esc(x.txt)}${x.resp?`<br><small>Resposta: ${esc(x.resp)}</small>`:''}</p>`).join('')}</div>`:''}
+    ${souTec?`<div class="blk"><h4 class="blk-t">Pedir ajuste</h4><p class="dts-nota">A agenda é lançada pela gestão. Escreva o que precisa mudar neste dia e a gestão recebe o pedido.</p>${fd('agp_txt','O que precisa mudar?',true,'<textarea class="field" id="agp_txt" name="txt" rows="3" placeholder="Ex.: o cliente remarcou a visita para quinta-feira; trocar por Home office."></textarea>')}</div>
+    <p class="ferr" id="agperr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Fechar</button><button class="btn primary" type="submit">Enviar pedido</button></div></div>`:''}
+   </form></div>`)}
+document.addEventListener('click',async e=>{const v=e.target.closest?.('[data-agver]');if(v&&!e.target.closest('.agvis')){e.preventDefault();agVerDia(v.dataset.agp||agPessoaPadrao(),v.dataset.agver);return}
+  const ab=e.target.closest?.('[data-agpabre]');if(ab){const[p,iso]=ab.dataset.agpabre.split('|');S.ag.pessoa=p;S.ag.ano=+iso.slice(0,4);S.ag.mes=+iso.slice(5,7);S.sub.gagt='cal';render();setTimeout(()=>agAbrirDia(p,iso),50);return}
+  const ok=e.target.closest?.('[data-agpok]');if(ok){const[p,ano,id]=ok.dataset.agpok.split('|');try{await agPedSalvar(p,ano,l=>{const x=l.find(z=>z.id===id);if(x){x.status='feito';x.fim=Date.now();x.porG=agNome()}});render();toast('Pedido marcado como feito')}catch(_){toast('Não foi possível salvar.')}return}
+  const rc=e.target.closest?.('[data-agprec]');if(rc){const[p,ano,id]=rc.dataset.agprec.split('|');const x=(agDoc(p,ano)._ped||[]).find(z=>z.id===id);if(!x)return;
+    sheet(`<div class="shead"><h2>Recusar pedido de ajuste</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div><div class="box ag-box"><form class="nv ag-nv" id="fagprec" data-k="${esc(rc.dataset.agprec)}" novalidate><p class="dts-nota"><b>${esc(tecNome(p))}</b> · ${fmtD(ano+'-'+x.d)}<br>${esc(x.txt)}</p><div class="blk">${fd('agr_txt','Resposta para o técnico',true,'<textarea class="field" id="agr_txt" rows="2" placeholder="Ex.: mantivemos o atendimento; o cliente confirmou a data."></textarea>')}</div><p class="ferr" id="agrerr" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">Recusar pedido</button></div></div></form></div>`);return}
+});
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.id==='fagped'){e.preventDefault();e.stopImmediatePropagation();const t=(f.querySelector('#agp_txt')?.value||'').trim();if(!t)return erro($('#agperr'),'Escreva o que precisa mudar.');
+    const p=f.dataset.p,iso=f.dataset.iso,bt=f.querySelector('[type=submit]');bt.disabled=true;
+    try{await agPedSalvar(p,iso.slice(0,4),l=>l.push({id:Date.now().toString(36),d:iso.slice(5),txt:t,em:Date.now(),por:agNome(),status:'pendente'}));closeSheet();render();toast('Pedido enviado à gestão')}catch(x){bt.disabled=false;erro($('#agperr'),'Não foi possível enviar. Verifique a conexão.')}return}
+  if(f.id==='fagprec'){e.preventDefault();e.stopImmediatePropagation();const t=(f.querySelector('#agr_txt')?.value||'').trim();if(!t)return erro($('#agrerr'),'Escreva a resposta para o técnico.');
+    const[p,ano,id]=f.dataset.k.split('|');try{await agPedSalvar(p,ano,l=>{const x=l.find(z=>z.id===id);if(x){x.status='recusado';x.resp=t;x.fim=Date.now();x.porG=agNome()}});closeSheet();render();toast('Pedido recusado')}catch(_){erro($('#agrerr'),'Não foi possível salvar.')}}
+},true);
+/* histórico também no editor da gestão */
+const _agDesenharDia0=agDesenharDia;
+agDesenharDia=function(){_agDesenharDia0();const E=S.agEd;if(!E)return;const h=agHistHtml(E.p,E.iso),ped=agPedidosDe(E.p).filter(x=>x.status==='pendente'&&x.ano+'-'+x.d===E.iso);
+  const f=document.getElementById('fagdia');if(!f)return;
+  if(ped.length)f.insertAdjacentHTML('afterbegin',`<p class="dts-nota dts-alerta"><b>Pedido de ajuste de ${esc(tecNome(E.p))}:</b> ${ped.map(x=>esc(x.txt)).join(' · ')}</p>`);
+  if(h){const a=f.querySelector('.actions');a&&a.insertAdjacentHTML('beforebegin',h)}};
+/* 3 · conflitos: ausência no dia com visita (ao lançar) e visita em dia de ausência (ao agendar) */
+const _agSalvarDia0=agSalvarDia;
+agSalvarDia=async function(){const E=S.agEd;agLerLinhas();
+  if(!E.confAus){const aus=E.linhas.filter(x=>AG_AUS.includes(x.cat));if(aus.length){const ate=$('#agate')?.value||E.iso,outros=[...document.querySelectorAll('input[name=agoutros]:checked')].map(x=>x.value),pess=[E.p,...outros],vis=[];
+    for(let d=E.iso;d<=ate;d=addDias(d,1))pess.forEach(pp=>agItens(pp,d).filter(x=>x.sol).forEach(x=>vis.push(`${tecNome(pp)} em ${fmtD(d).slice(0,5)}: ${esc(x.txt)}`)));
+    if(vis.length){E.confAus=1;const err=$('#agerr');err.innerHTML=`<b>Há visita agendada na Central nesse período:</b><br>${vis.slice(0,6).join('<br>')}<br>Se for isso mesmo, clique em Salvar de novo. Lembre de reagendar ou cancelar a visita em Solicitações.`;err.hidden=false;return}}}
+  return _agSalvarDia0()};
+agConflitoHint=function(){const box=$('#agConf');if(!box)return;const f=$('#fag');if(!f)return;
+  const tec=f.elements.tecnicoId?.value,ini=f.elements.inicio?.value,fim=f.elements.fim?.value||ini,ida=f.elements.ida?.value||ini,volta=f.elements.volta?.value||fim;
+  f.dataset.aus='';if(!tec||!ini||fim<ini){box.innerHTML='';return}
+  const sid=f.dataset.id,aus=[],out=[];
+  for(let d=ida<ini?ida:ini;d<=(volta>fim?volta:fim);d=addDias(d,1)){agItens(tec,d).filter(x=>!(x.sol&&x.sol.id===sid)&&!['aniversario','homeoffice','outros'].includes(x.cat)).forEach(x=>(AG_AUS.includes(x.cat)?aus:out).push(`${fmtD(d).slice(0,5)}: ${AG_CAT[x.cat][2]} ${esc(x.txt)}${x.sol?' (visita agendada)':''}`))}
+  f.dataset.aus=aus.length?'1':'';
+  box.innerHTML=(aus.length?`<div class="hint-box ag-aus"><b>${esc(tecNome(tec))} está ausente nesse período:</b><br>${aus.join('<br>')}</div>`:'')+(out.length?`<div class="hint-box agaviso"><b>Também na agenda de ${esc(tecNome(tec))}:</b><br>${out.slice(0,10).join('<br>')}</div>`:'')+(!aus.length&&!out.length?`<div class="hint-box">Agenda de ${esc(tecNome(tec))} livre nesse período.</div>`:'')};
+document.addEventListener('input',e=>{if(['a_ida','a_volta'].includes(e.target.id))agConflitoHint()});
+document.addEventListener('submit',e=>{const f=e.target;if(f.id!=='fag'||f.dataset.aus!=='1'||f.dataset.ausOk==='1')return;e.preventDefault();e.stopImmediatePropagation();f.dataset.ausOk='1';
+  const er=f.querySelector('#aerr');if(er){er.innerHTML='<b>O técnico está ausente em parte desse período</b> (veja o aviso acima). Se for isso mesmo, clique de novo para confirmar.';er.hidden=false;er.scrollIntoView({block:'center',behavior:'smooth'})}},true);
+/* 4 · lista dos próximos dias (aparece no celular) */
+function agLista(p){const h=hoje(),dias=[];for(let i=0;i<21&&dias.length<10;i++){const d=addDias(h,i),it=agItens(p,d);if(it.length||i<2)dias.push([d,it])}
+  return `<div class="aglista"><h4>Próximos dias</h4>${dias.map(([d,it])=>{const dt=new Date(d+'T12:00');return `<div class="agli${d===h?' hoje':''}"${agPodeEditar(p)?` data-agdia="${d}"`:agPodeVer(p)?` data-agver="${d}"`:''}><div class="agli-d"><b>${d===h?'Hoje':d===addDias(h,1)?'Amanhã':dt.toLocaleDateString('pt-BR',{weekday:'short'}).replace('.','')}</b><span>${fmtD(d).slice(0,5)}</span>${agSelos(p,d)}</div><div class="agli-c">${it.length?it.map(x=>chipAg(x,p)).join(''):'<span class="muted">Nada lançado</span>'}</div></div>`}).join('')}<button type="button" class="btn small aglista-mes" data-agvermes>Ver o mês inteiro</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-agvermes]');if(!b)return;const c=b.closest('.agcal');c&&c.classList.toggle('ag-mes-on');b.textContent=c?.classList.contains('ag-mes-on')?'Ver só os próximos dias':'Ver o mês inteiro'});
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

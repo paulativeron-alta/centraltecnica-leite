@@ -1179,6 +1179,29 @@ body.ag-colando .agundo{bottom:130px}
 .agpaste{display:block;width:100%;margin-top:4px;border:1.5px dashed #295097;background:#eef3fb;color:#295097;border-radius:8px;font-weight:700;font-size:.78rem;padding:3px 0;cursor:pointer}
 .agpaste:hover{background:#295097;color:#fff;border-style:solid}
 
+/* ===== Agenda no padrão (15/12) ===== */
+.agctl{align-items:center}
+.agctl .cb{flex:1 1 280px;max-width:380px}
+.agmes.ip-n{display:flex;align-items:center;gap:8px}.agmes.ip-n b{color:#17305C;min-width:160px;text-align:center}
+.agcab{background:#fff;color:var(--ink,#17305C);border-bottom:1px solid var(--line)}
+.agcab small{color:var(--muted);letter-spacing:0;font-size:.8rem;text-transform:none}
+.agcab h3{color:#17305C}
+.agcab span{color:var(--muted)}
+.agmesb{border:1px solid var(--line);color:#17305C;background:var(--sunk,#eef1f5)}
+.agn em{font-size:.66rem;text-transform:none;letter-spacing:0}
+.agres .lbl{text-transform:none;letter-spacing:0}
+.agdia-box{margin-top:4px}
+.agl-h{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:8px}.agl-h .blk-t{margin:0}.agl-a{display:flex;gap:6px}
+.agcats{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:6px;margin-bottom:12px}
+.agcat{display:flex;align-items:center;gap:6px;text-align:left;border:1.5px solid var(--line);background:#fff;border-radius:10px;padding:8px 10px;font:600 .84rem var(--f-body);color:#33425a;cursor:pointer;position:relative}
+.agcat::before{content:"";width:4px;align-self:stretch;border-radius:4px;background:var(--c);opacity:.55}
+.agcat:hover{border-color:#9fb3d6}
+.agcat.is-on{border-color:var(--c);background:color-mix(in srgb,var(--c) 10%,#fff);color:#17305C}
+.agcat.is-on::before{opacity:1}
+.agcat:focus-visible{outline:2px solid #295097;outline-offset:2px}
+#fagdia>.blk:first-child,#fagdia>.dts-nota+.blk{border-top:0;padding-top:0;margin-top:0}
+.agoutros{grid-template-columns:repeat(3,minmax(0,1fr))}.agoutros .ch-t{font-size:.84rem}
+
 </style>
 </head>
 <body>
@@ -2932,9 +2955,9 @@ function agCalendario(p){
   for(let d=1;d<=nd;d++){agItens(p,isoDe(a,m,d)).forEach(x=>{resumo[x.cat]=(resumo[x.cat]||0)+1;if(x.cat==='aniversario')aniv.push(x.txt.replace(/^niver\s*/i,''))})}
   const cel=[];for(let i=0;i<dow;i++)cel.push('<div class="agd vazio"></div>');
   for(let d=1;d<=nd;d++){const iso=isoDe(a,m,d),it=agItens(p,iso),fer=it.some(x=>x.fer);
-    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>HOJE</em>':''}</div>${it.map(x=>pode&&x.i!=null&&!x.fer&&!x.sol?chipAg(x,p).replace('<span class="agchip"',`<span class="agchip agdrag" draggable="true" data-agchip="${x.i}" data-agiso="${iso}"`).replace(/<\/span>$/,`<button type="button" class="agc-b" data-agcp="${x.i}" data-agiso="${iso}" title="Copiar" aria-label="Copiar ${esc(x.txt)}">⧉</button><button type="button" class="agc-b agc-x" data-agrm="${x.i}" data-agiso="${iso}" title="Remover" aria-label="Remover ${esc(x.txt)}">✕</button></span>`):chipAg(x,p)).join('')}${pode&&S.agClip?`<button type="button" class="agpaste" data-agpaste="${iso}">Colar</button>`:''}</div>`)}
+    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>Hoje</em>':''}</div>${it.map(x=>pode&&x.i!=null&&!x.fer&&!x.sol?chipAg(x,p).replace('<span class="agchip"',`<span class="agchip agdrag" draggable="true" data-agchip="${x.i}" data-agiso="${iso}"`).replace(/<\/span>$/,`<button type="button" class="agc-b" data-agcp="${x.i}" data-agiso="${iso}" title="Copiar" aria-label="Copiar ${esc(x.txt)}">⧉</button><button type="button" class="agc-b agc-x" data-agrm="${x.i}" data-agiso="${iso}" title="Remover" aria-label="Remover ${esc(x.txt)}">✕</button></span>`):chipAg(x,p)).join('')}${pode&&S.agClip?`<button type="button" class="agpaste" data-agpaste="${iso}">Colar</button>`:''}</div>`)}
   return `<section class="agcal">
-   <header class="agcab"><div><small>${p==='geral'?'CALENDÁRIO GERAL':'TÉCNICO(A)'}</small><h3>${esc(agPessoaNome(p))}</h3><span>${p==='geral'?'Eventos gerais · Programas e Serviços · Leite':'Programas e Serviços · Leite'}${pode?' · clique em um dia para lançar':''}</span></div><b class="agmesb">${MESES[m-1]} ${a}</b></header>
+   <header class="agcab"><div><small>Agenda de</small><h3>${esc(agPessoaNome(p))}</h3><span>${pode?'Clique em um dia para lançar. Passe o mouse num compromisso para copiar ou remover, ou arraste para outro dia.':'Programas e Serviços Leite'}</span></div><b class="agmesb">${MESES[m-1]} ${a}</b></header>
    <div class="agres"><span class="lbl">Resumo do mês</span>${Object.keys(resumo).sort((x,y)=>AG_PRIO.indexOf(x)-AG_PRIO.indexOf(y)).map(k=>`<span><i style="background:${AG_CAT[k][1]}"></i>${AG_CAT[k][2]} ${AG_CAT[k][0]} <b class="num">${resumo[k]}</b></span>`).join('')||'<span class="muted">Nada lançado neste mês</span>'}</div>
    ${aniv.length?`<div class="aganiv">🎂 <b>Aniversariantes do mês:</b> ${esc([...new Set(aniv)].join(', '))}</div>`:''}
    <div class="aggrid">${DSEM.map((x,i)=>`<div class="agw${i===0||i===6?' fds':''}">${x}</div>`).join('')}${cel.join('')}</div>
@@ -3125,7 +3148,7 @@ document.addEventListener('click',async e=>{
   if(e.target.closest('[data-limparf]')){Object.assign(S.f,{dist:'',reg:'',tec:'',q:'',aper:'tudo',st:'Todas',lim:60});render();return}
   const am=e.target.closest('[data-agmes]');if(am){const v=+am.dataset.agmes;if(!v){S.ag.ano=+hoje().slice(0,4);S.ag.mes=+hoje().slice(5,7)}else{let m=S.ag.mes+v,a=S.ag.ano;if(m<1){m=12;a--}if(m>12){m=1;a++}S.ag.mes=m;S.ag.ano=a}render();return}
   const dd=e.target.closest('[data-agdia]');if(dd&&!e.target.closest('.agvis')){agAbrirDia(dd.dataset.agp||agPessoaPadrao(),dd.dataset.agdia);return}
-  const dl=e.target.closest('[data-agdel]');if(dl){S.agEd.linhas.splice(+dl.dataset.agdel,1);agDesenharDia();return}
+  const dl=e.target.closest('[data-agdel]');if(dl){agLerLinhas();S.agEd.linhas.splice(+dl.dataset.agdel,1);agDesenharDia();return}
   const ue=e.target.closest('[data-uedit]');if(ue){S.usuEdit=(S.usu||[]).find(u=>u.email===ue.dataset.uedit);render();$('#fusu')?.scrollIntoView({block:'center',behavior:'smooth'});return}
   const un=e.target.closest('[data-unovo]');if(un){const t=byId(S.tec,un.dataset.unovo);S.usuEdit={email:String(t.email||'').toLowerCase(),nome:t.nome,papel:'tecnico',ativo:true,novo:true};render();$('#fusu')?.scrollIntoView({block:'center',behavior:'smooth'});return}
   const t=e.target.closest('[data-act]');if(!t)return;
@@ -3993,6 +4016,66 @@ document.addEventListener('click',async e=>{if(!e.target.closest?.('[data-agundo
   try{await agGravar(U.p,U.mapa);render();toast('Desfeito')}catch(x){toast('Não foi possível desfazer.')}});
 /* arrastar não abre o editor do dia */
 document.addEventListener('click',e=>{if(e.target.closest?.('.agchip.arrastando'))e.stopImmediatePropagation()},true);
+
+
+/* ===== Agenda no padrão visual da Central (15/12) ===== */
+function agControles(modo){const p=agPessoaPadrao();
+  return `<div class="filters agctl">${modo==='cal'?cb('cbAgTec',{kind:'tec',value:p?tecNome(p):'',placeholder:'Técnico · procurar…',onPick:v=>{const t=S.tec.find(t=>t.nome===v);if(t){S.ag.pessoa=t.id;render()}}}):''}
+   ${agMesCtl()}${S.gestor&&NA_PLATAFORMA?`<button class="btn small f-exp" type="button" data-act="agimport">Importar agenda atual</button>`:''}</div>`}
+function agMesCtl(){const ehHoje=S.ag.ano===+hoje().slice(0,4)&&S.ag.mes===+hoje().slice(5,7);
+  return `<div class="ip-n agmes"><button type="button" class="btn small" data-agmes="-1" aria-label="Mês anterior">‹</button><b>${MESES[S.ag.mes-1]} de ${S.ag.ano}</b><button type="button" class="btn small" data-agmes="1" aria-label="Próximo mês">›</button>${ehHoje?'':'<button type="button" class="btn small" data-agmes="0">Voltar para hoje</button>'}</div>`}
+function agDesenharDia(){
+  const E=S.agEd,dt=new Date(E.iso+'T12:00'),cats=Object.keys(AG_CAT);
+  const fixos=agItens(E.p,E.iso).filter(x=>x.fer||x.sol);
+  const titulo=dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase());
+  sheet(`<div class="shead"><div><small class="muted">Agenda de ${esc(agPessoaNome(E.p))}</small><h2>${titulo}</h2></div><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
+   <div class="box ag-box agdia-box"><form class="nv ag-nv" id="fagdia" novalidate>
+    ${fixos.length?`<p class="dts-nota">${fixos.map(x=>`${chipAg(x,E.p)} <span class="muted">${x.fer?'feriado':'visita agendada na Central'}</span>`).join('<br>')}</p>`:''}
+    ${E.linhas.map((x,i)=>`<div class="blk agl-c"><div class="agl-h"><h4 class="blk-t">${E.linhas.length>1?'Compromisso '+(i+1):'Compromisso'}</h4><div class="agl-a">${String(x.txt||'').trim()||!x.nova?`<button class="btn small" type="button" data-agcopy="${i}">Copiar para outros dias</button>`:''}${E.linhas.length>1||!x.nova?`<button class="btn small" type="button" data-agdel="${i}">Remover</button>`:''}</div></div>
+      <input type="hidden" data-agl="${i}" data-k="cat" value="${x.cat}">
+      <div class="agcats" role="radiogroup" aria-label="Categoria">${cats.map(k=>`<button type="button" class="agcat${x.cat===k?' is-on':''}" style="--c:${AG_CAT[k][1]}" data-agcat="${i}" data-v="${k}" role="radio" aria-checked="${x.cat===k}"><i aria-hidden="true">${AG_CAT[k][2]}</i>${AG_CAT[k][0]}</button>`).join('')}</div>
+      ${fd('agt'+i,'Descrição',false,`<input class="field" id="agt${i}" data-agl="${i}" data-k="txt" value="${esc(x.txt)}" placeholder="Ex.: Atendimento Fazenda Santa Rita, Home office">`,x.nova?'Ao digitar, a Central sugere a categoria.':'')}
+    </div>`).join('')}
+    <div class="blk"><button class="btn small" type="button" data-act="agadd">+ Adicionar outro compromisso neste dia</button></div>
+    <div class="blk"><div class="agl-h"><h4 class="blk-t">Lançar também para outros técnicos</h4><button class="btn small" type="button" data-agtodos>Marcar todos</button></div><p class="dts-nota">Opcional. Os compromissos novos deste dia vão também para a agenda dos técnicos marcados, nas mesmas datas (inclusive na repetição).</p>
+     <div class="chs chs-3 agoutros">${sortN(S.tec).filter(t=>t.id!==E.p).map(t=>chx('checkbox','agoutros',t.id,esc(t.nome),(E.outros||[]).includes(t.id))).join('')}</div></div>
+    <div class="blk"><h4 class="blk-t">Repetir em outros dias</h4><p class="dts-nota">Opcional. Os compromissos novos deste dia também são lançados até a data escolhida.</p>
+     <div class="row2">${fd('agate','Repetir até o dia',false,`<input class="field" type="date" id="agate" min="${addDias(E.iso,1)}" value="${esc(E.ate||'')}">`)}
+      <div class="fd"><span class="fd-l">Quais dias</span><label class="ch ch-c${E.util!==false?' is-on':''}"><input type="checkbox" id="agutil" ${E.util!==false?'checked':''}><span class="ch-box" aria-hidden="true"></span><span class="ch-t">Só dias úteis<small>pula sábados, domingos e feriados</small></span></label></div></div></div>
+    <p class="ferr" id="agerr" hidden></p>
+    <div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></div>
+   </form></div>`);
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-agcat]');if(!b||!S.agEd)return;const i=+b.dataset.agcat,l=S.agEd.linhas[i];if(!l)return;
+  l.cat=b.dataset.v;l.catManual=true;const h=document.querySelector(`input[type=hidden][data-agl="${i}"]`);if(h)h.value=l.cat;
+  b.parentNode.querySelectorAll('.agcat').forEach(x=>{const on=x===b;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)})});
+/* sugestão de categoria pelo texto: atualiza os cartões */
+document.addEventListener('input',e=>{const t=e.target;if(!t.matches?.('input[data-k="txt"][data-agl]')||!S.agEd)return;setTimeout(()=>{const i=+t.dataset.agl,l=S.agEd.linhas[i];if(!l)return;
+  const h=document.querySelector(`input[type=hidden][data-agl="${i}"]`);if(h)h.value=l.cat;document.querySelectorAll(`[data-agcat="${i}"]`).forEach(x=>{const on=x.dataset.v===l.cat;x.classList.toggle('is-on',on);x.setAttribute('aria-checked',on)})},0)});
+document.addEventListener('change',e=>{if(e.target.id==='agutil')e.target.closest('.ch')?.classList.toggle('is-on',e.target.checked)});
+/* tons mais suaves para as categorias da agenda (mesmas cores, menos saturadas) */
+Object.entries({atendimento:'#2f9e5b',deslocamento:'#e0912f',homeoffice:'#5b5bd6',reuniao:'#1f9488',treinamento:'#8b6fd6',evento:'#d9608f',ferias:'#3a9fd6',feriado:'#d9534f',livre:'#7fb03a',particular:'#a39e97',aniversario:'#d6aa2c',outros:'#6b7789'}).forEach(([k,c])=>{if(AG_CAT[k])AG_CAT[k][1]=c});
+
+/* lançar para outros técnicos: guarda a seleção e salva junto */
+document.addEventListener('change',e=>{const t=e.target;if(t.name!=='agoutros'||!S.agEd)return;t.closest('.ch')?.classList.toggle('is-on',t.checked);S.agEd.outros=[...document.querySelectorAll('input[name=agoutros]:checked')].map(x=>x.value)});
+document.addEventListener('click',e=>{if(!e.target.closest?.('[data-agtodos]')||!S.agEd)return;const all=[...document.querySelectorAll('input[name=agoutros]')],marcar=all.some(x=>!x.checked);
+  all.forEach(x=>{x.checked=marcar;x.closest('.ch')?.classList.toggle('is-on',marcar)});S.agEd.outros=marcar?all.map(x=>x.value):[];e.target.closest('[data-agtodos]').textContent=marcar?'Desmarcar todos':'Marcar todos'});
+async function agSalvarDia(){
+  const E=S.agEd,err=$('#agerr');agLerLinhas();
+  const linhas=E.linhas.filter(x=>String(x.txt).trim()||x.cat!=='outros').map(x=>({...x,txt:String(x.txt).trim()||AG_CAT[x.cat][0]}));
+  const ate=$('#agate')?.value||'',util=$('#agutil')?.checked,outros=[...document.querySelectorAll('input[name=agoutros]:checked')].map(x=>x.value);
+  if(ate&&ate<=E.iso){err.textContent='A data final da repetição precisa ser depois deste dia.';err.hidden=false;return}
+  const novas=linhas.filter(x=>x.nova).map(agCodificar);
+  if(outros.length&&!novas.length){err.textContent='Para lançar em outros técnicos, adicione um compromisso novo neste dia.';err.hidden=false;return}
+  const dias=[E.iso];if(ate&&novas.length)for(let d=addDias(E.iso,1);d<=ate;d=addDias(d,1)){if(util&&(fimSemana(d)||agFeriados(+d.slice(0,4))[d]))continue;dias.push(d)}
+  const bt=$('#fagdia [type=submit]');if(bt){bt.disabled=true;bt.textContent='Salvando…'}
+  try{
+    const meu={[E.iso]:linhas.map(agCodificar)};dias.slice(1).forEach(d=>{const ex=agBruto(E.p,d);meu[d]=[...ex,...novas.filter(c=>!ex.includes(c))]});
+    await agGravar(E.p,meu);
+    for(const o of outros){const m={};dias.forEach(d=>{const ex=agBruto(o,d);const add=novas.filter(c=>!ex.includes(c));if(add.length)m[d]=[...ex,...add]});if(Object.keys(m).length)await agGravar(o,m)}
+    closeSheet();S.agEd=null;render();toast(outros.length?`Agenda salva para ${outros.length+1} técnicos`:'Agenda salva');
+  }catch(x){if(bt){bt.disabled=false;bt.textContent='Salvar'}err.textContent=x&&x.message||'Não foi possível salvar.';err.hidden=false}
+}
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

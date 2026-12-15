@@ -1217,6 +1217,8 @@ body.ag-colando .agundo{bottom:130px}
 .agli-d{display:grid;gap:2px;font-size:.82rem}.agli-d span{color:var(--muted)}.agli-c{display:grid;gap:4px}
 .aglista-mes{margin-top:10px;width:100%}
 @media (max-width:760px){.aglista{display:block}.agcal:not(.ag-mes-on) .aggrid{display:none}.ag-pedl{flex-direction:column}}
+.ag-vazio{text-align:center;padding:40px 20px}.ag-vazio h3{margin:6px 0;color:#17305C}
+.ag-vazio h3{display:block;text-align:center;font-size:1.15rem}
 
 </style>
 </head>
@@ -2953,7 +2955,7 @@ function agPrincipal(p,iso){const it=agItens(p,iso);if(!it.length)return'';retur
 const fimSemana=iso=>{const d=new Date(iso+'T12:00').getDay();return d===0||d===6};
 function agPodeEditar(p){return !!(S.db&&S.canWrite&&S.gestor&&p&&p!=='geral')}
 const agPessoaNome=p=>p==='geral'?'Agenda Geral do Leite':p==='feriados'?'Feriados':tecNome(p);
-function agPessoaPadrao(){if(S.ag.pessoa&&byId(S.tec,S.ag.pessoa))return S.ag.pessoa;const meu=S.perfil?.papel==='tecnico'?S.perfil.tecnicoId:'';return meu||sortN(S.tec)[0]?.id||''}
+function agPessoaPadrao(){if(S.ag.pessoa&&byId(S.tec,S.ag.pessoa))return S.ag.pessoa;return S.perfil?.papel==='tecnico'?S.perfil.tecnicoId||'':''}
 function agControles(modo){
   const p=agPessoaPadrao();
   return `<div class="filters agctl">
@@ -2992,7 +2994,7 @@ function agEquipe(){
 function gagt(){
   const sub=['cal','equipe','visitas','banco'].includes(S.sub.gagt)?S.sub.gagt:'cal';
   let corpo='';
-  if(sub==='cal')corpo=agPedidosPainel()+agControles('cal')+agCalendario(agPessoaPadrao());
+  if(sub==='cal')corpo=agPedidosPainel()+agControles('cal')+(agPessoaPadrao()?agCalendario(agPessoaPadrao()):`<div class="panel ag-vazio"><h3>Escolha um técnico</h3><p class="muted">Digite o nome na busca acima para ver e lançar a agenda dele.</p></div>`);
   if(sub==='equipe')corpo=agPedidosPainel();
   if(sub==='equipe')corpo+=agControles('equipe')+agEquipe();
   if(sub==='visitas')corpo=gagenda().replace(/<div class="bar"><h2>Agenda técnica<\/h2><\/div>/,'');

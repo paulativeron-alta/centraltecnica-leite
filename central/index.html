@@ -1127,6 +1127,33 @@ th{text-transform:none;letter-spacing:0;font-size:.8rem;font-weight:700;color:va
 .filters .cb{flex:1 1 200px;max-width:340px}
 .filters .seg{flex:0 0 auto}
 
+/* ===== Relatórios da diretoria (15/12) ===== */
+.rv-ilus{background:#fff8e6;border:1px solid #e7c873;color:#6b4e00;border-radius:12px;padding:8px 14px;margin:0 0 14px;font-size:.88rem}
+.rv-per{font-weight:800;color:#17305C;padding:0 6px}
+.rv-cb{flex:1 1 180px;max-width:260px;border:1px solid var(--line);border-radius:10px;padding:8px 12px;color:var(--muted);font-size:.88rem;background:#fff}
+.rv-sec{font-family:"Space Grotesk",var(--f-display);font-size:1.15rem;color:#17305C;margin:22px 0 10px;display:flex;align-items:baseline;gap:10px}.rv-sec span{font:600 .8rem var(--f-body);color:var(--muted)}
+.rv-kg{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}.rv-kg3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.rv-k{background:#fff;border:1px solid var(--line);border-radius:14px;padding:14px 16px;position:relative;overflow:hidden}.rv-k::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--line)}
+.rv-kl{margin:0;font-size:.84rem;font-weight:700;color:var(--muted)}.rv-kv{margin:2px 0 0;font:800 2rem/1.1 "Space Grotesk",sans-serif;color:#17305C}.rv-ks{margin:4px 0 0;font-size:.8rem;color:var(--muted);line-height:1.35}.rv-ks .up{color:#17603a}
+.rv-st{display:inline-flex;gap:4px;align-items:center;margin:8px 0 0;font-size:.76rem;font-weight:700;padding:3px 9px;border-radius:999px}.rv-ok{background:#e3f4ea;color:#17603a}.rv-al{background:#fdecea;color:#a1271f}.rv-wa{background:#fff4d6;color:#7a5400}
+td .rv-st{margin:0}
+.rv-g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-bottom:14px;align-items:start}.rv-col{display:grid;gap:14px}
+.rv-p{padding:16px 18px}.rv-ph{display:flex;justify-content:space-between;gap:12px;align-items:baseline;margin-bottom:8px}.rv-ph h4{margin:0;font-size:.98rem;color:#17305C}.rv-ph span{font-size:.78rem;color:var(--muted);text-align:right}
+.rv-svg{width:100%;height:auto;display:block}.rv-svg text{font-family:var(--f-body)}.rv-lb{font-size:11.5px;fill:#33425a}.rv-vl{font-size:11px;font-weight:700;fill:#17305C}.rv-ax{font-size:10.5px;fill:#5b6b82}
+.rv-leg{display:flex;gap:16px;flex-wrap:wrap;font-size:.8rem;color:var(--muted);margin-bottom:4px}.rv-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.rv-ins{margin:8px 0 0;font-size:.84rem;color:#33425a;border-top:1px solid var(--line);padding-top:8px}
+.rv-fila{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.rv-chips{display:flex;flex-wrap:wrap;gap:6px}.rv-chip{font-size:.8rem;background:#fdecea;color:#a1271f;border-radius:999px;padding:4px 10px}.rv-chip b{color:#7a1d17;margin-right:2px}
+table.it td{text-align:center;vertical-align:middle}
+.rv-ks .dn{color:#a1271f}
+.rv-vz{margin:6px 0;color:var(--muted);font-size:.88rem}
+.rv-sb{display:grid;gap:4px;background:var(--sunk,#eef1f5);border:1px dashed #b8c2d3;border-radius:12px;padding:16px;text-align:center;color:var(--muted);font-size:.86rem}.rv-sb b{color:#17305C;font-size:.95rem}
+.rv-f .ip-n{display:flex;align-items:center;gap:8px}.rv-f .ip-n b{color:#17305C;min-width:150px;text-align:center}
+@media (max-width:900px){.rv-kg,.rv-kg3{grid-template-columns:repeat(2,minmax(0,1fr))}.rv-g2{grid-template-columns:1fr}}
+.rv-sub{margin:0 0 6px;font-size:.82rem;font-weight:700;color:var(--muted)}
+.rv-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.rv-det summary{cursor:pointer;font-weight:700;color:#295097;font-size:.88rem;margin-bottom:8px}
+.rv-chip-n{background:var(--sunk,#eef1f5);color:#33425a}
+
 </style>
 </head>
 <body>
@@ -3693,6 +3720,179 @@ function expNoFiltro(h){const m=/<div class="bar">\s*(<button[^>]*data-act="expo
   let d=0,j=i;const re=/<\/?div\b[^>]*>/g;re.lastIndex=i;let x;while((x=re.exec(h))){d+=x[0][1]==='/'?-1:1;if(!d){j=x.index;break}}
   return h.slice(0,j)+m[1].replace('class="btn small"','class="btn small f-exp"')+h.slice(j)}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-bst]');if(b){S.f.bst=b.dataset.bst;render()}});
+
+/* ================= Relatórios da diretoria (15/12): Produtividade · Cobertura · Retorno ================= */
+const RC={a:'#295097',b:'#bf9a2f',c:'#5bbde8',ink:'#17305C',mu:'#5b6b82',gr:'#e6eaf0',ax:'#9aa6b8'};
+const rvPct=(n,t)=>t?Math.round(n/t*1000)/10:null;
+const rvP=v=>v==null?'—':String(Math.round(v*10)/10).replace('.',',')+'%';
+const rvN=v=>v==null?'—':String(Math.round(v*10)/10).replace('.',',');
+const rvSig=v=>v==null?'—':(v>0?'+':'')+rvP(v);
+const rvMil=v=>'R$ '+(v>=1e6?(v/1e6).toFixed(1).replace('.',',')+' mi':v>=1e3?Math.round(v/1e3)+' mil':Math.round(v));
+const rvCard=(l,v,sub,st)=>`<div class="rv-k"><p class="rv-kl">${l}</p><p class="rv-kv">${v}</p>${sub?`<p class="rv-ks">${sub}</p>`:''}${st?`<p class="rv-st rv-${st[0]}">${st[0]==='ok'?'✓':'!'} ${st[1]}</p>`:''}</div>`;
+const rvPanel=(t,s,body,cls='')=>`<section class="panel rv-p ${cls}"><div class="rv-ph"><h4>${t}</h4>${s?`<span>${s}</span>`:''}</div>${body}</section>`;
+const rvVazio=t=>`<p class="rv-vz">${t}</p>`;
+const rvSemBase=t=>`<div class="rv-sb"><b>Aguardando a base de vendas</b><span>${t||'Este indicador usa o histórico de vendas. Ele aparece assim que a base for enviada em Dados e backup › Bases de dados.'}</span></div>`;
+const rvFaixa=(v,min,max)=>v==null?null:v>=min&&v<=max?['ok','Na faixa ideal ('+min+' a '+max+'%)']:v<min?[v>=min-10?'wa':'al','Abaixo da faixa ideal ('+min+' a '+max+'%)']:['wa','Acima da faixa ideal ('+min+' a '+max+'%)'];
+const rvMeta=(v,m,menor)=>v==null?null:(menor?v<=m:v>=m)?['ok','Dentro da meta ('+(menor?'até ':'')+m+'%)']:['al','Fora da meta ('+(menor?'até ':'')+m+'%)'];
+/* ---- gráficos (SVG simples, valores sempre escritos) ---- */
+function rvHbars(rows,{max,band,fmt=rvP,w=560,color=RC.a,lw=190}={}){if(!rows.length)return rvVazio('Nada no período.');
+  max=max||Math.max(1,...rows.map(r=>r[1]))*1.12;const rh=26,pw=w-lw-60,H=rows.length*rh+(band?24:8),x=v=>lw+Math.max(0,v)/max*pw;let s=`<svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
+  if(band&&band[1]<=max)s+=`<rect x="${x(band[0])}" y="0" width="${x(band[1])-x(band[0])}" height="${H-20}" fill="#e4f3fb"/><text x="${(x(band[0])+x(band[1]))/2}" y="${H-6}" text-anchor="middle" class="rv-ax">faixa ideal ${band[0]}–${band[1]}%</text>`;
+  rows.forEach(([n,v,tt],i)=>{const y=i*rh+4;s+=`<g><title>${esc(n)}: ${fmt(v)}${tt?' · '+tt:''}</title><text x="${lw-10}" y="${y+14}" text-anchor="end" class="rv-lb">${esc(n.length>28?n.slice(0,27)+'…':n)}</text><rect x="${lw}" y="${y+3}" width="${Math.max(2,x(v)-lw)}" height="15" rx="4" fill="${color}"/><text x="${x(v)+6}" y="${y+15}" class="rv-vl">${fmt(v)}</text></g>`});
+  return s+'</svg>'}
+function rvDbars(rows,{w=560,lw=190}={}){if(!rows.length)return rvVazio('Nada no período.');
+  const lim=Math.max(10,...rows.map(r=>Math.abs(r[1])))*1.15,rh=26,pw=w-lw-50,H=rows.length*rh+24,z=lw+pw/2,x=v=>z+v/lim*(pw/2);let s=`<svg viewBox="0 0 ${w} ${H}" class="rv-svg">`;
+  s+=`<line x1="${z}" x2="${z}" y1="0" y2="${H-20}" stroke="${RC.ax}"/><text x="${z}" y="${H-6}" text-anchor="middle" class="rv-ax">0%</text>`;
+  rows.forEach(([n,v],i)=>{const y=i*rh+4,x0=Math.min(z,x(v));s+=`<g><title>${esc(n)}: ${rvSig(v)}</title><text x="${lw-10}" y="${y+14}" text-anchor="end" class="rv-lb">${esc(n)}</text><rect x="${x0}" y="${y+3}" width="${Math.max(2,Math.abs(x(v)-z))}" height="15" rx="4" fill="${v>=0?RC.a:RC.b}"/><text x="${v>=0?x(v)+6:x(v)-6}" y="${y+15}" text-anchor="${v>=0?'start':'end'}" class="rv-vl">${rvSig(v)}</text></g>`});
+  return s+'</svg>'}
+function rvCols(lbls,vals,{w=560,h=220,hi=[]}={}){const pb=24,pt=18,max=Math.max(1,...vals)*1.15,bw=w/vals.length;let s=`<svg viewBox="0 0 ${w} ${h}" class="rv-svg">`;
+  s+=`<line x1="0" x2="${w}" y1="${h-pb}" y2="${h-pb}" stroke="${RC.ax}"/>`;
+  vals.forEach((v,i)=>{const bh=v/max*(h-pb-pt),x=i*bw+bw*.18,y=h-pb-bh;s+=`<g><title>${lbls[i]}: ${v}</title><rect x="${x}" y="${y}" width="${bw*.64}" height="${Math.max(0,bh)}" rx="4" fill="${RC.a}" opacity="${hi.length&&!hi[i]?.45:1}"/><text x="${x+bw*.32}" y="${y-5}" text-anchor="middle" class="rv-vl">${v}</text><text x="${x+bw*.32}" y="${h-7}" text-anchor="middle" class="rv-ax">${lbls[i]}</text></g>`});
+  return s+'</svg>'}
+function rvGrupo(cats,a,b,na,nb,{w=560,h=220}={}){const pb=26,pt=20,gw=w/cats.length,max=Math.max(1,...a,...b)*1.15;let s=`<svg viewBox="0 0 ${w} ${h}" class="rv-svg">`;
+  s+=`<line x1="0" x2="${w}" y1="${h-pb}" y2="${h-pb}" stroke="${RC.ax}"/>`;
+  cats.forEach((c,i)=>{[[a[i],RC.a,na],[b[i],RC.b,nb]].forEach(([v,col,nm],k)=>{if(v==null)return;const bh=v/max*(h-pb-pt),bw=gw*.26,x=i*gw+gw*.22+k*(bw+3),y=h-pb-bh;s+=`<g><title>${c} · ${nm}: ${rvP(v)}</title><rect x="${x}" y="${y}" width="${bw}" height="${Math.max(0,bh)}" rx="4" fill="${col}"/><text x="${x+bw/2}" y="${y-5}" text-anchor="middle" class="rv-vl">${rvP(v)}</text></g>`});s+=`<text x="${i*gw+gw/2}" y="${h-8}" text-anchor="middle" class="rv-lb" font-weight="700">${c}</text>`});
+  return `<div class="rv-leg"><span><i style="background:${RC.a}"></i>${na}</span><span><i style="background:${RC.b}"></i>${nb}</span></div>`+s+'</svg>'}
+function rvLinha(pts,{w=560,h=230}={}){const ok=pts.filter(p=>p.v!=null);if(ok.length<3)return rvVazio('Ainda não há meses suficientes de vendas depois das visitas.');
+  const pl=52,pr=14,pb=26,pt=16,n=pts.length,vs=ok.map(p=>p.v),mn=Math.min(...vs)*.9,mx=Math.max(...vs)*1.05||1,x=i=>pl+i*(w-pl-pr)/(n-1),y=v=>pt+(1-(v-mn)/((mx-mn)||1))*(h-pt-pb);
+  let s=`<svg viewBox="0 0 ${w} ${h}" class="rv-svg">`;[0,.5,1].forEach(f=>{const v=mn+f*(mx-mn);s+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${RC.gr}"/><text x="${pl-6}" y="${y(v)+4}" text-anchor="end" class="rv-ax">${rvMil(v)}</text>`});
+  const iv=pts.findIndex(p=>p.o===0);s+=`<rect x="${x(iv)}" y="${pt}" width="${x(n-1)-x(iv)}" height="${h-pt-pb}" fill="#eef3fb"/><line x1="${x(iv)}" x2="${x(iv)}" y1="${pt-6}" y2="${h-pb}" stroke="${RC.ink}" stroke-dasharray="4 3"/><text x="${x(iv)+6}" y="${pt+6}" class="rv-lb" font-weight="700">visita</text>`;
+  s+=`<polyline fill="none" stroke="${RC.a}" stroke-width="2.5" points="${pts.map((p,i)=>p.v==null?'':x(i)+','+y(p.v)).filter(Boolean).join(' ')}"/>`;
+  pts.forEach((p,i)=>{if(p.v!=null)s+=`<g><title>${p.o===0?'mês da visita':(p.o>0?p.o+' meses depois':(-p.o)+' meses antes')}: ${rvMil(p.v)} (${p.n} clientes)</title><circle cx="${x(i)}" cy="${y(p.v)}" r="4" fill="${RC.a}" stroke="#fff" stroke-width="2"/></g>`;s+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle" class="rv-ax">${p.o===0?'mês 0':(p.o>0?'+':'')+p.o}</text>`});
+  return s+'</svg>'}
+function rvPilha(lbls,series,{w=560,h=220}={}){if(!series.some(se=>se.v.some(v=>v>0)))return rvVazio('Nenhum custo lançado nos relatórios desses meses. Os custos entram pelos relatórios no modelo novo (seção Custos da viagem).');const pb=26,pt=18,bw=w/lbls.length,tot=lbls.map((_,i)=>series.reduce((t,s)=>t+s.v[i],0)),max=Math.max(1,...tot)*1.15;let s=`<svg viewBox="0 0 ${w} ${h}" class="rv-svg">`;
+  s+=`<line x1="0" x2="${w}" y1="${h-pb}" y2="${h-pb}" stroke="${RC.ax}"/>`;
+  lbls.forEach((l,i)=>{let y=h-pb;const x=i*bw+bw*.2,ww=bw*.6;series.forEach(se=>{const bh=se.v[i]/max*(h-pb-pt);y-=bh;if(bh>0)s+=`<g><title>${l} · ${se.n}: ${fmtBRL(se.v[i])}</title><rect x="${x}" y="${y+1}" width="${ww}" height="${Math.max(0,bh-2)}" rx="3" fill="${se.c}"/></g>`});s+=`<text x="${x+ww/2}" y="${y-6}" text-anchor="middle" class="rv-vl">${tot[i]?rvMil(tot[i]):''}</text><text x="${x+ww/2}" y="${h-8}" text-anchor="middle" class="rv-ax">${l}</text>`});
+  return `<div class="rv-leg">${series.map(se=>`<span><i style="background:${se.c}"></i>${se.n}</span>`).join('')}</div>`+s+'</svg>'}
+
+/* ---- dados ---- */
+const rvFimRel=s=>s.relatorio?.fim||fimAg(s.agendamento||{})||'';
+function rvBase(){
+  S.f.rper=S.f.rper||'tri';S.f.rref=S.f.rref||hoje().slice(0,8)+'01';
+  const r=iRange(S.f.rper,S.f.rref),ant=iRange(S.f.rper,iShift(S.f.rper,S.f.rref,-1));
+  const L=filtroGest(S.sol),noP=(d,R)=>d&&d>=R.ini&&d<=R.fim;
+  const real=R=>L.filter(s=>realizado(s)&&noP(fimAg(s.agendamento),R));
+  const conc=R=>L.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&noP(rvFimRel(s),R));
+  return{r,ant,L,real,conc,noP}}
+function rvOcup(R){/* soma a agenda dos meses do período */
+  const tec={},tot={campo:0,uteis:0,aus:0};let ym=R.ini.slice(0,7);const fimY=R.fim.slice(0,7);
+  while(ym<=fimY){const[a,m]=ym.split('-').map(Number);try{const{linhas}=agCapacidade(a,m);linhas.forEach(o=>{if(S.f.tec&&o.t.id!==S.f.tec)return;const x=tec[o.t.id]||(tec[o.t.id]={t:o.t,campo:0,uteis:0,aus:0});x.campo+=o.campo;x.uteis+=o.uteis;x.aus+=o.aus;tot.campo+=o.campo;tot.uteis+=o.uteis;tot.aus+=o.aus})}catch(_){}ym=ymAdd(ym,1)}
+  const disp=o=>Math.max(0,o.uteis-o.aus);
+  return{tot,p:rvPct(tot.campo,disp(tot)),lin:Object.values(tec).map(o=>({...o,p:rvPct(o.campo,disp(o))})).sort((a,b)=>(b.p??-1)-(a.p??-1))}}
+const rvNoPrazo=s=>{const f=fimAg(s.agendamento||{});if(!f)return null;if(etapa(s)==='Concluída'&&!s.relatorio)return null;const lim=addDias(f,cfg().prazoRel||7);if(s.relatorio?.enviadoEm)return tsDia(s.relatorio?.enviadoEm)<=lim;return hoje()>lim?false:null};
+const rvDiasAt=s=>{const d=s.relatorio?.dias;if(Array.isArray(d))return d.filter(x=>!x.sem&&(x.atividades||[]).length).length||1;const a=s.agendamento||{};return a.inicio?difDias(a.inicio,fimAg(a))+1:1};
+const rvCli=s=>(s.relatorio?.clientes||[]).filter(c=>!c.mesmoClienteDe);
+/* resultado de vendas por cliente visitado */
+function rvVendas(lst){const out=[];lst.forEach(s=>{const dv=dataVisita(s);rvCli(s).forEach(c=>{const a=analise(c,dv);out.push({s,c,a,dv,tec:s.agendamento?.tecnicoId||'',prog:programaDe(c,dv)})})});return out}
+
+/* ---- abas ---- */
+function rvFiltros(){const r=iRange(S.f.rper,S.f.rref);
+  return `<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.map(([k,t])=>`<button type="button" data-rper="${k}" aria-pressed="${S.f.rper===k}">${t}</button>`).join('')}</div>
+   <div class="ip-n"><button type="button" class="btn small" data-rnav="-1" aria-label="Período anterior">‹</button><b>${r.rot}</b><button type="button" class="btn small" data-rnav="1" aria-label="Próximo período" ${r.fim>=hoje()?'disabled':''}>›</button></div>
+   ${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}<button class="btn small f-exp" type="button" data-act="exportarSol">Exportar solicitações</button></div>`}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rper]');if(b){S.f.rper=b.dataset.rper;render();return}
+  const n=e.target.closest?.('[data-rnav]');if(n&&!n.disabled){S.f.rref=iShift(S.f.rper||'tri',S.f.rref||hoje().slice(0,8)+'01',+n.dataset.rnav);render()}});
+const rvPer=()=>({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.rper];
+
+function rvProd(){const B=rvBase(),r=B.r,C=cfg();
+  const re=B.real(r),reA=B.real(B.ant),co=B.conc(r),oc=rvOcup(r);
+  const dlt=reA.length?Math.round((re.length-reA.length)/reA.length*100):null;
+  const cli=co.reduce((t,s)=>t+rvCli(s).length,0),dias=co.reduce((t,s)=>t+rvDiasAt(s),0);
+  const pz=re.map(rvNoPrazo).filter(v=>v!=null),pzOk=pz.filter(Boolean).length,vPz=rvPct(pzOk,pz.length);
+  const fila=B.L.filter(s=>etapa(s)==='Solicitada');
+  const diasF=fila.reduce((t,s)=>{const i=s.dataInicio||s.dataSugerida,f=s.dataFim||i;return t+(i&&f&&f>=i?difDias(i,f)+1:1)},0);
+  const h=hoje(),ag4=B.L.filter(s=>s.agendamento?.agendadoEm&&difDias(tsDia(s.agendamento.agendadoEm),h)<=28).length,rit=ag4/4;
+  const sem=rit?Math.ceil(fila.length/rit):null;
+  /* atendimentos por mês (12 meses até o fim do período) */
+  const ult=r.fim.slice(0,7),ms=Array.from({length:12},(_,i)=>ymAdd(ult,i-11));
+  const porM=ms.map(m=>B.L.filter(s=>realizado(s)&&fimAg(s.agendamento).slice(0,7)===m).length);
+  const hi=ms.map(m=>m>=r.ini.slice(0,7)&&m<=ult);
+  return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
+   ${rvCard('Ocupação em campo',rvP(oc.p),'dias em campo ÷ dias úteis disponíveis (pela Agenda Técnica)',rvFaixa(oc.p,C.ocupMin,C.ocupMax))}
+   ${rvCard('Atendimentos realizados',re.length,dlt==null?'sem base no período anterior':`<b class="${dlt>=0?'up':'dn'}">${dlt>=0?'▲':'▼'} ${Math.abs(dlt)}%</b> vs período anterior`)}
+   ${rvCard('Clientes por dia de atendimento',dias?rvN(cli/dias):'—',`${cli} clientes em ${dias} dias, nos relatórios entregues`)}
+   ${rvCard('Relatórios no prazo',rvP(vPz),`entregues em até ${C.prazoRel||7} dias · ${pzOk} de ${pz.length}`,rvMeta(vPz,C.metaRel||90))}</div>
+   <div class="rv-g2">${rvPanel('Ocupação por técnico','dias em campo ÷ dias úteis disponíveis',rvHbars(oc.lin.filter(o=>o.p!=null).map(o=>[o.t.nome,o.p,`${o.campo} dias em campo de ${o.uteis-o.aus} disponíveis`]),{max:100,band:[C.ocupMin,C.ocupMax]})+`<p class="rv-ins">Considera a atividade principal lançada em cada dia útil da Agenda Técnica. Os filtros de distrital e regional não se aplicam aqui.</p>`)}
+   <div class="rv-col">${rvPanel('Atendimentos realizados por mês','últimos 12 meses · em destaque, o período',rvCols(ms.map(m=>MESES_N[+m.slice(5)-1].slice(0,3)),porM,{hi}))}
+   ${rvPanel('Fila de pedidos','hoje',`<div class="rv-fila"><div><p class="rv-kv">${fila.length}</p><p class="rv-ks">pedidos aguardando agendamento</p></div><div><p class="rv-kv">${diasF}</p><p class="rv-ks">dias de atendimento pedidos</p></div><div><p class="rv-kv">${sem==null?'—':sem+' sem.'}</p><p class="rv-ks">${sem==null?'sem agendamentos nas últimas 4 semanas':'para zerar no ritmo atual ('+rvN(rit)+' por semana)'}</p></div></div>`)}</div></div>`}
+
+function rvCob(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r),h=hoje();
+  const cl=co.flatMap(s=>rvCli(s).map(c=>({s,c})));
+  const prosp=cl.filter(x=>x.c.tipo==='Prospecto').length;
+  /* regionais sem atendimento */
+  const ult={};S.sol.filter(realizado).forEach(s=>{const d=fimAg(s.agendamento);if(!ult[s.regional]||d>ult[s.regional])ult[s.regional]=d});
+  const regs=sortN(S.reg).filter(x=>(!S.f.dist||x.distrital===S.f.dist)&&(!S.f.reg||x.nome===S.f.reg));
+  const sem=regs.map(x=>({n:x.nome,d:ult[x.nome]?difDias(ult[x.nome],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
+  /* programas */
+  const pg={};cl.forEach(({s,c})=>{const p=programaDe(c,dataVisita(s));pg[p]=(pg[p]||0)+1});
+  const pgRows=PROGRAMAS.filter(p=>pg[p]).map(p=>[p,rvPct(pg[p],cl.length),pg[p]+' clientes']);
+  /* carteira e segmentos (base de vendas) */
+  let kCart='—',kCartS='',kA='—',kAS='',seg='',porReg='';
+  if(S.vendas){const lst=S.vendas.lista||[],u=S.vendas.ultimoMes,i12=ymAdd(u,-11);
+    const at=lst.map(x=>{let t=0;Object.entries(x.m||{}).forEach(([ym,o])=>{if(ym>=i12&&ym<=u)t+=o.t||0});return{x,t,sg:segmento(t)}}).filter(o=>o.t>0)
+      .filter(o=>(!S.f.reg||normKey(o.x.rg||'')===normKey(S.f.reg))&&(!S.f.dist||!o.x.rg||regs.some(g=>normKey(g.nome)===normKey(o.x.rg))));
+    const vis=new Set(cl.map(({c})=>{const v=noIndice(S.vendas,c);return v?(v.c||v.n):null}).filter(Boolean));
+    const isV=o=>vis.has(o.x.c||o.x.n),tot=at.length,nv=at.filter(isV).length;
+    kCart=rvP(rvPct(nv,tot));kCartS=`${nv} de ${tot} clientes ativos (compraram nos últimos 12 meses)`;
+    const sg=k=>{const a=at.filter(o=>o.sg===k);return{n:a.length,v:a.filter(isV).length,f:a.reduce((t,o)=>t+o.t,0)}};const A=sg('A'),Bb=sg('B'),Cc=sg('C'),fT=A.f+Bb.f+Cc.f;
+    kA=rvP(rvPct(A.v,A.n));kAS=`B ${rvP(rvPct(Bb.v,Bb.n))} · C ${rvP(rvPct(Cc.v,Cc.n))}`;
+    /* tempo por segmento: dias-cliente */
+    const tp={A:0,B:0,C:0,P:0};cl.forEach(({s,c})=>{const k=c.tipo==='Prospecto'?'P':(segCli(c,s)||'C');tp[k]+=(c.datas||[1]).length});const tT=tp.A+tp.B+tp.C+tp.P;
+    seg=rvGrupo(['Clientes A','Clientes B','Clientes C','Prospectos'],[rvPct(tp.A,tT),rvPct(tp.B,tT),rvPct(tp.C,tT),rvPct(tp.P,tT)],[rvPct(A.f,fT),rvPct(Bb.f,fT),rvPct(Cc.f,fT),null],'% do tempo dos técnicos','% do faturamento')+(tT?`<p class="rv-ins">Os clientes A geram ${rvP(rvPct(A.f,fT))} do faturamento e receberam ${rvP(rvPct(tp.A,tT))} do tempo da equipe no período.</p>`:'');
+    if(at.some(o=>o.x.rg)){const g={};at.forEach(o=>{const k=o.x.rg||'Sem regional';const z=g[k]||(g[k]={n:0,v:0});z.n++;if(isV(o))z.v++});
+      porReg=rvHbars(Object.entries(g).filter(([,z])=>z.v>0).map(([k,z])=>[k,rvPct(z.v,z.n),`${z.v} de ${z.n} clientes`]).sort((a,b)=>b[1]-a[1]).slice(0,12),{max:100})}
+    else porReg=rvSemBase('Para ver a carteira por regional, envie de novo a base de vendas indicando as colunas Cidade, UF e Regional.');
+  }else{seg=rvSemBase();porReg=rvSemBase()}
+  return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
+   ${rvCard('Carteira visitada',kCart,S.vendas?kCartS:'aguardando a base de vendas')}
+   ${rvCard('Clientes A visitados',kA,S.vendas?kAS:'aguardando a base de vendas')}
+   ${rvCard('Regionais sem atendimento',sem.length,'há mais de 180 dias ou nunca atendidas',sem.length?['al','Ver lista abaixo']:['ok','Todas atendidas'])}
+   ${rvCard('Prospectos atendidos',rvP(rvPct(prosp,cl.length)),`${prosp} de ${cl.length} clientes atendidos`)}</div>
+   <div class="rv-g2">${rvPanel('Tempo dos técnicos × faturamento, por segmento','o esforço acompanha quem mais compra?',seg)}${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',porReg)}</div>
+   <div class="rv-g2">${rvPanel('Regionais sem atendimento há mais de 180 dias',sem.length+' regionais',sem.length?(()=>{const ja=sem.filter(x=>x.d!=null).sort((a,b)=>b.d-a.d),nu=sem.filter(x=>x.d==null);
+     return `${ja.length?`<p class="rv-sub">Atendidas há mais de 180 dias (${ja.length})</p><div class="rv-chips">${ja.map(x=>`<span class="rv-chip"><b>${esc(x.n)}</b> ${x.d} dias</span>`).join('')}</div>`:''}
+     ${nu.length?`<details class="rv-det"><summary>Nunca atendidas pela Central (${nu.length})</summary><div class="rv-chips">${nu.map(x=>`<span class="rv-chip rv-chip-n">${esc(x.n)}</span>`).join('')}</div></details>`:''}`})():rvVazio('Todas as regionais tiveram atendimento nos últimos 180 dias.'))}
+   ${rvPanel('Atendimentos por programa','% dos clientes atendidos no período',rvHbars(pgRows,{max:100}))}</div>`}
+
+function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
+  const cus=co.filter(s=>s.relatorio?.custos?.total>0),cT=cus.reduce((t,s)=>t+s.relatorio?.custos.total,0),cMed=cus.length?cT/cus.length:null;
+  const nts=co.map(s=>s.relatorio?.notaOrg).filter(v=>v!=null&&v!==''),nMed=nts.length?nts.reduce((a,b)=>a+ +b,0)/nts.length:null;
+  /* custos por mês: 6 meses até o fim do período */
+  const ult=r.fim.slice(0,7),ms=Array.from({length:6},(_,i)=>ymAdd(ult,i-5));
+  const cm=k=>ms.map(m=>B.L.filter(s=>s.relatorio?.custos&&rvFimRel(s).slice(0,7)===m).reduce((t,s)=>{const c=s.relatorio?.custos;return t+(k==='p'?+c.passagem||0:k==='a'?+(c.aluguel?.valor)||0:(c.expensify||[]).reduce((u,w)=>u+(+w.valor||0),0))},0));
+  const custoG=rvPilha(ms.map(m=>MESES_N[+m.slice(5)-1].slice(0,3)),[{n:'Passagem aérea',c:RC.a,v:cm('p')},{n:'Aluguel de carro',c:RC.b,v:cm('a')},{n:'Despesas (Expensify)',c:RC.c,v:cm('e')}]);
+  let kF='—',kFS='aguardando a base de vendas',kR='—',kRS='aguardando a base de vendas',kC='—',kCS='aguardando a base de vendas',kP='—',kPS='aguardando a base de vendas',linha=rvSemBase(),porTec=rvSemBase(),porProg=rvSemBase(),tab={};
+  if(S.vendas){const V=rvVendas(co).filter(o=>o.a.achou&&o.a.n>0);
+    const ant=V.reduce((t,o)=>t+o.a.antesN,0),dep=V.reduce((t,o)=>t+o.a.depoisN,0),varP=ant?(dep-ant)/ant*100:null;
+    kF=rvSig(varP);kFS=V.length?`${V.length} clientes visitados · mesmo número de meses antes e depois`:'ainda sem meses de vendas depois das visitas';
+    const cV=new Set(V.map(o=>o.s.id)),cV2=cus.filter(s=>cV.has(s.id)).reduce((t,s)=>t+s.relatorio?.custos.total,0);
+    if(cV2>0&&ant){const ret=(dep-ant)/cV2;kR=rvN(ret)+'×';kRS=`cada R$ 1 de viagem → ${fmtBRL(ret)} a mais em vendas`}else{kRS='precisa dos custos lançados nos relatórios (modelo novo)'}
+    const pr=rvVendas(co).filter(o=>/^Prospecto/.test(o.a.sit)&&!/aguardando/.test(o.a.sit)),pc=pr.filter(o=>o.a.sit==='Prospecto convertido').length;kC=rvP(rvPct(pc,pr.length));kCS=`${pc} de ${pr.length} prospectos compraram depois da visita`;
+    const cA=V.filter(o=>o.a.antes12>0),cN=cA.filter(o=>(o.a.novas||[]).length).length;kP=rvP(rvPct(cN,cA.length));kPS=`${cN} de ${cA.length} clientes passaram a comprar uma linha nova`;
+    /* linha -6..+6 */
+    const pts=[];for(let o=-6;o<=6;o++){let t=0,n=0;rvVendas(co).forEach(x=>{if(!x.a.achou)return;const rr=noIndice(S.vendas,x.c),ym=ymAdd(x.dv.slice(0,7),o);if(!rr||ym>S.vendas.ultimoMes)return;t+=(rr.m?.[ym]?.t)||0;n++});pts.push({o,v:n?t/n:null,n})}
+    linha=rvLinha(pts)+(pts[0].v!=null&&pts[12].v!=null?`<p class="rv-ins">Faturamento médio por cliente: ${rvMil(pts[0].v)} seis meses antes e ${rvMil(pts[12].v)} seis meses depois da visita.</p>`:'');
+    const g=(key)=>{const m={};V.forEach(o=>{const k=key(o);if(!k)return;const z=m[k]||(m[k]={a:0,d:0,n:0});z.a+=o.a.antesN;z.d+=o.a.depoisN;z.n++});return m};
+    const gt=g(o=>o.tec);tab=gt;porTec=rvDbars(Object.entries(gt).filter(([,z])=>z.a>0).map(([k,z])=>[tecNome(k),(z.d-z.a)/z.a*100]).sort((a,b)=>b[1]-a[1]));
+    const gp=g(o=>o.prog);porProg=rvHbars(PROGRAMAS.filter(p=>gp[p]&&gp[p].a>0).map(p=>[p,(gp[p].d-gp[p].a)/gp[p].a*100,gp[p].n+' clientes']),{fmt:rvSig})}
+  /* placar */
+  const oc=rvOcup(r),tecs=sortN(S.tec).filter(t=>!S.f.tec||t.id===S.f.tec);
+  const lin=tecs.map(t=>{const re=B.real(r).filter(s=>s.agendamento?.tecnicoId===t.id),pz=re.map(rvNoPrazo).filter(v=>v!=null),o=oc.lin.find(x=>x.t.id===t.id),cs=co.filter(s=>s.agendamento?.tecnicoId===t.id&&s.relatorio?.custos?.total>0),z=tab[t.id];
+    return{t,oc:o?.p??null,n:re.length,pz:rvPct(pz.filter(Boolean).length,pz.length),cm:cs.length?cs.reduce((a,s)=>a+s.relatorio?.custos.total,0)/cs.length:null,v:z&&z.a?(z.d-z.a)/z.a*100:null}}).filter(x=>x.n||x.oc);
+  const chip=(st,t)=>st?`<span class="rv-st rv-${st[0]}">${st[0]==='ok'?'✓':'!'} ${t}</span>`:t;
+  return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot} · relatórios entregues</span></h3><div class="rv-kg rv-kg3">
+   ${rvCard('Faturamento após a visita',kF,kFS)}${rvCard('Retorno sobre o custo',kR,kRS)}${rvCard('Custo por atendimento',cMed==null?'—':fmtBRL(Math.round(cMed)),cus.length?`média de ${cus.length} relatórios com custos (passagem, aluguel e despesas)`:'nenhum relatório com custos no período')}
+   ${rvCard('Conversão de prospectos',kC,kCS)}${rvCard('Ampliação de portfólio',kP,kPS)}${rvCard('Organização das agendas',nMed==null?'—':rvN(nMed)+' de 10','nota dada pelos técnicos à organização feita pelo solicitante')}</div>
+   <div class="rv-g2">${rvPanel('Faturamento médio do cliente, antes e depois da visita','média por cliente visitado, por mês',linha)}${rvPanel('Variação do faturamento após a visita, por técnico','mesmo número de meses antes e depois',porTec)}</div>
+   <div class="rv-g2">${rvPanel('Custo das viagens por mês','soma dos relatórios entregues · últimos 6 meses',custoG)}${rvPanel('Retorno por programa','variação do faturamento após a visita',porProg)}</div>
+   <h3 class="rv-sec">Placar por técnico<span>${r.rot}</span></h3><section class="panel">${lin.length?`<div class="tablewrap"><table class="it"><thead><tr><th>Técnico</th><th>Ocupação</th><th>Atendimentos</th><th>Relatórios no prazo</th><th>Custo por atendimento</th>${S.vendas?'<th>Faturamento após a visita</th>':''}</tr></thead><tbody>${lin.map(x=>`<tr><td style="text-align:left"><b>${esc(x.t.nome)}</b></td><td>${x.oc==null?'—':chip(rvFaixa(x.oc,C.ocupMin,C.ocupMax),rvP(x.oc))}</td><td>${x.n}</td><td>${x.pz==null?'—':chip(rvMeta(x.pz,C.metaRel||90),rvP(x.pz))}</td><td>${x.cm==null?'—':fmtBRL(Math.round(x.cm))}</td>${S.vendas?`<td>${rvSig(x.v)}</td>`:''}</tr>`).join('')}</tbody></table></div>`:rvVazio('Nenhum técnico com atendimento no período.')}</section>`}
+
+function grel2(){
+  const sub=['prod','cob','ret'].includes(S.sub.grel2)?S.sub.grel2:'prod';
+  if(S.vendasMeta&&S.vendas===undefined&&!S._rvV){S._rvV=1;try{carregarVendas()}catch(_){}}
+  const corpo=sub==='prod'?rvProd():sub==='cob'?rvCob():rvRet();
+  return titulo(3,'Relatórios','A equipe está sendo bem usada? Estamos visitando os clientes certos? O atendimento dá retorno?')+subnav('grel2',[['prod','Produtividade da equipe'],['cob','Cobertura da carteira'],['ret','Retorno do atendimento']]).replace(`data-sub="grel2:${sub}" aria-selected="false"`,`data-sub="grel2:${sub}" aria-selected="true"`)+corpo;
+}
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

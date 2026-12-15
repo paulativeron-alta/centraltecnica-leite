@@ -1153,6 +1153,31 @@ table.it td{text-align:center;vertical-align:middle}
 .rv-sub{margin:0 0 6px;font-size:.82rem;font-weight:700;color:var(--muted)}
 .rv-det{margin-top:12px;border-top:1px solid var(--line);padding-top:10px}.rv-det summary{cursor:pointer;font-weight:700;color:#295097;font-size:.88rem;margin-bottom:8px}
 .rv-chip-n{background:var(--sunk,#eef1f5);color:#33425a}
+/* agenda: copiar e arrastar */
+.agchip.agdrag{cursor:grab}
+.agchip.agdrag:active{cursor:grabbing}
+.agchip.arrastando{opacity:.45}
+.agd.drop-on{outline:2px dashed #295097;outline-offset:-3px;background:#eef3fb}
+.agchip.drop-antes{box-shadow:0 -3px 0 0 #295097}
+.agchip.drop-depois{box-shadow:0 3px 0 0 #295097}
+.agclip{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);z-index:60;display:flex;align-items:center;gap:14px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:12px 16px;box-shadow:0 18px 40px -16px rgba(7,20,39,.45);max-width:min(720px,94vw)}
+.agclip b{display:block;color:#17305C}.agclip small{color:var(--muted);font-size:.82rem}
+.agclip-i{width:10px;align-self:stretch;border-radius:6px;background:var(--c)}
+.agundo{bottom:90px}
+body.ag-colando .agd[data-agdia]{cursor:copy}
+body.ag-colando .agd[data-agdia]:hover{background:#eef3fb}
+.aglinha [data-agcopy]{white-space:nowrap}
+body.ag-colando .agundo{bottom:130px}
+.agchip.agdrag{position:relative}
+.agchip.agdrag:hover,.agchip.agdrag:focus-within{padding-right:40px}
+@media (hover:none){.agchip.agdrag{padding-right:40px}}
+.agc-b{display:none;position:absolute;top:50%;transform:translateY(-50%);right:21px;width:16px;height:16px;border:0;border-radius:50%;background:rgba(15,23,42,.14);color:#17305C;font:900 10px/16px var(--f-body);text-align:center;cursor:pointer;padding:0}
+.agc-b.agc-x{right:3px}
+.agchip.agdrag:hover .agc-b,.agchip.agdrag:focus-within .agc-b{display:block}
+.agc-b:hover{background:#295097;color:#fff}.agc-b.agc-x:hover{background:#c0392b;color:#fff}
+@media (hover:none){.agc-b{display:block}}
+.agpaste{display:block;width:100%;margin-top:4px;border:1.5px dashed #295097;background:#eef3fb;color:#295097;border-radius:8px;font-weight:700;font-size:.78rem;padding:3px 0;cursor:pointer}
+.agpaste:hover{background:#295097;color:#fff;border-style:solid}
 
 </style>
 </head>
@@ -2907,7 +2932,7 @@ function agCalendario(p){
   for(let d=1;d<=nd;d++){agItens(p,isoDe(a,m,d)).forEach(x=>{resumo[x.cat]=(resumo[x.cat]||0)+1;if(x.cat==='aniversario')aniv.push(x.txt.replace(/^niver\s*/i,''))})}
   const cel=[];for(let i=0;i<dow;i++)cel.push('<div class="agd vazio"></div>');
   for(let d=1;d<=nd;d++){const iso=isoDe(a,m,d),it=agItens(p,iso),fer=it.some(x=>x.fer);
-    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>HOJE</em>':''}</div>${it.map(x=>chipAg(x,p)).join('')}</div>`)}
+    cel.push(`<div class="agd${fimSemana(iso)?' fds':''}${fer?' fer':''}${iso===h?' hoje':''}${pode?' ed':''}"${pode?` data-agdia="${iso}" role="button" tabindex="0" aria-label="${d} de ${MESES[m-1]}: editar"`:''}><div class="agn"><span class="num">${d}</span>${iso===h?'<em>HOJE</em>':''}</div>${it.map(x=>pode&&x.i!=null&&!x.fer&&!x.sol?chipAg(x,p).replace('<span class="agchip"',`<span class="agchip agdrag" draggable="true" data-agchip="${x.i}" data-agiso="${iso}"`).replace(/<\/span>$/,`<button type="button" class="agc-b" data-agcp="${x.i}" data-agiso="${iso}" title="Copiar" aria-label="Copiar ${esc(x.txt)}">⧉</button><button type="button" class="agc-b agc-x" data-agrm="${x.i}" data-agiso="${iso}" title="Remover" aria-label="Remover ${esc(x.txt)}">✕</button></span>`):chipAg(x,p)).join('')}${pode&&S.agClip?`<button type="button" class="agpaste" data-agpaste="${iso}">Colar</button>`:''}</div>`)}
   return `<section class="agcal">
    <header class="agcab"><div><small>${p==='geral'?'CALENDÁRIO GERAL':'TÉCNICO(A)'}</small><h3>${esc(agPessoaNome(p))}</h3><span>${p==='geral'?'Eventos gerais · Programas e Serviços · Leite':'Programas e Serviços · Leite'}${pode?' · clique em um dia para lançar':''}</span></div><b class="agmesb">${MESES[m-1]} ${a}</b></header>
    <div class="agres"><span class="lbl">Resumo do mês</span>${Object.keys(resumo).sort((x,y)=>AG_PRIO.indexOf(x)-AG_PRIO.indexOf(y)).map(k=>`<span><i style="background:${AG_CAT[k][1]}"></i>${AG_CAT[k][2]} ${AG_CAT[k][0]} <b class="num">${resumo[k]}</b></span>`).join('')||'<span class="muted">Nada lançado neste mês</span>'}</div>
@@ -2955,7 +2980,7 @@ function agDesenharDia(){
   sheet(`<div class="shead"><div><small class="muted">${esc(agPessoaNome(E.p))}</small><h2>${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</h2></div><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
    ${fixos.length?`<div class="box" style="margin-bottom:12px">${fixos.map(x=>`<div>${chipAg(x,E.p)} <span class="muted" style="font-size:.82rem">${x.fer?'feriado':'agendada na Central'}</span></div>`).join('')}</div>`:''}
    <form class="f" id="fagdia" novalidate>
-    <div class="full agl">${E.linhas.map((x,i)=>`<div class="aglinha"><select class="field" data-agl="${i}" data-k="cat" aria-label="Tipo">${Object.keys(AG_CAT).filter(k=>k).map(k=>`<option value="${k}" ${x.cat===k?'selected':''}>${AG_CAT[k][2]} ${AG_CAT[k][0]}</option>`).join('')}</select><input class="field" data-agl="${i}" data-k="txt" value="${esc(x.txt)}" placeholder="Descrição (ex.: Atendimento Ceará, Home office)" aria-label="Descrição"><button class="btn small" type="button" data-agdel="${i}" aria-label="Remover">×</button></div>`).join('')}</div>
+    <div class="full agl">${E.linhas.map((x,i)=>`<div class="aglinha"><select class="field" data-agl="${i}" data-k="cat" aria-label="Tipo">${Object.keys(AG_CAT).filter(k=>k).map(k=>`<option value="${k}" ${x.cat===k?'selected':''}>${AG_CAT[k][2]} ${AG_CAT[k][0]}</option>`).join('')}</select><input class="field" data-agl="${i}" data-k="txt" value="${esc(x.txt)}" placeholder="Descrição (ex.: Atendimento Ceará, Home office)" aria-label="Descrição"><button class="btn small" type="button" data-agcopy="${i}" title="Copiar para outros dias">Copiar</button><button class="btn small" type="button" data-agdel="${i}" aria-label="Remover">×</button></div>`).join('')}</div>
     <div class="full"><button class="btn small" type="button" data-act="agadd">+ Adicionar compromisso</button></div>
     <fieldset class="full agrep"><legend>Repetir os compromissos novos</legend>
      <label>até o dia<input class="field" type="date" id="agate" min="${addDias(E.iso,1)}" value="${esc(E.ate||'')}"></label>
@@ -3903,6 +3928,71 @@ function grel2(){
   const corpo=sub==='prod'?rvProd():sub==='cob'?rvCob():rvRet();
   return titulo(3,'Relatórios','A equipe está sendo bem usada? Estamos visitando os clientes certos? O atendimento dá retorno?')+subnav('grel2',[['prod','Produtividade da equipe'],['cob','Cobertura da carteira'],['ret','Retorno do atendimento']]).replace(`data-sub="grel2:${sub}" aria-selected="false"`,`data-sub="grel2:${sub}" aria-selected="true"`)+corpo;
 }
+
+
+/* ===== Agenda: copiar e arrastar compromissos (15/12) ===== */
+async function agGravar(p,mapa){/* mapa: {iso:[...]} */
+  const muda={};Object.entries(mapa).forEach(([iso,l])=>{const id=agDocId(p,iso.slice(0,4));(muda[id]=muda[id]||{_pessoa:p,_ano:+iso.slice(0,4)})[iso.slice(5)]=l});
+  for(const id of Object.keys(muda)){await S.db.collection(P_AG).doc(id).update(muda[id]);Object.assign(S.ag.docs[id]=S.ag.docs[id]||{},muda[id])}
+}
+const agDiaCurto=iso=>iso.slice(8)+'/'+iso.slice(5,7);
+/* --- copiar: escolhe "Copiar" no compromisso e clica nos dias --- */
+function agClipBar(){let b=document.getElementById('agclip');const C=S.agClip;
+  if(!C){if(b)b.remove();document.body.classList.remove('ag-colando');return}
+  if(!b){b=document.createElement('div');b.id='agclip';b.className='agclip';document.body.appendChild(b)}
+  document.body.classList.add('ag-colando');
+  const[l,c]=AG_CAT[C.cat]||AG_CAT.outros;
+  b.innerHTML=`<span class="agclip-i" style="--c:${c}"></span><div><b>Copiado: ${esc(C.txt)}</b><small>${esc(l)} · clique em "Colar" nos dias que quiser${C.n?` · colado em ${C.n} dia${C.n>1?'s':''}`:''}. Dá para trocar de técnico e colar na agenda dele.</small></div><button type="button" class="btn small primary" data-agclipok>Concluir</button>`;
+}
+document.addEventListener('click',async e=>{
+  const cp=e.target.closest?.('[data-agcopy]');
+  if(cp){const x=S.agEd?.linhas?.[+cp.dataset.agcopy];if(!x)return;const txt=String(x.txt||'').trim()||AG_CAT[x.cat][0];S.agClip={cat:x.cat,txt,n:0};closeSheet();S.agEd=null;agClipBar();render();return}
+  if(e.target.closest?.('[data-agclipok]')){S.agClip=null;agClipBar();render();return}
+  const cc=e.target.closest?.('[data-agcp]');
+  if(cc){e.preventDefault();e.stopImmediatePropagation();const cell=cc.closest('[data-agdia]'),pp=cell?.dataset.agp||agPessoaPadrao(),raw=agBruto(pp,cc.dataset.agiso)[+cc.dataset.agcp];if(raw==null)return;const x=agParse(raw);S.agClip={cat:x.cat,txt:x.txt,n:0};agClipBar();render();return}
+  const rm=e.target.closest?.('[data-agrm]');
+  if(rm){e.preventDefault();e.stopImmediatePropagation();const cell=rm.closest('[data-agdia]'),pp=cell?.dataset.agp||agPessoaPadrao(),iso=rm.dataset.agiso,l=agBruto(pp,iso).slice(),antes=l.slice(),it=l.splice(+rm.dataset.agrm,1)[0];if(it==null)return;
+    try{await agGravar(pp,{[iso]:l});render();S.agDesfazer={p:pp,mapa:{[iso]:antes}};agAvisoDesfazer('Compromisso removido de '+agDiaCurto(iso))}catch(x){toast('Não foi possível remover.')}return}
+  if(!S.agClip)return;
+  const pb=e.target.closest?.('[data-agpaste]');if(!pb)return;const dd=pb.closest('[data-agdia]');
+  e.preventDefault();e.stopImmediatePropagation();
+  const p=dd?.dataset.agp||agPessoaPadrao(),iso=pb.dataset.agpaste;if(!agPodeEditar(p))return;
+  const cod=agCodificar(S.agClip),ex=agBruto(p,iso);
+  if(ex.includes(cod)){toast('Esse compromisso já está em '+agDiaCurto(iso)+'.');return}
+  try{await agGravar(p,{[iso]:[...ex,cod]});S.agClip.n++;agClipBar();render();toast('Colado em '+agDiaCurto(iso)+(p!==agPessoaPadrao()?'':'' ))}catch(x){toast('Não foi possível colar. Verifique a conexão.')}
+},true);
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&S.agClip){S.agClip=null;agClipBar();render()}});
+/* --- arrastar: muda de dia ou de posição no mesmo dia; com Ctrl (ou Alt) copia --- */
+let agDrag=null;
+const agLimpaDrop=()=>document.querySelectorAll('.agd.drop-on,.agchip.drop-antes,.agchip.drop-depois').forEach(x=>x.classList.remove('drop-on','drop-antes','drop-depois'));
+document.addEventListener('dragstart',e=>{const c=e.target.closest?.('[data-agchip]');if(!c)return;
+  const cell=c.closest('[data-agdia]');agDrag={p:cell?.dataset.agp||agPessoaPadrao(),iso:c.dataset.agiso,i:+c.dataset.agchip};
+  e.dataTransfer.effectAllowed='copyMove';try{e.dataTransfer.setData('text/plain',c.textContent)}catch(_){}c.classList.add('arrastando')});
+document.addEventListener('dragend',e=>{e.target.closest?.('[data-agchip]')?.classList.remove('arrastando');agLimpaDrop();agDrag=null});
+document.addEventListener('dragover',e=>{if(!agDrag)return;const cell=e.target.closest?.('.agd[data-agdia]');if(!cell)return;
+  e.preventDefault();e.dataTransfer.dropEffect=(e.ctrlKey||e.altKey||e.metaKey)?'copy':'move';agLimpaDrop();cell.classList.add('drop-on');
+  const ch=e.target.closest('[data-agchip]');if(ch){const r=ch.getBoundingClientRect();ch.classList.add(e.clientY<r.top+r.height/2?'drop-antes':'drop-depois')}});
+document.addEventListener('drop',async e=>{if(!agDrag)return;const cell=e.target.closest?.('.agd[data-agdia]');if(!cell)return;e.preventDefault();
+  const copia=e.ctrlKey||e.altKey||e.metaKey,D=agDrag,isoB=cell.dataset.agdia,ch=e.target.closest('[data-agchip]');
+  let j=null;if(ch){const r=ch.getBoundingClientRect();j=+ch.dataset.agchip+(e.clientY<r.top+r.height/2?0:1)}
+  agLimpaDrop();agDrag=null;
+  const src=agBruto(D.p,D.iso).slice(),item=src[D.i];if(item==null)return;
+  const mesmo=isoB===D.iso;
+  if(mesmo&&copia===false&&(j===D.i||j===D.i+1||j==null&&D.i===src.length-1))return;
+  const mapa={};
+  if(mesmo){const l=src.slice();if(!copia){l.splice(D.i,1);if(j!=null&&j>D.i)j--}l.splice(j==null?l.length:j,0,item);mapa[D.iso]=l}
+  else{const dst=agBruto(D.p,isoB).slice();dst.splice(j==null?dst.length:Math.min(j,dst.length),0,item);mapa[isoB]=dst;if(!copia){src.splice(D.i,1);mapa[D.iso]=src}}
+  const antes={};Object.keys(mapa).forEach(iso=>antes[iso]=agBruto(D.p,iso).slice());
+  try{await agGravar(D.p,mapa);render();S.agDesfazer={p:D.p,mapa:antes};
+    agAvisoDesfazer(copia?'Compromisso copiado para '+agDiaCurto(isoB):mesmo?'Ordem do dia alterada':'Compromisso movido para '+agDiaCurto(isoB))}
+  catch(x){toast('Não foi possível salvar. Verifique a conexão.')}
+});
+function agAvisoDesfazer(msg){let b=document.getElementById('agundo');if(!b){b=document.createElement('div');b.id='agundo';b.className='agclip agundo';document.body.appendChild(b)}
+  b.innerHTML=`<div><b>${esc(msg)}</b></div><button type="button" class="btn small" data-agundo>Desfazer</button>`;clearTimeout(b._t);b._t=setTimeout(()=>{b.remove();S.agDesfazer=null},8000)}
+document.addEventListener('click',async e=>{if(!e.target.closest?.('[data-agundo]'))return;const U=S.agDesfazer;document.getElementById('agundo')?.remove();if(!U)return;S.agDesfazer=null;
+  try{await agGravar(U.p,U.mapa);render();toast('Desfeito')}catch(x){toast('Não foi possível desfazer.')}});
+/* arrastar não abre o editor do dia */
+document.addEventListener('click',e=>{if(e.target.closest?.('.agchip.arrastando'))e.stopImmediatePropagation()},true);
 
 /* ================= Nova solicitação v2 (26/11): solicitante por tipo, demanda em cascata, deslocamento e hospedagem ================= */
 const P_PES='cad/pessoas';

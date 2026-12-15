@@ -2887,13 +2887,13 @@ function agItens(p,iso){
 }
 function agPrincipal(p,iso){const it=agItens(p,iso);if(!it.length)return'';return AG_PRIO.find(c=>it.some(x=>x.cat===c))||'outros'}
 const fimSemana=iso=>{const d=new Date(iso+'T12:00').getDay();return d===0||d===6};
-function agPodeEditar(p){if(!S.db||!S.canWrite)return false;if(S.gestor)return true;if(p==='geral'||p==='feriados')return false;return papelPlat()==='tecnico'&&S.perfil?.papel==='tecnico'&&S.perfil.tecnicoId===p}
+function agPodeEditar(p){return !!(S.db&&S.canWrite&&S.gestor&&p&&p!=='geral')}
 const agPessoaNome=p=>p==='geral'?'Agenda Geral do Leite':p==='feriados'?'Feriados':tecNome(p);
-function agPessoaPadrao(){if(S.ag.pessoa&&(S.ag.pessoa==='geral'||byId(S.tec,S.ag.pessoa)))return S.ag.pessoa;const meu=S.perfil?.papel==='tecnico'?S.perfil.tecnicoId:'';return meu||'geral'}
+function agPessoaPadrao(){if(S.ag.pessoa&&byId(S.tec,S.ag.pessoa))return S.ag.pessoa;const meu=S.perfil?.papel==='tecnico'?S.perfil.tecnicoId:'';return meu||sortN(S.tec)[0]?.id||''}
 function agControles(modo){
   const p=agPessoaPadrao();
   return `<div class="filters agctl">
-   ${modo==='cal'?`<label class="lblf">Agenda<select class="field" id="agpessoa"><option value="geral" ${p==='geral'?'selected':''}>Agenda Geral do Leite</option>${sortN(S.tec).map(t=>`<option value="${t.id}" ${p===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>`:''}
+   ${modo==='cal'?`<label class="lblf">Agenda<select class="field" id="agpessoa">${sortN(S.tec).map(t=>`<option value="${t.id}" ${p===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>`:''}
    ${agMesCtl()}
    ${S.gestor&&NA_PLATAFORMA?`<button class="btn small" type="button" data-act="agimport">Importar agenda atual</button>`:''}
   </div>`;
@@ -2955,7 +2955,7 @@ function agDesenharDia(){
   sheet(`<div class="shead"><div><small class="muted">${esc(agPessoaNome(E.p))}</small><h2>${dt.toLocaleDateString('pt-BR',{weekday:'long',day:'2-digit',month:'long',year:'numeric'}).replace(/^./,c=>c.toUpperCase())}</h2></div><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
    ${fixos.length?`<div class="box" style="margin-bottom:12px">${fixos.map(x=>`<div>${chipAg(x,E.p)} <span class="muted" style="font-size:.82rem">${x.fer?'feriado':'agendada na Central'}</span></div>`).join('')}</div>`:''}
    <form class="f" id="fagdia" novalidate>
-    <div class="full agl">${E.linhas.map((x,i)=>`<div class="aglinha"><select class="field" data-agl="${i}" data-k="cat" aria-label="Tipo">${Object.keys(AG_CAT).filter(k=>k!=='feriado'||E.p==='geral').map(k=>`<option value="${k}" ${x.cat===k?'selected':''}>${AG_CAT[k][2]} ${AG_CAT[k][0]}</option>`).join('')}</select><input class="field" data-agl="${i}" data-k="txt" value="${esc(x.txt)}" placeholder="Descrição (ex.: Atendimento Ceará, Home office)" aria-label="Descrição"><button class="btn small" type="button" data-agdel="${i}" aria-label="Remover">×</button></div>`).join('')}</div>
+    <div class="full agl">${E.linhas.map((x,i)=>`<div class="aglinha"><select class="field" data-agl="${i}" data-k="cat" aria-label="Tipo">${Object.keys(AG_CAT).filter(k=>k).map(k=>`<option value="${k}" ${x.cat===k?'selected':''}>${AG_CAT[k][2]} ${AG_CAT[k][0]}</option>`).join('')}</select><input class="field" data-agl="${i}" data-k="txt" value="${esc(x.txt)}" placeholder="Descrição (ex.: Atendimento Ceará, Home office)" aria-label="Descrição"><button class="btn small" type="button" data-agdel="${i}" aria-label="Remover">×</button></div>`).join('')}</div>
     <div class="full"><button class="btn small" type="button" data-act="agadd">+ Adicionar compromisso</button></div>
     <fieldset class="full agrep"><legend>Repetir os compromissos novos</legend>
      <label>até o dia<input class="field" type="date" id="agate" min="${addDias(E.iso,1)}" value="${esc(E.ate||'')}"></label>
@@ -3026,7 +3026,7 @@ const AG_URL='https://altaleite.github.io/agenda/';
 function agExtrair(h,nome){const i=h.search(new RegExp('(const|let|var)\\s+'+nome+'\\s*=\\s*\\{'));if(i<0)return null;let j=h.indexOf('{',i),d=0,k=j,str=null;for(;k<h.length;k++){const c=h[k];if(str){if(c==='\\'){k++;continue}if(c===str)str=null;continue}if(c==='"'||c==="'"||c==='`'){str=c;continue}if(c==='{')d++;else if(c==='}'){d--;if(!d)break}}try{return JSON.parse(h.slice(j,k+1))}catch(e){return null}}
 const slug=s=>norm(s).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function agSugerir(nome){
-  if(/geral/i.test(nome))return'geral';
+  if(/geral/i.test(nome))return'';
   const n=norm(nome).split(/\s+/);
   const t=S.tec.find(t=>{const m=norm(t.nome).split(/\s+/);return m[0]===n[0]&&(n.length<2||m.includes(n[n.length-1]))});
   return t?t.id:'novo';
@@ -3049,7 +3049,7 @@ function agImportarDesenhar(){
   sheet(`<div class="shead"><h2>Importar agenda atual</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
    <p class="muted" style="margin-top:0">Encontrei ${I.nomes.length} agendas em 2026${I.fontes[2027]?' e 2027':''}. Confirme para onde vai cada uma. Os feriados vão para todas as agendas.</p>
    <div class="tablewrap"><table style="min-width:520px"><thead><tr><th>Na agenda atual</th><th class="r">Lançamentos</th><th>Na plataforma</th></tr></thead><tbody>
-   ${I.nomes.map((x,i)=>`<tr style="cursor:default"><td><b>${esc(x.n)}</b></td><td class="r num">${x.c}</td><td><select class="field" data-agimp="${i}"><option value="">— Não importar —</option><option value="geral" ${x.dest==='geral'?'selected':''}>Agenda Geral do Leite</option>${sortN(S.tec).map(t=>`<option value="${t.id}" ${x.dest===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}<option value="novo" ${x.dest==='novo'?'selected':''}>+ Cadastrar como novo técnico</option></select></td></tr>`).join('')}
+   ${I.nomes.map((x,i)=>`<tr style="cursor:default"><td><b>${esc(x.n)}</b></td><td class="r num">${x.c}</td><td><select class="field" data-agimp="${i}"><option value="">— Não importar —</option>${sortN(S.tec).map(t=>`<option value="${t.id}" ${x.dest===t.id?'selected':''}>${esc(t.nome)}</option>`).join('')}<option value="novo" ${x.dest==='novo'?'selected':''}>+ Cadastrar como novo técnico</option></select></td></tr>`).join('')}
    </tbody></table></div>
    <p class="hint-box">O que já estiver lançado na plataforma para essas pessoas será substituído pela agenda atual. Visitas agendadas na Central não são afetadas.</p>
    <p class="ferr" id="agierr" hidden></p>

@@ -2154,7 +2154,11 @@ function openCad(tipo,id){
    <label>Telefone<input class="field" id="k_ttel" name="telefone" type="tel" value="${esc(d.telefone||'')}"></label>
    <div class="lab-like full"><span>Cidade de moradia</span>${cbCidade('k_tcid','cidadeBase',d.cidadeBase||'',()=>{})}</div>
    <label>Região de atuação<input class="field" id="k_regiao" name="regiao" value="${esc(d.regiao||'')}"></label>
-   <label class="full">Tratamento no e-mail<select class="field" id="k_trat" name="tratamento"><option value="o" ${d.tratamento!=='a'?'selected':''}>com o (ex.: "reservada com o Alexandre")</option><option value="a" ${d.tratamento==='a'?'selected':''}>com a (ex.: "reservada com a Ana")</option></select></label>`}
+   <label class="full">Tratamento no e-mail<select class="field" id="k_trat" name="tratamento"><option value="o" ${d.tratamento!=='a'?'selected':''}>com o (ex.: "reservada com o Alexandre")</option><option value="a" ${d.tratamento==='a'?'selected':''}>com a (ex.: "reservada com a Ana")</option></select></label>
+   <fieldset class="full"><legend>Regime de trabalho</legend><div class="opts"><label><input type="radio" name="regime" value="clt" ${d.regime!=='dias'?'checked':''}> Todos os dias úteis</label><label><input type="radio" name="regime" value="dias" ${d.regime==='dias'?'checked':''}> Dias contratados por mês</label></div></fieldset>
+   <label>Dias contratados por mês<input class="field num" type="number" min="1" max="23" name="diasMes" value="${d.diasMes||''}" placeholder="Ex.: 10"></label>
+   <label>Dias de férias por ano<input class="field num" type="number" min="0" max="60" name="feriasAno" value="${d.feriasAno??''}" placeholder="Ex.: 10"></label>
+   <p class="full muted" style="margin:-4px 0 0;font-size:.82rem">Usado na ocupação em campo. Para quem tem dias contratados, a Central considera esses dias no mês, menos as férias lançadas na agenda.</p>`}
   else if(tipo==='reg'){const d=id?regInfo(id)||{}:{};titulo=id?'Editar regional':'Nova regional';corpo=`
    <label class="full">Nome da regional <span class="req">*</span><input class="field" id="k_nome" name="nome" value="${esc(d.nome||'')}" placeholder="Ex.: DF BRASILIA"></label>
    <label>Representante<input class="field" id="k_rep" name="representante" value="${esc(d.representante||'')}"></label>
@@ -2378,7 +2382,8 @@ document.addEventListener('submit',async e=>{
       for(const c of rel.clientes.filter(c=>c.tipo==='Prospecto')){if(!S.prosp.some(p=>normKey(p.nome)===normKey(c.nome))){try{await S.db.collection('prospectos').add({nome:c.nome,cidade:c.cidade||'',contato:c.contato||'',regional:s.regional,distrital:s.distrital||'',tecnicoId:s.agendamento?.tecnicoId||'',solId:s.id,criadoEm:Date.now(),criadoPor:S.uid||null})}catch(_){}}}const id=S.relId;S.relDraft=null;delete S.relDrafts[id];try{localStorage.removeItem('cat-rel-'+id)}catch(_){}closeSheet();flash('Relatório enviado. Atendimento concluído.',id)}
     catch(x){b.disabled=false;b.textContent='Enviar relatório e concluir';erro(err,'Não foi possível enviar. Verifique a conexão e tente de novo.')}return}
   if(f.id==='fcad'){const err=$('#kerr'),tp=f.dataset.tipo,old=f.dataset.id,ok=v=>/^\S+@\S+\.\S+$/.test(v);
-    if(tp==='tec'){const d={nome:f.elements.nome.value.trim(),email:f.elements.email.value.trim(),regiao:f.elements.regiao.value.trim(),telefone:fmtTel(f.elements.telefone.value),cidadeBase:(f.elements.cidadeBase?.value||'').trim(),tratamento:f.elements.tratamento.value};
+    if(tp==='tec'){const d={nome:f.elements.nome.value.trim(),email:f.elements.email.value.trim(),regiao:f.elements.regiao.value.trim(),telefone:fmtTel(f.elements.telefone.value),cidadeBase:(f.elements.cidadeBase?.value||'').trim(),tratamento:f.elements.tratamento.value,regime:(new FormData(f).get('regime'))||'clt'};
+      {const dm=parseInt(f.elements.diasMes?.value),fa=parseInt(f.elements.feriasAno?.value);if(d.regime==='dias'){if(!(dm>0))return erro(err,'Informe quantos dias por mês o técnico trabalha para a Alta.');d.diasMes=Math.min(23,dm)}if(fa>=0)d.feriasAno=fa}
       if(!d.nome)return erro(err,'Informe o nome.');if(!ok(d.email))return erro(err,'Informe um e-mail válido para o técnico receber as confirmações.');
       try{const col=S.db.collection(P_TEC);if(old)await col.doc(old).set(d);else await col.add(d);closeSheet();toast('Técnico salvo')}catch(x){erro(err,'Não foi possível salvar.')}return}
     if(tp==='reg'){const d={nome:f.elements.nome.value.trim().replace(/\s+/g,' ').toUpperCase(),representante:f.elements.representante.value.trim(),email:f.elements.email.value.trim(),telefone:f.elements.telefone.value.trim(),distrital:f.elements.distrital.value.trim()};
@@ -2977,11 +2982,14 @@ async function agSalvarDia(){
 }
 
 /* ---------- capacidade pela agenda ---------- */
-function agCapacidade(a,m){
+function agCapacidade(a,m,ate){
   const nd=new Date(a,m,0).getDate(),fer=agFeriados(a);
-  const linhas=sortN(S.tec).map(t=>{const o={t,uteis:0,campo:0,atend:0,desl:0,trein:0,ho:0,aus:0,outros:0,vazio:0};
-    for(let d=1;d<=nd;d++){const iso=isoDe(a,m,d);if(fimSemana(iso)||fer[iso])continue;o.uteis++;const c=agPrincipal(t.id,iso);
+  const linhas=sortN(S.tec).map(t=>{const o={t,uteis:0,uteisMes:0,campo:0,atend:0,desl:0,trein:0,ho:0,aus:0,outros:0,vazio:0};
+    for(let d=1;d<=nd;d++){const iso=isoDe(a,m,d);if(fimSemana(iso)||fer[iso])continue;o.uteisMes++;if(ate&&iso>ate)continue;o.uteis++;const c=agPrincipal(t.id,iso);
       if(c==='atendimento'){o.atend++;o.campo++}else if(c==='deslocamento'){o.desl++;o.campo++}else if(['treinamento','evento','reuniao'].includes(c))o.trein++;else if(c==='homeoffice')o.ho++;else if(['ferias','livre','particular'].includes(c))o.aus++;else if(c==='outros'||c==='aniversario')o.outros++;else o.vazio++}
+    o.parcial=t.regime==='dias'&&t.diasMes>0;
+    o.disp=o.parcial?Math.max(0,Math.round(t.diasMes*(o.uteisMes?o.uteis/o.uteisMes:0)*10)/10-o.aus):Math.max(0,o.uteis-o.aus);
+    if(o.parcial)o.vazio=0;
     return o});
   const tot=linhas.reduce((x,o)=>{Object.keys(o).forEach(k=>{if(k!=='t')x[k]=(x[k]||0)+o[k]});return x},{});
   return{linhas,tot};
@@ -3738,7 +3746,7 @@ const rvMeta=(v,m,menor)=>v==null?null:(menor?v<=m:v>=m)?['ok','Dentro da meta (
 function rvHbars(rows,{max,band,fmt=rvP,w=560,color=RC.a,lw=190}={}){if(!rows.length)return rvVazio('Nada no período.');
   max=max||Math.max(1,...rows.map(r=>r[1]))*1.12;const rh=26,pw=w-lw-60,H=rows.length*rh+(band?24:8),x=v=>lw+Math.max(0,v)/max*pw;let s=`<svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
   if(band&&band[1]<=max)s+=`<rect x="${x(band[0])}" y="0" width="${x(band[1])-x(band[0])}" height="${H-20}" fill="#e4f3fb"/><text x="${(x(band[0])+x(band[1]))/2}" y="${H-6}" text-anchor="middle" class="rv-ax">faixa ideal ${band[0]}–${band[1]}%</text>`;
-  rows.forEach(([n,v,tt],i)=>{const y=i*rh+4;s+=`<g><title>${esc(n)}: ${fmt(v)}${tt?' · '+tt:''}</title><text x="${lw-10}" y="${y+14}" text-anchor="end" class="rv-lb">${esc(n.length>28?n.slice(0,27)+'…':n)}</text><rect x="${lw}" y="${y+3}" width="${Math.max(2,x(v)-lw)}" height="15" rx="4" fill="${color}"/><text x="${x(v)+6}" y="${y+15}" class="rv-vl">${fmt(v)}</text></g>`});
+  rows.forEach(([n,v,tt],i)=>{const y=i*rh+4;s+=`<g><title>${esc(n)}: ${fmt(v)}${tt?' · '+tt:''}</title><text x="${lw-10}" y="${y+14}" text-anchor="end" class="rv-lb">${esc(n.length>40?n.slice(0,39)+'…':n)}</text><rect x="${lw}" y="${y+3}" width="${Math.max(2,x(v)-lw)}" height="15" rx="4" fill="${color}"/><text x="${x(v)+6}" y="${y+15}" class="rv-vl">${fmt(v)}</text></g>`});
   return s+'</svg>'}
 function rvDbars(rows,{w=560,lw=190}={}){if(!rows.length)return rvVazio('Nada no período.');
   const lim=Math.max(10,...rows.map(r=>Math.abs(r[1])))*1.15,rh=26,pw=w-lw-50,H=rows.length*rh+24,z=lw+pw/2,x=v=>z+v/lim*(pw/2);let s=`<svg viewBox="0 0 ${w} ${H}" class="rv-svg">`;
@@ -3774,11 +3782,13 @@ function rvBase(){
   const real=R=>L.filter(s=>realizado(s)&&noP(fimAg(s.agendamento),R));
   const conc=R=>L.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&noP(rvFimRel(s),R));
   return{r,ant,L,real,conc,noP}}
-function rvOcup(R){/* soma a agenda dos meses do período */
-  const tec={},tot={campo:0,uteis:0,aus:0};let ym=R.ini.slice(0,7);const fimY=R.fim.slice(0,7);
-  while(ym<=fimY){const[a,m]=ym.split('-').map(Number);try{const{linhas}=agCapacidade(a,m);linhas.forEach(o=>{if(S.f.tec&&o.t.id!==S.f.tec)return;const x=tec[o.t.id]||(tec[o.t.id]={t:o.t,campo:0,uteis:0,aus:0});x.campo+=o.campo;x.uteis+=o.uteis;x.aus+=o.aus;tot.campo+=o.campo;tot.uteis+=o.uteis;tot.aus+=o.aus})}catch(_){}ym=ymAdd(ym,1)}
-  const disp=o=>Math.max(0,o.uteis-o.aus);
-  return{tot,p:rvPct(tot.campo,disp(tot)),lin:Object.values(tec).map(o=>({...o,p:rvPct(o.campo,disp(o))})).sort((a,b)=>(b.p??-1)-(a.p??-1))}}
+function rvOcup(R){/* soma a agenda dos meses do período, só até hoje; respeita o regime de cada técnico */
+  const ate=R.fim<hoje()?R.fim:hoje(),tec={},tot={campo:0,disp:0,vazio:0};if(R.ini>ate)return{tot,p:null,lin:[],ate};
+  let ym=R.ini.slice(0,7);const fimY=ate.slice(0,7);
+  while(ym<=fimY){const[a,m]=ym.split('-').map(Number);try{const{linhas}=agCapacidade(a,m,ate);linhas.forEach(o=>{if(S.f.tec&&o.t.id!==S.f.tec)return;const x=tec[o.t.id]||(tec[o.t.id]={t:o.t,campo:0,disp:0,vazio:0,parcial:o.parcial});
+    const dp=o.disp!=null?o.disp:Math.max(0,o.uteis-o.aus);x.campo+=o.campo;x.disp+=dp;x.vazio+=o.vazio||0;tot.campo+=o.campo;tot.disp+=dp;tot.vazio+=o.vazio||0})}catch(_){}ym=ymAdd(ym,1)}
+  const pc=o=>o.disp>0?Math.min(100,rvPct(o.campo,o.disp)):null;
+  return{tot,ate,p:pc(tot),lin:Object.values(tec).map(o=>({...o,p:pc(o)})).sort((a,b)=>(b.p??-1)-(a.p??-1))}}
 const rvNoPrazo=s=>{const f=fimAg(s.agendamento||{});if(!f)return null;if(etapa(s)==='Concluída'&&!s.relatorio)return null;const lim=addDias(f,cfg().prazoRel||7);if(s.relatorio?.enviadoEm)return tsDia(s.relatorio?.enviadoEm)<=lim;return hoje()>lim?false:null};
 const rvDiasAt=s=>{const d=s.relatorio?.dias;if(Array.isArray(d))return d.filter(x=>!x.sem&&(x.atividades||[]).length).length||1;const a=s.agendamento||{};return a.inicio?difDias(a.inicio,fimAg(a))+1:1};
 const rvCli=s=>(s.relatorio?.clientes||[]).filter(c=>!c.mesmoClienteDe);
@@ -3808,11 +3818,11 @@ function rvProd(){const B=rvBase(),r=B.r,C=cfg();
   const porM=ms.map(m=>B.L.filter(s=>realizado(s)&&fimAg(s.agendamento).slice(0,7)===m).length);
   const hi=ms.map(m=>m>=r.ini.slice(0,7)&&m<=ult);
   return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
-   ${rvCard('Ocupação em campo',rvP(oc.p),'dias em campo ÷ dias úteis disponíveis (pela Agenda Técnica)',rvFaixa(oc.p,C.ocupMin,C.ocupMax))}
+   ${rvCard('Ocupação em campo',rvP(oc.p),`dias em campo ÷ dias disponíveis, até ${fmtD(oc.ate||hoje()).slice(0,5)}${oc.tot.vazio?` · <b>${oc.tot.vazio} dias úteis sem lançamento na agenda</b>`:''}`,rvFaixa(oc.p,C.ocupMin,C.ocupMax))}
    ${rvCard('Atendimentos realizados',re.length,dlt==null?'sem base no período anterior':`<b class="${dlt>=0?'up':'dn'}">${dlt>=0?'▲':'▼'} ${Math.abs(dlt)}%</b> vs período anterior`)}
    ${rvCard('Clientes por dia de atendimento',dias?rvN(cli/dias):'—',`${cli} clientes em ${dias} dias, nos relatórios entregues`)}
    ${rvCard('Relatórios no prazo',rvP(vPz),`entregues em até ${C.prazoRel||7} dias · ${pzOk} de ${pz.length}`,rvMeta(vPz,C.metaRel||90))}</div>
-   <div class="rv-g2">${rvPanel('Ocupação por técnico','dias em campo ÷ dias úteis disponíveis',rvHbars(oc.lin.filter(o=>o.p!=null).map(o=>[o.t.nome,o.p,`${o.campo} dias em campo de ${o.uteis-o.aus} disponíveis`]),{max:100,band:[C.ocupMin,C.ocupMax]})+`<p class="rv-ins">Considera a atividade principal lançada em cada dia útil da Agenda Técnica. Os filtros de distrital e regional não se aplicam aqui.</p>`)}
+   <div class="rv-g2">${rvPanel('Ocupação por técnico','dias em campo ÷ dias úteis disponíveis',rvHbars(oc.lin.filter(o=>o.p!=null).map(o=>[o.t.nome+(o.parcial?` (${o.t.diasMes} dias/mês)`:''),o.p,`${o.campo} dias em campo de ${rvN(o.disp)} disponíveis${o.vazio?' · '+o.vazio+' dias sem lançamento':''}`]),{max:100,band:[C.ocupMin,C.ocupMax],lw:230})+`<p class="rv-ins">Conta até hoje a atividade principal lançada em cada dia útil da Agenda Técnica. Todos os dias úteis: os dias úteis, menos férias e folgas lançadas. Dias contratados: os dias do contrato no mês, menos as férias lançadas. Dias sem lançamento contam como disponíveis. Os filtros de distrital e regional não se aplicam aqui.</p>`)}
    <div class="rv-col">${rvPanel('Atendimentos realizados por mês','últimos 12 meses · em destaque, o período',rvCols(ms.map(m=>MESES_N[+m.slice(5)-1].slice(0,3)),porM,{hi}))}
    ${rvPanel('Fila de pedidos','hoje',`<div class="rv-fila"><div><p class="rv-kv">${fila.length}</p><p class="rv-ks">pedidos aguardando agendamento</p></div><div><p class="rv-kv">${diasF}</p><p class="rv-ks">dias de atendimento pedidos</p></div><div><p class="rv-kv">${sem==null?'—':sem+' sem.'}</p><p class="rv-ks">${sem==null?'sem agendamentos nas últimas 4 semanas':'para zerar no ritmo atual ('+rvN(rit)+' por semana)'}</p></div></div>`)}</div></div>`}
 

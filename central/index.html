@@ -195,6 +195,10 @@ form.f textarea{min-height:84px;resize:vertical}
 .done-card{text-align:center;display:grid;gap:10px;justify-items:center;padding:30px 20px}
 .done-card .ok{width:52px;height:52px;border-radius:50%;background:var(--s-ok-bg);color:var(--s-ok);display:grid;place-items:center;font-size:1.6rem;font-weight:800}
 @media (prefers-reduced-motion:no-preference){.sheet{animation:up .18s ease-out}@keyframes up{from{transform:translateY(16px);opacity:.6}}}
+/* resultados do distrito */
+.res-nota{margin:0 0 6px;font-size:.88rem;color:var(--muted)}
+.res-cmp{margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
+.res-cmp .up{color:#17603a}.res-cmp .dn{color:#a1271f}
 </style>
 
 <style>
@@ -5344,6 +5348,125 @@ render();
   db.doc(P_EST).onSnapshot(d=>{const x=d.exists?d.data():{};S.reg=x.regionais||[];S.dist=x.distritais||[];S.loaded.reg=1;onData()},()=>{S.loaded.reg=1;render();toast('Falha ao sincronizar. Recarregue a página.')});
   db.doc(P_CFG).onSnapshot(d=>{S.cfg=d.exists?d.data():{};S.loaded.cfg=1;render()},()=>{S.loaded.cfg=1;render()});
 })();
+
+/* ================= Resultados para os distritais (21/12) =================
+   A base de vendas só é lida pela gestão. A Central da gestão calcula os números por regional e por distrito
+   (apenas totais, sem dados de cliente) e publica em cad/res__<distrito>; a média da empresa vai em cad/res__empresa. */
+const RES_PER=[['mes',3],['tri',4],['sem',2],['ano',2]];
+const resSlug=n=>'res__'+slug(n||'sem-distrito');
+function resChaves(){const cur=hoje().slice(0,8)+'01',out=[];RES_PER.forEach(([p,n])=>{for(let k=0;k<n;k++){const ref=iShift(p,cur,-k),r=iRange(p,ref);out.push({p,k:p+':'+r.ini,r})}});return out}
+function resAgg(lista,R,ativos){/* lista: solicitações já filtradas; ativos: [{x,sg,vis}] da regional (opcional) */
+  const re=lista.filter(s=>realizado(s)&&(fimAg(s.agendamento)||'')>=R.ini&&fimAg(s.agendamento)<=R.fim);
+  const co=lista.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&rvFimRel(s)>=R.ini&&rvFimRel(s)<=R.fim);
+  const o={at:re.length,dias:0,cli:0,pro:0,nS:0,nN:0,fa:0,fd:0,pr:0,pc:0,aa:0,an:0};
+  co.forEach(s=>{o.dias+=rvDiasAt(s);const cl=rvCli(s);o.cli+=cl.length;o.pro+=cl.filter(c=>c.tipo==='Prospecto').length;const n=s.relatorio?.notaOrg;if(n!=null&&n!==''){o.nS+=+n;o.nN++}});
+  if(S.vendas){rvVendas(co).forEach(v=>{const a=v.a;if(a.achou&&a.n>0){o.fa+=a.antesN;o.fd+=a.depoisN}
+    if(/^Prospecto/.test(a.sit)&&!/aguardando/.test(a.sit)){o.pr++;if(a.sit==='Prospecto convertido')o.pc++}
+    if(a.achou&&a.antes12>0&&a.n>0){o.aa++;if((a.novas||[]).length)o.an++}})}
+  return o}
+const resSoma=l=>l.reduce((t,o)=>{Object.keys(o).forEach(k=>{if(o[k]!=null)t[k]=(t[k]||0)+o[k]});return t},{});
+async function resPublicar(manual){
+  if(!S.gestor||!S.db||S._resRodando)return;S._resRodando=1;
+  try{
+    if(S.vendasMeta&&S.vendas===undefined){await carregarVendas()}
+    const ks=resChaves(),agora=Date.now(),nk=r=>normKey(r||'');
+    const regDe={};S.reg.forEach(r=>regDe[nk(r.nome)]=r);
+    /* carteira ativa por regional (base de vendas com a coluna Regional) */
+    let cart=null;
+    if(S.vendas&&(S.vendas.lista||[]).some(x=>x.rg)){cart={};const u=S.vendas.ultimoMes,i12=ymAdd(u,-11);
+      (S.vendas.lista||[]).forEach(x=>{if(!x.rg)return;let t=0;Object.entries(x.m||{}).forEach(([ym,o])=>{if(ym>=i12&&ym<=u)t+=o.t||0});if(t<=0)return;(cart[nk(x.rg)]=cart[nk(x.rg)]||[]).push({c:x.c||x.n,sg:segmento(t)})})}
+    const visR=(lista,R)=>{const v=new Set();lista.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&rvFimRel(s)>=R.ini&&rvFimRel(s)<=R.fim).forEach(s=>rvCli(s).forEach(c=>{const r=S.vendas?noIndice(S.vendas,c):null;if(r)v.add(r.c||r.n)}));return v};
+    const regsSol=[...new Set(S.sol.map(s=>s.regional).filter(Boolean))];
+    const todasRegs=[...new Set([...S.reg.map(r=>r.nome),...regsSol])];
+    const docs={},emp={atualizadoEm:agora,per:{}};
+    S.dist.forEach(d=>docs[d.nome]={dist:d.nome,atualizadoEm:agora,per:{}});
+    ks.forEach(({k,r})=>{
+      const porReg={};
+      todasRegs.forEach(rn=>{const l=S.sol.filter(s=>s.regional===rn);const o=resAgg(l,r);
+        if(cart){const at=cart[nk(rn)]||[],vs=visR(l,r);o.ct=at.length;o.cv=at.filter(a=>vs.has(a.c)).length;o.ctA=at.filter(a=>a.sg==='A').length;o.cvA=at.filter(a=>a.sg==='A'&&vs.has(a.c)).length}
+        porReg[rn]=o});
+      const e=resAgg(S.sol,r);if(cart){const t=resSoma(Object.values(porReg));Object.assign(e,{ct:t.ct||0,cv:t.cv||0,ctA:t.ctA||0,cvA:t.cvA||0})}
+      emp.per[k]=e;
+      Object.values(docs).forEach(D=>{const regs=todasRegs.filter(rn=>(regDe[nk(rn)]||{}).distrital===D.dist);const r2={};regs.forEach(rn=>{const o=porReg[rn];if(o.at||o.cli||o.ct)r2[rn]=o});
+        D.per[k]={d:resSoma(regs.map(rn=>porReg[rn])),r:r2}})});
+    const ops=[{op:'set',col:'cad',id:'res__empresa',data:{...emp,temBase:!!S.vendas,temCarteira:!!cart}}];
+    Object.values(docs).forEach(D=>{D.temBase=!!S.vendas;D.temCarteira=!!cart;let j=JSON.stringify(D);
+      if(j.length>45000){Object.keys(D.per).filter(k=>k.startsWith('mes:')).forEach(k=>delete D.per[k]);j=JSON.stringify(D)}
+      if(j.length>45000)Object.keys(D.per).filter(k=>k.startsWith('sem:')).forEach(k=>delete D.per[k]);
+      ops.push({op:'set',col:'cad',id:resSlug(D.dist),data:D})});
+    await S.db.batch(ops);S.resEmp=ops[0].data;S.res={};S.resMeta={em:agora};
+    if(manual)toast('Resultados dos distritais atualizados');
+  }catch(x){console.error(x);if(manual)toast('Não foi possível atualizar os resultados.')}
+  finally{S._resRodando=0}
+}
+/* a gestão publica sozinha: ao abrir a Central, se os números tiverem mais de 12 horas ou a base de vendas mudou */
+setInterval(async()=>{if(!S.gestor||!S.db||S._resRodando||!S.sol||!S.loaded?.reg)return;
+  if(S._resChecado&&Date.now()-S._resChecado<30*60e3)return;S._resChecado=Date.now();
+  try{const d=await S.db.doc('cad/res__empresa').get();const x=d.exists?d.data():null;
+    if(!x||Date.now()-(x.atualizadoEm||0)>12*3600e3||(S.vendasMeta?.atualizadoEm||0)>(x.atualizadoEm||0))resPublicar()}catch(_){}},20000);
+
+/* ---------- tela do distrital ---------- */
+function resDistritos(){if(S.gestor)return S.dist.map(d=>d.nome).sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  const em=String(ALTA.usuario()?.email||'').toLowerCase(),has=v=>String(v||'').toLowerCase().split(/[\s,;\/]+/).includes(em);
+  let l=S.dist.filter(d=>has(d.email)).map(d=>d.nome);if(!l.length&&S.perfil?.distrital)l=[S.perfil.distrital];return l}
+async function resCarregar(dist){S.res=S.res||{};if(S.res[dist]!==undefined&&S.resEmp!==undefined)return;
+  try{const[a,b]=await Promise.all([S.db.doc('cad/'+resSlug(dist)).get(),S.resEmp!==undefined?null:S.db.doc('cad/res__empresa').get()]);
+    S.res[dist]=a.exists?a.data():null;if(b)S.resEmp=b.exists?b.data():null}catch(_){S.res[dist]=null;S.resEmp=S.resEmp||null}
+  render()}
+const resV=o=>o&&o.fa>0?(o.fd-o.fa)/o.fa*100:null,resConv=o=>o&&o.pr?o.pc/o.pr*100:null,resAmp=o=>o&&o.aa?o.an/o.aa*100:null,
+  resCart=o=>o&&o.ct?o.cv/o.ct*100:null,resCartA=o=>o&&o.ctA?o.cvA/o.ctA*100:null,resNota=o=>o&&o.nN?o.nS/o.nN:null;
+function resCmp(v,m,fmt,maior=true){if(m==null)return'';const d=v==null?null:v-m;
+  const sinal=d==null||Math.abs(d)<0.05?'':(d>0)===maior?'<b class="up">▲ acima</b>':'<b class="dn">▼ abaixo</b>';
+  return `<p class="res-cmp">Média da empresa: <b>${fmt(m)}</b>${sinal?' · '+sinal:''}</p>`}
+function resDistTela(){
+  const ds=resDistritos();if(!ds.length)return `<section class="panel ag-vazio"><h3>Distrito não encontrado</h3><p class="muted">Seu e-mail não está ligado a nenhum distrito no cadastro de estrutura. Fale com a gestão.</p></section>`;
+  if(!S.f.rdist||!ds.includes(S.f.rdist))S.f.rdist=ds[0];const dist=S.f.rdist;
+  if(S.res?.[dist]===undefined||S.resEmp===undefined){resCarregar(dist);return `<section class="panel ag-vazio"><h3>Carregando os resultados…</h3></section>`}
+  const D=S.res[dist],E=S.resEmp;
+  const sel=ds.length>1?`<div class="seg" role="group" aria-label="Distrito">${ds.length>6?'':ds.map(d=>`<button type="button" data-rdist="${esc(d)}" aria-pressed="${d===dist}">${esc(d)}</button>`).join('')}</div>${ds.length>6?cb('cbRDist',{kind:'dist',value:dist,placeholder:'Distrito · procurar…',onPick:v=>{S.f.rdist=v;render()}}):''}`:'';
+  const btnAt=S.gestor?`<button class="btn small f-exp" type="button" data-resatual>Atualizar os números agora</button>`:'';
+  if(!D||!D.per)return `<div class="filters">${sel}${btnAt}</div><section class="panel ag-vazio"><h3>Os resultados ainda não foram calculados</h3><p class="muted">Eles são atualizados automaticamente quando a gestão abre a Central. Tente de novo mais tarde.</p></section>`;
+  /* período: só os que foram publicados */
+  S.f.resp=S.f.resp||'tri';const ks=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
+  if(!ks.length){S.f.resp='tri'}
+  const ksx=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
+  S.f.resi=Math.min(S.f.resi||0,Math.max(0,ksx.length-1));const k=ksx[S.f.resi],R=iRange(S.f.resp,k.split(':')[1]);
+  const P=D.per[k],d=P.d||{},e=(E?.per||{})[k]||null,regs=Object.entries(P.r||{});
+  const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
+    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${btnAt}</div>`;
+  const semBase=!D.temBase?'<p class="rv-ks">aguardando a base de vendas</p>':'';
+  const cards=`<div class="rv-kg rv-kg3">
+    ${rvCard('Atendimentos realizados',d.at||0,`${d.dias||0} dias de técnico · ${d.cli||0} clientes atendidos`)}
+    ${rvCard('Faturamento após a visita',D.temBase?rvSig(resV(d)):'—',D.temBase?'clientes visitados: mesmo número de meses antes e depois'+resCmp(resV(d),resV(e),rvSig):'aguardando a base de vendas')}
+    ${rvCard('Conversão de prospectos',D.temBase?rvP(resConv(d)):'—',D.temBase?`${d.pc||0} de ${d.pr||0} prospectos compraram depois da visita`+resCmp(resConv(d),resConv(e),rvP):'aguardando a base de vendas')}
+    ${rvCard('Ampliação de portfólio',D.temBase?rvP(resAmp(d)):'—',D.temBase?`${d.an||0} de ${d.aa||0} clientes passaram a comprar uma linha nova`+resCmp(resAmp(d),resAmp(e),rvP):'aguardando a base de vendas')}
+    ${rvCard('Carteira visitada',D.temCarteira?rvP(resCart(d)):'—',D.temCarteira?`clientes A: ${rvP(resCartA(d))} · ${d.cv||0} de ${d.ct||0} clientes ativos`+resCmp(resCart(d),resCart(e),rvP):'aguardando a base de vendas com a coluna Regional')}
+    ${rvCard('Organização das agendas',resNota(d)==null?'—':rvN(resNota(d))+' de 10','nota dada pelos técnicos à preparação feita pelo regional'+resCmp(resNota(d),resNota(e),v=>rvN(v)+' de 10'))}</div>`;
+  const vRows=regs.map(([n,o])=>[n,resV(o)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const cRows=regs.map(([n,o])=>[n,resCart(o),`${o.cv||0} de ${o.ct||0} clientes`]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const h=hoje(),ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!ult[s.regional]||f>ult[s.regional])ult[s.regional]=f});
+  const minhas=S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais();
+  const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
+  const tab=`<section class="panel"><div class="tablewrap"><table class="it"><thead><tr><th>Regional</th><th>Atendimentos</th><th>Dias de técnico</th><th>Carteira visitada</th><th>Faturamento após a visita</th><th>Conversão de prospectos</th><th>Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr><td style="text-align:left"><b>${esc(n)}</b></td><td>${o.at||0}</td><td>${o.dias||0}</td><td>${D.temCarteira?rvP(resCart(o)):'—'}</td><td>${D.temBase?rvSig(resV(o)):'—'}</td><td>${D.temBase&&o.pr?rvP(resConv(o)):'—'}</td><td>${resNota(o)==null?'—':rvN(resNota(o))}</td></tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div></section>`;
+  return `${fil}<p class="res-nota">Resultados das regionais do distrito <b>${esc(dist)}</b>. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}. A comparação é com a média de toda a empresa.</p>
+   <h3 class="rv-sec">Resumo do ${({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.resp]}<span>${R.rot}</span></h3>${cards}
+   <div class="rv-g2">${rvPanel('Faturamento após a visita, por regional','mesmo número de meses antes e depois',D.temBase?rvDbars(vRows):rvSemBase())}${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',D.temCarteira?rvHbars(cRows,{max:100}):rvSemBase('Aparece quando a base de vendas tiver a coluna Regional.'))}</div>
+   <h3 class="rv-sec">Placar das regionais<span>${R.rot}</span></h3>${tab}
+   ${rvPanel('Regionais sem atendimento há mais de 180 dias',sem.length+' regionais',sem.length?`<div class="rv-chips">${sem.map(x=>`<span class="rv-chip"><b>${esc(x.n)}</b> ${x.d==null?'nunca atendida pela Central':x.d+' dias'}</span>`).join('')}</div>`:rvVazio('Todas as regionais do distrito tiveram atendimento nos últimos 180 dias.'))}`;
+}
+document.addEventListener('click',e=>{const p=e.target.closest?.('[data-resp]');if(p){S.f.resp=p.dataset.resp;S.f.resi=0;render();return}
+  const i=e.target.closest?.('[data-resi]');if(i&&!i.disabled){S.f.resi=(S.f.resi||0)+ +i.dataset.resi;render();return}
+  const d=e.target.closest?.('[data-rdist]');if(d){S.f.rdist=d.dataset.rdist;S.f.resi=0;render();return}
+  if(e.target.closest?.('[data-resatual]')){const b=e.target.closest('[data-resatual]');b.disabled=true;b.textContent='Calculando…';resPublicar(true).then(()=>{S.res={};S.resEmp=undefined;render()})}});
+function rconc(){
+  const temRes=S.gestor||papelPlat()==='distrital';
+  const base=telaConcluidas(minhas(),'Visitas concluídas',escopoRep());if(!temRes)return base;
+  const sub=S.sub.rconc==='res'?'res':'lista',cab=pgTit('Visitas concluídas');
+  const sn=subnav('rconc',[['lista','Visitas concluídas'],['res','Resultados do distrito']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
+  if(sub==='res')return cab+sn+resDistTela();
+  return base.startsWith(cab)?cab+sn+base.slice(cab.length):sn+base;
+}
+
 })();
 </script>
 </body>

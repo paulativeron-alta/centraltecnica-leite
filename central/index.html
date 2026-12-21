@@ -199,6 +199,36 @@ form.f textarea{min-height:84px;resize:vertical}
 .res-nota{margin:0 0 6px;font-size:.88rem;color:var(--muted)}
 .res-cmp{margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
 .res-cmp .up{color:#17603a}.res-cmp .dn{color:#a1271f}
+.cc-busca{flex:1 1 180px;max-width:250px}.cc-busca .field{width:100%}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted)}
+.cc-perfil{margin:0 0 22px;padding:16px 18px}
+.cc-ph{display:flex;justify-content:space-between;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:10px}.cc-ph h3{margin:0;font-size:1rem;color:#18325f}.cc-ph .muted{font-size:.82rem}
+.cc-bar{display:flex;gap:2px;height:14px;border-radius:7px;overflow:hidden;background:var(--sunk)}.cc-bar i{display:block;min-width:4px}
+.cc-leg{display:flex;flex-wrap:wrap;gap:6px 18px;list-style:none;margin:10px 0 0;padding:0;font-size:.86rem}.cc-leg li{display:flex;align-items:center;gap:6px}.cc-leg i{width:10px;height:10px;border-radius:3px;display:inline-block}
+.cc-nota{margin:10px 0 0;font-size:.78rem;color:var(--muted)}
+.cc-vh{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:0 0 12px}.cc-vh h3{margin:0;font-family:var(--f-display);font-size:1.1rem;color:#18325f}
+.cc-mes{margin:0 0 20px}.cc-mes h4{display:flex;align-items:baseline;gap:10px;margin:0 0 8px;font-size:.95rem;color:#18325f}.cc-mes h4 span{font-weight:500;font-size:.82rem;color:var(--muted)}
+.cc-list{display:grid;gap:8px}
+.cc-card{display:grid;grid-template-columns:64px minmax(0,1fr) 170px;gap:16px;align-items:start;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:14px 16px;cursor:pointer;transition:border-color .15s,box-shadow .15s}
+.cc-card:hover{border-color:#295097;box-shadow:0 8px 24px -18px rgba(7,20,39,.5)}.cc-card:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.cc-dt{display:flex;flex-direction:column;align-items:center;justify-content:center;background:#eef2f9;border-radius:10px;padding:8px 4px;color:#295097}
+.cc-dt b{font-family:var(--f-display);font-size:1.25rem;line-height:1.1;white-space:nowrap}.cc-dt span{font-size:.75rem;font-weight:600;text-transform:lowercase}
+.cc-t{font-weight:700;color:var(--ink)}.cc-t span{font-weight:500;color:var(--muted)}
+.cc-s{font-size:.84rem;color:var(--muted);margin:2px 0 8px}
+.cc-cl{list-style:none;margin:0;padding:0;display:grid;gap:4px}
+.cc-cl li{display:flex;align-items:center;gap:8px;font-size:.88rem;min-width:0;flex-wrap:wrap}
+.cc-cl li b{font-weight:600}.cc-cl li .muted{font-size:.8rem}
+.cc-cl li em{font-style:normal;font-size:.74rem;background:var(--sunk);color:var(--muted);padding:1px 8px;border-radius:999px}
+.cc-cl .cc-mais{color:#295097;font-weight:600;font-size:.82rem;padding-left:28px}
+.cc-g,.cc-pr{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:6px;font-size:.72rem;font-weight:800;border:1.5px solid currentColor;flex:none}
+.cc-g0{color:#8a96a5}.cc-pr{color:#1d7fb5;background:#e6f4fb;border-color:#5bbde8}
+.cc-sem{margin:0;font-size:.85rem}
+.cc-num{display:flex;flex-direction:column;align-items:flex-end;text-align:right}
+.cc-num b{font-family:var(--f-display);font-size:1.4rem;line-height:1;color:#18325f}.cc-num span{font-size:.78rem;color:var(--muted)}
+.cc-num em{font-style:normal;font-weight:700;margin-top:8px;color:#8a6a12}.cc-num small{font-size:.72rem;color:var(--muted);white-space:nowrap}
+@media (max-width:720px){.cc-card{grid-template-columns:52px minmax(0,1fr);gap:12px}.cc-num{grid-column:2;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap}.cc-num em{margin:0 0 0 8px}.cc-busca{max-width:none}}
+@media (prefers-color-scheme: dark){.cc-dt{background:#1a2b3b;color:#7db7e3}.cc-ph h3,.cc-vh h3,.cc-mes h4,.cc-num b{color:var(--ink)}.cc-num em{color:#e3c46a}}
 </style>
 
 <style>
@@ -5466,6 +5496,81 @@ function rconc(){
   if(sub==='res')return cab+sn+resDistTela();
   return base.startsWith(cab)?cab+sn+base.slice(cab.length):sn+base;
 }
+
+/* ===== Visitas concluídas v2: por atendimento ===== */
+const CMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];
+function concDados(base){
+  const {l}=linhasConcluidas(base);const q=norm(S.f.cq||'').trim();
+  let vis=[...l].sort((a,b)=>(b.relatorio?.fim||'').localeCompare(a.relatorio?.fim||''));
+  const linhas=s=>rvCli(s).map(c=>{const f=fatCli(c,s);return{c,f,g:segmento(f),pr:c.tipo==='Prospecto'||isProsp(c)}});
+  vis=vis.map(s=>({s,cl:linhas(s)}));
+  if(q)vis=vis.filter(({s,cl})=>[s.regional,s.distrital,s.gerenteNome,tecNome(s.agendamento?.tecnicoId),s.tipo].concat(cl.flatMap(x=>[x.c.nome,x.c.cidade])).some(x=>norm(x).includes(q)));
+  const uni=new Map();vis.forEach(({s,cl})=>cl.forEach(x=>{const k=norm(x.c.nome);if(!k)return;const u=uni.get(k);if(u){u.n++;return}uni.set(k,{...x,s,n:1})}));
+  return{vis,uni:[...uni.values()]};
+}
+function concBarra(uni){
+  const cs=uni.filter(u=>!u.pr),seg=['A','B','C'].map(g=>[g,cs.filter(u=>u.g===g).length]),sem=cs.filter(u=>!u.g).length,pr=uni.length-cs.length;
+  const it=[...seg.map(([g,n])=>({l:'Segmento '+g,n,c:`var(--seg${g})`})),{l:'Sem faturamento na base',n:sem,c:'#aab4c0'},{l:'Prospectos',n:pr,c:'#5bbde8'}].filter(x=>x.n);
+  const t=uni.length||1;const c=cfg();
+  return `<section class="panel cc-perfil"><div class="cc-ph"><h3>Perfil dos clientes visitados</h3><span class="muted">cada cliente contado uma vez</span></div>
+   <div class="cc-bar" role="img" aria-label="${it.map(x=>x.l+': '+x.n).join(', ')}">${it.map(x=>`<i style="flex:${x.n};background:${x.c}" title="${esc(x.l)}: ${x.n}"></i>`).join('')}</div>
+   <ul class="cc-leg">${it.map(x=>`<li><i style="background:${x.c}"></i>${esc(x.l)} <b class="num">${x.n}</b> <span class="muted">${Math.round(x.n/t*100)}%</span></li>`).join('')}</ul>
+   <p class="cc-nota">Segmento pelo faturamento dos 12 meses antes da visita: A a partir de ${brl(c.segA)}, B a partir de ${brl(c.segB)}, C abaixo disso.</p></section>`;
+}
+function concCard({s,cl}){
+  const r=s.relatorio||{},ini=r.inicio||s.agendamento?.inicio||r.fim,fim=r.fim||ini;
+  const d=fim?fim.split('-'):['','',''],di=ini?ini.split('-'):d;
+  const dia=di[2]&&di[1]===d[1]&&di[2]!==d[2]?`${+di[2]}–${+d[2]}`:String(+d[2]||'');
+  const fat=cl.reduce((t,x)=>t+(x.f||0),0),dias=rvDiasAt(s);
+  const reg=s.regional||'—',dist=s.distrital&&norm(s.distrital)!==norm(reg)?s.distrital:'';
+  const MAX=4,mais=cl.length-MAX;
+  return `<article class="cc-card" data-act="ver" data-id="${s.id}" role="button" tabindex="0">
+   <div class="cc-dt"><b class="num">${dia}</b><span>${(CMES[+d[1]-1]||'').slice(0,3)}</span></div>
+   <div class="cc-mid">
+    <div class="cc-t">${esc(reg)}${dist?`<span> · ${esc(dist)}</span>`:''}</div>
+    <div class="cc-s">${esc(tecNome(s.agendamento?.tecnicoId))} · ${esc(s.tipo||'Atendimento')} · ${dias} dia${dias===1?'':'s'}${r.notaOrg!=null?` · agenda nota ${r.notaOrg}`:''}</div>
+    ${cl.length?`<ul class="cc-cl">${cl.slice(0,MAX).map(x=>`<li>${x.pr?'<span class="cc-pr" title="Prospecto">P</span>':x.g?`<span class="cc-g seg${x.g}" title="Segmento ${x.g}">${x.g}</span>`:'<span class="cc-g cc-g0" title="Sem faturamento na base">–</span>'}<b>${esc(x.c.nome||'Sem nome')}</b>${x.c.cidade?`<span class="muted">${esc(x.c.cidade)}</span>`:''}${x.c.foco?`<em>${esc(x.c.foco)}</em>`:''}</li>`).join('')}${mais>0?`<li class="cc-mais">+ ${mais} cliente${mais===1?'':'s'}</li>`:''}</ul>`:`<p class="muted cc-sem">Sem clientes registrados no relatório.</p>`}
+   </div>
+   <div class="cc-num"><b class="num">${cl.length}</b><span>cliente${cl.length===1?'':'s'}</span>${fat?`<em class="num">${brlK(fat)}</em><small>faturamento 12 meses antes</small>`:''}</div>
+  </article>`;
+}
+function concClientes(uni){
+  const l=[...uni].sort((a,b)=>(b.f||0)-(a.f||0));
+  return `<div class="tablewrap"><table class="cc-tab"><thead><tr><th>Cliente (nome de faturamento)</th><th>Cidade</th><th>Seg.</th><th class="r">Faturamento 12 meses antes</th><th class="r">Visitas no período</th><th>Última visita</th><th>Técnico</th><th>Regional</th></tr></thead><tbody>
+  ${l.map(u=>`<tr data-act="ver" data-id="${u.s.id}"><td><b>${esc(u.c.nome)}</b>${u.pr?' <span class="cc-pr" title="Prospecto">P</span>':''}</td><td>${esc(u.c.cidade||'—')}</td><td>${u.pr?'<span class="muted">—</span>':segBadge(u.f)}</td><td class="r num">${u.f?brl(u.f):'—'}</td><td class="r num">${u.n}</td><td class="num">${fmtD(u.s.relatorio?.fim)}</td><td>${esc(tecNome(u.s.agendamento?.tecnicoId))}</td><td>${esc(u.s.regional||'—')}</td></tr>`).join('')}
+  </tbody></table></div>`;
+}
+function telaConcluidas(base,titulo,cabecalhoExtra=''){
+  const {vis,uni}=concDados(base);const vista=S.f.cvista==='cli'?'cli':'at';
+  const _ex=/^<div class="filters">([\s\S]*)<\/div>$/.exec((cabecalhoExtra||'').trim());
+  const dias=vis.reduce((t,v)=>t+rvDiasAt(v.s),0),pr=uni.filter(u=>u.pr).length;
+  const fat=uni.reduce((t,u)=>t+(u.f||0),0),notas=vis.map(v=>v.s.relatorio?.notaOrg).filter(n=>n!=null&&n!=='');
+  const nota=notas.length?(notas.reduce((t,n)=>t+(+n),0)/notas.length).toLocaleString('pt-BR',{maximumFractionDigits:1}):'—';
+  const grupos=[];vis.forEach(v=>{const k=(v.s.relatorio?.fim||'').slice(0,7);let g=grupos[grupos.length-1];if(!g||g.k!==k){g={k,l:[]};grupos.push(g)}g.l.push(v)});
+  const rotMes=k=>{const[a,m]=k.split('-');return m?`${CMES[+m-1][0].toUpperCase()+CMES[+m-1].slice(1)} de ${a}`:'Sem data'};
+  return `${pgTit(titulo)}${_ex?'':cabecalhoExtra}
+  <div class="filters">${_ex?_ex[1]:''}
+    <div class="seg" role="group" aria-label="Período">${[['mes','Este mês'],['tri','Trimestre'],['ano','Este ano'],['tudo','Tudo']].map(([k,lb])=>`<button type="button" data-cper="${k}" aria-pressed="${S.f.cper===k}">${lb}</button>`).join('')}</div>
+    ${S.area==='gest'?cbFiltroReg('cbCReg','creg'):''}
+    ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}
+    <label class="cc-busca"><span class="sr">Procurar cliente ou cidade</span><input class="field" id="ccBusca" type="search" placeholder="Cliente ou cidade…" value="${esc(S.f.cq||'')}"></label>
+    ${vis.length?`<button class="btn small f-exp" type="button" data-act="exportar">Exportar planilha</button>`:''}
+  </div>
+  ${!vis.length?`<div class="empty"><b>${S.f.cq?'Nenhum atendimento encontrado':'Nenhum atendimento concluído neste período'}</b><p>${S.f.cq?'Confira a grafia ou limpe a busca para ver todos os atendimentos.':'Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes visitados, as áreas de foco e o faturamento.'}</p></div>`:`
+  <div class="kpis">
+    <div class="kpi" style="--k:var(--s-ok)"><div class="lbl">Atendimentos concluídos</div><div class="val num">${vis.length}</div><div class="sub">${dias} dias de técnico em campo</div></div>
+    <div class="kpi" style="--k:var(--accent)"><div class="lbl">Clientes visitados</div><div class="val num">${uni.length}</div><div class="sub">${uni.length-pr} clientes e ${pr} prospectos, sem repetir</div></div>
+    <div class="kpi" style="--k:#bf9a2f"><div class="lbl">Faturamento dos visitados</div><div class="val num">${brlK(fat)}</div><div class="sub">${S.vendas?'nos 12 meses antes da visita, pela base de vendas':'anual, conforme informado no relatório'}</div></div>
+    <div class="kpi" style="--k:#5bbde8"><div class="lbl">Organização das agendas</div><div class="val num">${nota}<small> de 10</small></div><div class="sub">média das notas dadas pelos técnicos</div></div>
+  </div>
+  ${concBarra(uni)}
+  <div class="cc-vh"><h3>${vista==='at'?'Atendimentos':'Clientes visitados'}</h3>
+   <div class="seg" role="group" aria-label="Ver lista por">${[['at','Por atendimento'],['cli','Por cliente']].map(([k,lb])=>`<button type="button" data-cvista="${k}" aria-pressed="${vista===k}">${lb}</button>`).join('')}</div></div>
+  ${vista==='cli'?concClientes(uni):grupos.map(g=>`<section class="cc-mes"><h4>${rotMes(g.k)}<span>${g.l.length} atendimento${g.l.length===1?'':'s'}</span></h4><div class="cc-list">${g.l.map(concCard).join('')}</div></section>`).join('')}`}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest('[data-cvista]');if(b){S.f.cvista=b.dataset.cvista;render()}});
+document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('cc-card')){e.preventDefault();e.target.click()}});
+let _ccT;document.addEventListener('input',e=>{if(e.target.id!=='ccBusca')return;clearTimeout(_ccT);const v=e.target.value;_ccT=setTimeout(()=>{S.f.cq=v;render();const i=document.getElementById('ccBusca');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)});
 
 })();
 </script>

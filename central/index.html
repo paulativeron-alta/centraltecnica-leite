@@ -199,6 +199,31 @@ form.f textarea{min-height:84px;resize:vertical}
 .res-nota{margin:0 0 6px;font-size:.88rem;color:var(--muted)}
 .res-cmp{margin:6px 0 0;padding-top:6px;border-top:1px dashed var(--line);font-size:.8rem;color:var(--muted)}
 .res-cmp .up{color:#17603a}.res-cmp .dn{color:#a1271f}
+.res-kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.res-k{display:flex;flex-direction:column}.res-k .res-cmp{margin-top:auto;padding-top:8px}.res-k .sub{margin-bottom:8px}
+.kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted)}
+.res-ok{display:flex;gap:8px;align-items:center;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--s-ok-bg);color:var(--s-ok);font-weight:600;font-size:.9rem}
+.hb{list-style:none;margin:4px 0 0;padding:0;display:grid;gap:8px}
+.hb li{display:grid;grid-template-columns:minmax(90px,160px) minmax(0,1fr) 64px;gap:10px;align-items:center;font-size:.86rem}
+.hb-l{color:var(--ink);font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hb-t{display:flex;height:14px;background:var(--sunk);border-radius:7px;overflow:hidden}
+.hb-t>i{display:block;height:100%;background:#295097;border-radius:7px}
+.hb-h{flex:1;display:flex;height:100%}.hb-ng{justify-content:flex-end;border-right:2px solid #9aa6b8}.hb-h i{display:block;height:100%}
+.hb-ps i{background:#295097;border-radius:0 7px 7px 0}.hb-ng i{background:#bf9a2f;border-radius:7px 0 0 7px}
+.hb-v{text-align:right;color:#17305C}.hb-v.neg{color:#8a6a12}
+.res-plac th.r,.res-plac td.r{text-align:right}
+.res-c.up{color:#17603a;font-weight:700}.res-c.dn{color:#a1271f;font-weight:700}.res-c i{font-style:normal;font-size:.7rem;margin-right:4px}
+.res-leg{margin:10px 0 0;font-size:.8rem;color:var(--muted)}.res-leg .up{color:#17603a;font-weight:700}.res-leg .dn{color:#a1271f;font-weight:700}
+@media (max-width:760px){.res-kpis{grid-template-columns:1fr}
+ .hb li{grid-template-columns:minmax(0,1fr) 64px;row-gap:4px}.hb-l{grid-column:1/-1;white-space:normal}
+ .res-tw{overflow:visible;border:0;background:none}.res-plac,.res-plac tbody{display:block;min-width:0!important}.res-plac thead{display:none}
+ .res-plac tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--surface)}
+ .res-plac td{display:flex;justify-content:space-between;gap:10px;border:0!important;padding:4px 0!important;text-align:right}
+ .res-plac td[data-l]::before{content:attr(data-l);color:var(--muted);font-weight:500;text-align:left}
+ .res-plac td.res-rn{font-size:1rem;padding-bottom:6px!important;border-bottom:1px solid var(--line)!important;margin-bottom:4px}}
+@media (prefers-color-scheme: dark){.hb-v{color:var(--ink)}.res-c.up,.res-leg .up{color:#6fd39c}.res-c.dn,.res-leg .dn{color:#f2847a}}
+.res-plac td.res-rn{text-align:left!important}
+.res-plac td.res-rn{white-space:nowrap}
 .cc-busca{flex:1 1 180px;max-width:250px}.cc-busca .field{width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted)}
@@ -229,6 +254,10 @@ form.f textarea{min-height:84px;resize:vertical}
 .cc-num em{font-style:normal;font-weight:700;margin-top:8px;color:#8a6a12}.cc-num small{font-size:.72rem;color:var(--muted);white-space:nowrap}
 @media (max-width:720px){.cc-card{grid-template-columns:52px minmax(0,1fr);gap:12px}.cc-num{grid-column:2;flex-direction:row;align-items:baseline;gap:6px;flex-wrap:wrap}.cc-num em{margin:0 0 0 8px}.cc-busca{max-width:none}}
 @media (prefers-color-scheme: dark){.cc-dt{background:#1a2b3b;color:#7db7e3}.cc-ph h3,.cc-vh h3,.cc-mes h4,.cc-num b{color:var(--ink)}.cc-num em{color:#e3c46a}}
+.cc-busca .field{padding-left:36px}
+.cc-dot{width:8px;height:8px;border-radius:50%;background:#295097;flex:none;margin:0 6px}
+.cc-mais-w{display:flex;align-items:center;justify-content:center;gap:12px;margin:8px 0 20px}.cc-mais-w .muted{font-size:.84rem}
+.cc-perfil .hb li{grid-template-columns:minmax(120px,240px) minmax(0,1fr) 90px}
 </style>
 
 <style>
@@ -5448,41 +5477,51 @@ const resV=o=>o&&o.fa>0?(o.fd-o.fa)/o.fa*100:null,resConv=o=>o&&o.pr?o.pc/o.pr*1
 function resCmp(v,m,fmt,maior=true){if(m==null)return'';const d=v==null?null:v-m;
   const sinal=d==null||Math.abs(d)<0.05?'':(d>0)===maior?'<b class="up">▲ acima</b>':'<b class="dn">▼ abaixo</b>';
   return `<p class="res-cmp">Média da empresa: <b>${fmt(m)}</b>${sinal?' · '+sinal:''}</p>`}
+function resKpi(l,v,sub,cmp,k){return `<div class="kpi res-k" style="--k:${k}"><div class="lbl">${l}</div><div class="val num">${v}</div><div class="sub">${sub}</div>${cmp||''}</div>`}
+function hbarsH(rows,{fmt=rvP,max,div=false}={}){
+  if(!rows.length)return rvVazio('Nada no período.');
+  const m=max||Math.max(...rows.map(r=>Math.abs(r[1])),1);
+  return `<ul class="hb${div?' hb-div':''}">${rows.map(([l,v,s])=>{const p=Math.max(1.5,Math.min(100,Math.abs(v)/m*100));
+    const tr=div?`<span class="hb-h hb-ng">${v<0?`<i style="width:${p}%"></i>`:''}</span><span class="hb-h hb-ps">${v>=0?`<i style="width:${p}%"></i>`:''}</span>`:`<i style="width:${p}%"></i>`;
+    return `<li${s?` title="${esc(s)}"`:''}><span class="hb-l">${esc(l)}</span><span class="hb-t">${tr}</span><b class="hb-v num${v<0?' neg':''}">${fmt(v)}</b></li>`}).join('')}</ul>`}
+function resCel(v,m,fmt,lbl){if(v==null)return `<td data-l="${lbl}" class="r"><span class="muted">—</span></td>`;
+  const d=m==null?0:v-m,c=Math.abs(d)<0.05||m==null?'':d>0?'up':'dn';
+  return `<td data-l="${lbl}" class="r num res-c ${c}"><span>${c?`<i aria-hidden="true">${c==='up'?'▲':'▼'}</i>`:''}${fmt(v)}</span></td>`}
 function resDistTela(){
   const ds=resDistritos();if(!ds.length)return `<section class="panel ag-vazio"><h3>Distrito não encontrado</h3><p class="muted">Seu e-mail não está ligado a nenhum distrito no cadastro de estrutura. Fale com a gestão.</p></section>`;
   if(!S.f.rdist||!ds.includes(S.f.rdist))S.f.rdist=ds[0];const dist=S.f.rdist;
   if(S.res?.[dist]===undefined||S.resEmp===undefined){resCarregar(dist);return `<section class="panel ag-vazio"><h3>Carregando os resultados…</h3></section>`}
   const D=S.res[dist],E=S.resEmp;
-  const sel=ds.length>1?`<div class="seg" role="group" aria-label="Distrito">${ds.length>6?'':ds.map(d=>`<button type="button" data-rdist="${esc(d)}" aria-pressed="${d===dist}">${esc(d)}</button>`).join('')}</div>${ds.length>6?cb('cbRDist',{kind:'dist',value:dist,placeholder:'Distrito · procurar…',onPick:v=>{S.f.rdist=v;render()}}):''}`:'';
+  const sel=ds.length>1?(ds.length>6?cb('cbRDist',{kind:'dist',value:dist,placeholder:'Distrito · procurar…',onPick:v=>{S.f.rdist=v;render()}}):`<div class="seg" role="group" aria-label="Distrito">${ds.map(d=>`<button type="button" data-rdist="${esc(d)}" aria-pressed="${d===dist}">${esc(d)}</button>`).join('')}</div>`):'';
   const btnAt=S.gestor?`<button class="btn small f-exp" type="button" data-resatual>Atualizar os números agora</button>`:'';
   if(!D||!D.per)return `<div class="filters">${sel}${btnAt}</div><section class="panel ag-vazio"><h3>Os resultados ainda não foram calculados</h3><p class="muted">Eles são atualizados automaticamente quando a gestão abre a Central. Tente de novo mais tarde.</p></section>`;
-  /* período: só os que foram publicados */
-  S.f.resp=S.f.resp||'tri';const ks=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
-  if(!ks.length){S.f.resp='tri'}
+  S.f.resp=S.f.resp||'tri';if(!Object.keys(D.per).some(k=>k.startsWith(S.f.resp+':')))S.f.resp='tri';
   const ksx=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
   S.f.resi=Math.min(S.f.resi||0,Math.max(0,ksx.length-1));const k=ksx[S.f.resi],R=iRange(S.f.resp,k.split(':')[1]);
   const P=D.per[k],d=P.d||{},e=(E?.per||{})[k]||null,regs=Object.entries(P.r||{});
   const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
     <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${btnAt}</div>`;
-  const semBase=!D.temBase?'<p class="rv-ks">aguardando a base de vendas</p>':'';
-  const cards=`<div class="rv-kg rv-kg3">
-    ${rvCard('Atendimentos realizados',d.at||0,`${d.dias||0} dias de técnico · ${d.cli||0} clientes atendidos`)}
-    ${rvCard('Faturamento após a visita',D.temBase?rvSig(resV(d)):'—',D.temBase?'clientes visitados: mesmo número de meses antes e depois'+resCmp(resV(d),resV(e),rvSig):'aguardando a base de vendas')}
-    ${rvCard('Conversão de prospectos',D.temBase?rvP(resConv(d)):'—',D.temBase?`${d.pc||0} de ${d.pr||0} prospectos compraram depois da visita`+resCmp(resConv(d),resConv(e),rvP):'aguardando a base de vendas')}
-    ${rvCard('Ampliação de portfólio',D.temBase?rvP(resAmp(d)):'—',D.temBase?`${d.an||0} de ${d.aa||0} clientes passaram a comprar uma linha nova`+resCmp(resAmp(d),resAmp(e),rvP):'aguardando a base de vendas')}
-    ${rvCard('Carteira visitada',D.temCarteira?rvP(resCart(d)):'—',D.temCarteira?`clientes A: ${rvP(resCartA(d))} · ${d.cv||0} de ${d.ct||0} clientes ativos`+resCmp(resCart(d),resCart(e),rvP):'aguardando a base de vendas com a coluna Regional')}
-    ${rvCard('Organização das agendas',resNota(d)==null?'—':rvN(resNota(d))+' de 10','nota dada pelos técnicos à preparação feita pelo regional'+resCmp(resNota(d),resNota(e),v=>rvN(v)+' de 10'))}</div>`;
+  const sb='Aparece quando a base de vendas for carregada.';
+  const vD=resV(d),cD=resConv(d),aD=resAmp(d),kD=resCart(d),nD=resNota(d);
+  const cards=`<div class="kpis res-kpis">
+    ${resKpi('Atendimentos realizados',d.at||0,`${d.dias||0} dias de técnico em campo e ${d.cli||0} clientes atendidos`,e?`<p class="res-cmp">Na empresa: <b>${e.at||0}</b> atendimentos</p>`:'','var(--s-ok)')}
+    ${resKpi('Faturamento após a visita',!D.temBase||vD==null?'—':rvSig(vD),!D.temBase?sb:vD==null?'Ainda sem meses de compra após as visitas do período.':'clientes visitados, mesmo número de meses antes e depois',D.temBase&&vD!=null?resCmp(vD,resV(e),rvSig):'','#bf9a2f')}
+    ${resKpi('Conversão de prospectos',!D.temBase||cD==null?'—':rvP(cD),!D.temBase?sb:cD==null?'Nenhum prospecto visitado no período.':`${d.pc||0} de ${d.pr||0} prospectos compraram depois da visita`,D.temBase&&cD!=null?resCmp(cD,resConv(e),rvP):'','#5bbde8')}
+    ${resKpi('Ampliação de portfólio',!D.temBase||aD==null?'—':rvP(aD),!D.temBase?sb:aD==null?'Nenhum cliente ativo visitado no período.':`${d.an||0} de ${d.aa||0} clientes passaram a comprar uma linha nova`,D.temBase&&aD!=null?resCmp(aD,resAmp(e),rvP):'','var(--accent)')}
+    ${resKpi('Carteira visitada',!D.temCarteira||kD==null?'—':rvP(kD),!D.temCarteira?'Aparece quando a base de vendas tiver a coluna Regional.':`${d.cv||0} de ${d.ct||0} clientes ativos; clientes A: ${rvP(resCartA(d))}`,D.temCarteira&&kD!=null?resCmp(kD,resCart(e),rvP):'','#295097')}
+    ${resKpi('Organização das agendas',nD==null?'—':`${rvN(nD)}<small> de 10</small>`,nD==null?'Nenhuma nota no período.':'nota dada pelos técnicos à preparação feita pelo regional',nD!=null?resCmp(nD,resNota(e),v=>rvN(v)+' de 10'):'','#5bbde8')}</div>`;
   const vRows=regs.map(([n,o])=>[n,resV(o)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const cRows=regs.map(([n,o])=>[n,resCart(o),`${o.cv||0} de ${o.ct||0} clientes`]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const h=hoje(),ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!ult[s.regional]||f>ult[s.regional])ult[s.regional]=f});
   const minhas=S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais();
   const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
-  const tab=`<section class="panel"><div class="tablewrap"><table class="it"><thead><tr><th>Regional</th><th>Atendimentos</th><th>Dias de técnico</th><th>Carteira visitada</th><th>Faturamento após a visita</th><th>Conversão de prospectos</th><th>Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr><td style="text-align:left"><b>${esc(n)}</b></td><td>${o.at||0}</td><td>${o.dias||0}</td><td>${D.temCarteira?rvP(resCart(o)):'—'}</td><td>${D.temBase?rvSig(resV(o)):'—'}</td><td>${D.temBase&&o.pr?rvP(resConv(o)):'—'}</td><td>${resNota(o)==null?'—':rvN(resNota(o))}</td></tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div></section>`;
-  return `${fil}<p class="res-nota">Resultados das regionais do distrito <b>${esc(dist)}</b>. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}. A comparação é com a média de toda a empresa.</p>
+  const tab=`<section class="panel"><div class="tablewrap res-tw"><table class="it res-plac"><thead><tr><th>Regional</th><th class="r">Atendimentos</th><th class="r">Dias de técnico</th><th class="r">Carteira visitada</th><th class="r">Faturamento após a visita</th><th class="r">Conversão de prospectos</th><th class="r">Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr><td class="res-rn"><b>${esc(n)}</b></td><td data-l="Atendimentos" class="r num">${o.at||0}</td><td data-l="Dias de técnico" class="r num">${o.dias||0}</td>${resCel(D.temCarteira?resCart(o):null,resCart(e),rvP,'Carteira visitada')}${resCel(D.temBase?resV(o):null,resV(e),rvSig,'Faturamento após a visita')}${resCel(D.temBase?resConv(o):null,resConv(e),rvP,'Conversão de prospectos')}${resCel(resNota(o),resNota(e),rvN,'Organização da agenda')}</tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div>
+   <p class="res-leg"><span class="up">▲ verde</span>: acima da média da empresa. <span class="dn">▼ vermelho</span>: abaixo da média.</p></section>`;
+  return `${fil}<p class="res-nota">Resultados das regionais do distrito <b>${esc(dist)}</b>, comparados com a média de toda a empresa. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}.</p>
    <h3 class="rv-sec">Resumo do ${({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.resp]}<span>${R.rot}</span></h3>${cards}
-   <div class="rv-g2">${rvPanel('Faturamento após a visita, por regional','mesmo número de meses antes e depois',D.temBase?rvDbars(vRows):rvSemBase())}${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',D.temCarteira?rvHbars(cRows,{max:100}):rvSemBase('Aparece quando a base de vendas tiver a coluna Regional.'))}</div>
-   <h3 class="rv-sec">Placar das regionais<span>${R.rot}</span></h3>${tab}
-   ${rvPanel('Regionais sem atendimento há mais de 180 dias',sem.length+' regionais',sem.length?`<div class="rv-chips">${sem.map(x=>`<span class="rv-chip"><b>${esc(x.n)}</b> ${x.d==null?'nunca atendida pela Central':x.d+' dias'}</span>`).join('')}</div>`:rvVazio('Todas as regionais do distrito tiveram atendimento nos últimos 180 dias.'))}`;
+   ${sem.length?rvPanel('Regionais sem atendimento há mais de 180 dias',sem.length+(sem.length===1?' regional':' regionais'),`<div class="rv-chips">${sem.map(x=>`<span class="rv-chip"><b>${esc(x.n)}</b> ${x.d==null?'nunca atendida pela Central':x.d+' dias'}</span>`).join('')}</div>`):`<p class="res-ok"><span aria-hidden="true">✓</span> Todas as regionais do distrito tiveram atendimento nos últimos 180 dias.</p>`}
+   <div class="rv-g2">${rvPanel('Faturamento após a visita, por regional','mesmo número de meses antes e depois',D.temBase?hbarsH(vRows,{fmt:rvSig,div:vRows.some(r=>r[1]<0)}):rvSemBase())}${rvPanel('Carteira visitada por regional','clientes ativos com visita no período',D.temCarteira?hbarsH(cRows,{max:100}):rvSemBase('Aparece quando a base de vendas tiver a coluna Regional.'))}</div>
+   <h3 class="rv-sec">Placar das regionais<span>${R.rot}</span></h3>${tab}`;
 }
 document.addEventListener('click',e=>{const p=e.target.closest?.('[data-resp]');if(p){S.f.resp=p.dataset.resp;S.f.resi=0;render();return}
   const i=e.target.closest?.('[data-resi]');if(i&&!i.disabled){S.f.resi=(S.f.resi||0)+ +i.dataset.resi;render();return}
@@ -5492,7 +5531,7 @@ function rconc(){
   const temRes=S.gestor||papelPlat()==='distrital';
   const base=telaConcluidas(minhas(),'Visitas concluídas',escopoRep());if(!temRes)return base;
   const sub=S.sub.rconc==='res'?'res':'lista',cab=pgTit('Visitas concluídas');
-  const sn=subnav('rconc',[['lista','Visitas concluídas'],['res','Resultados do distrito']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
+  const sn=subnav('rconc',[['lista','Atendimentos'],['res','Resultados do distrito']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
   if(sub==='res')return cab+sn+resDistTela();
   return base.startsWith(cab)?cab+sn+base.slice(cab.length):sn+base;
 }
@@ -5517,7 +5556,7 @@ function concBarra(uni){
    <ul class="cc-leg">${it.map(x=>`<li><i style="background:${x.c}"></i>${esc(x.l)} <b class="num">${x.n}</b> <span class="muted">${Math.round(x.n/t*100)}%</span></li>`).join('')}</ul>
    <p class="cc-nota">Segmento pelo faturamento dos 12 meses antes da visita: A a partir de ${brl(c.segA)}, B a partir de ${brl(c.segB)}, C abaixo disso.</p></section>`;
 }
-function concCard({s,cl}){
+function concCard({s,cl}){const comV=!!S.gestor;
   const r=s.relatorio||{},ini=r.inicio||s.agendamento?.inicio||r.fim,fim=r.fim||ini;
   const d=fim?fim.split('-'):['','',''],di=ini?ini.split('-'):d;
   const dia=di[2]&&di[1]===d[1]&&di[2]!==d[2]?`${+di[2]}–${+d[2]}`:String(+d[2]||'');
@@ -5529,48 +5568,62 @@ function concCard({s,cl}){
    <div class="cc-mid">
     <div class="cc-t">${esc(reg)}${dist?`<span> · ${esc(dist)}</span>`:''}</div>
     <div class="cc-s">${esc(tecNome(s.agendamento?.tecnicoId))} · ${esc(s.tipo||'Atendimento')} · ${dias} dia${dias===1?'':'s'}${r.notaOrg!=null?` · agenda nota ${r.notaOrg}`:''}</div>
-    ${cl.length?`<ul class="cc-cl">${cl.slice(0,MAX).map(x=>`<li>${x.pr?'<span class="cc-pr" title="Prospecto">P</span>':x.g?`<span class="cc-g seg${x.g}" title="Segmento ${x.g}">${x.g}</span>`:'<span class="cc-g cc-g0" title="Sem faturamento na base">–</span>'}<b>${esc(x.c.nome||'Sem nome')}</b>${x.c.cidade?`<span class="muted">${esc(x.c.cidade)}</span>`:''}${x.c.foco?`<em>${esc(x.c.foco)}</em>`:''}</li>`).join('')}${mais>0?`<li class="cc-mais">+ ${mais} cliente${mais===1?'':'s'}</li>`:''}</ul>`:`<p class="muted cc-sem">Sem clientes registrados no relatório.</p>`}
+    ${cl.length?`<ul class="cc-cl">${cl.slice(0,MAX).map(x=>`<li>${x.pr?'<span class="cc-pr" title="Prospecto">P</span>':!comV?'<span class="cc-dot" aria-hidden="true"></span>':x.g?`<span class="cc-g seg${x.g}" title="Segmento ${x.g}">${x.g}</span>`:'<span class="cc-g cc-g0" title="Sem faturamento na base">–</span>'}<b>${esc(x.c.nome||'Sem nome')}</b>${x.c.cidade?`<span class="muted">${esc(x.c.cidade)}</span>`:''}${x.c.foco?`<em>${esc(x.c.foco)}</em>`:''}</li>`).join('')}${mais>0?`<li class="cc-mais">+ ${mais} cliente${mais===1?'':'s'}</li>`:''}</ul>`:`<p class="muted cc-sem">Sem clientes registrados no relatório.</p>`}
    </div>
-   <div class="cc-num"><b class="num">${cl.length}</b><span>cliente${cl.length===1?'':'s'}</span>${fat?`<em class="num">${brlK(fat)}</em><small>faturamento 12 meses antes</small>`:''}</div>
+   <div class="cc-num"><b class="num">${cl.length}</b><span>cliente${cl.length===1?'':'s'}</span>${comV&&fat?`<em class="num">${brlK(fat)}</em><small>faturamento 12 meses antes</small>`:''}</div>
   </article>`;
 }
-function concClientes(uni){
-  const l=[...uni].sort((a,b)=>(b.f||0)-(a.f||0));
-  return `<div class="tablewrap"><table class="cc-tab"><thead><tr><th>Cliente (nome de faturamento)</th><th>Cidade</th><th>Seg.</th><th class="r">Faturamento 12 meses antes</th><th class="r">Visitas no período</th><th>Última visita</th><th>Técnico</th><th>Regional</th></tr></thead><tbody>
-  ${l.map(u=>`<tr data-act="ver" data-id="${u.s.id}"><td><b>${esc(u.c.nome)}</b>${u.pr?' <span class="cc-pr" title="Prospecto">P</span>':''}</td><td>${esc(u.c.cidade||'—')}</td><td>${u.pr?'<span class="muted">—</span>':segBadge(u.f)}</td><td class="r num">${u.f?brl(u.f):'—'}</td><td class="r num">${u.n}</td><td class="num">${fmtD(u.s.relatorio?.fim)}</td><td>${esc(tecNome(u.s.agendamento?.tecnicoId))}</td><td>${esc(u.s.regional||'—')}</td></tr>`).join('')}
+function concClientes(uni){const comV=!!S.gestor;
+  const l=[...uni].sort((a,b)=>comV?(b.f||0)-(a.f||0):(b.n-a.n)||(b.s.relatorio?.fim||'').localeCompare(a.s.relatorio?.fim||''));
+  return `<div class="tablewrap"><table class="cc-tab"><thead><tr><th>Cliente (nome de faturamento)</th><th>Cidade</th>${comV?'<th>Seg.</th><th class="r">Faturamento 12 meses antes</th>':'<th>Área de foco</th>'}<th class="r">Visitas no período</th><th>Última visita</th><th>Técnico</th><th>Regional</th></tr></thead><tbody>
+  ${l.map(u=>`<tr data-act="ver" data-id="${u.s.id}"><td><b>${esc(u.c.nome)}</b>${u.pr?' <span class="cc-pr" title="Prospecto">P</span>':''}</td><td>${esc(u.c.cidade||'—')}</td>${comV?`<td>${u.pr?'<span class="muted">—</span>':segBadge(u.f)}</td><td class="r num">${u.f?brl(u.f):'—'}</td>`:`<td>${esc(u.c.foco||'—')}</td>`}<td class="r num">${u.n}</td><td class="num">${fmtD(u.s.relatorio?.fim)}</td><td>${esc(tecNome(u.s.agendamento?.tecnicoId))}</td><td>${esc(u.s.regional||'—')}</td></tr>`).join('')}
   </tbody></table></div>`;
 }
 function telaConcluidas(base,titulo,cabecalhoExtra=''){
-  const {vis,uni}=concDados(base);const vista=S.f.cvista==='cli'?'cli':'at';
+  const {vis,uni}=concDados(base);const vista=S.f.cvista==='cli'?'cli':'at',comV=!!S.gestor;
+  const nReg=new Set(vis.map(v=>v.s.regional).filter(Boolean)).size,totReg=papelPlat()==='distrital'||S.f.rtodas?minhasRegionais().length:0;
+  const max=S.f.cmax||20,visM=vis.slice(0,max);
   const _ex=/^<div class="filters">([\s\S]*)<\/div>$/.exec((cabecalhoExtra||'').trim());
   const dias=vis.reduce((t,v)=>t+rvDiasAt(v.s),0),pr=uni.filter(u=>u.pr).length;
   const fat=uni.reduce((t,u)=>t+(u.f||0),0),notas=vis.map(v=>v.s.relatorio?.notaOrg).filter(n=>n!=null&&n!=='');
   const nota=notas.length?(notas.reduce((t,n)=>t+(+n),0)/notas.length).toLocaleString('pt-BR',{maximumFractionDigits:1}):'—';
-  const grupos=[];vis.forEach(v=>{const k=(v.s.relatorio?.fim||'').slice(0,7);let g=grupos[grupos.length-1];if(!g||g.k!==k){g={k,l:[]};grupos.push(g)}g.l.push(v)});
+  const grupos=[];visM.forEach(v=>{const k=(v.s.relatorio?.fim||'').slice(0,7);let g=grupos[grupos.length-1];if(!g||g.k!==k){g={k,l:[]};grupos.push(g)}g.l.push(v)});
   const rotMes=k=>{const[a,m]=k.split('-');return m?`${CMES[+m-1][0].toUpperCase()+CMES[+m-1].slice(1)} de ${a}`:'Sem data'};
   return `${pgTit(titulo)}${_ex?'':cabecalhoExtra}
   <div class="filters">${_ex?_ex[1]:''}
     <div class="seg" role="group" aria-label="Período">${[['mes','Este mês'],['tri','Trimestre'],['ano','Este ano'],['tudo','Tudo']].map(([k,lb])=>`<button type="button" data-cper="${k}" aria-pressed="${S.f.cper===k}">${lb}</button>`).join('')}</div>
     ${S.area==='gest'?cbFiltroReg('cbCReg','creg'):''}
     ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}
-    <label class="cc-busca"><span class="sr">Procurar cliente ou cidade</span><input class="field" id="ccBusca" type="search" placeholder="Cliente ou cidade…" value="${esc(S.f.cq||'')}"></label>
+    <div class="cb cc-busca">${ICO_BUSCA}<input class="field" id="ccBusca" type="search" aria-label="Procurar cliente ou cidade" placeholder="Cliente ou cidade · procurar…" value="${esc(S.f.cq||'')}"></div>
     ${vis.length?`<button class="btn small f-exp" type="button" data-act="exportar">Exportar planilha</button>`:''}
   </div>
   ${!vis.length?`<div class="empty"><b>${S.f.cq?'Nenhum atendimento encontrado':'Nenhum atendimento concluído neste período'}</b><p>${S.f.cq?'Confira a grafia ou limpe a busca para ver todos os atendimentos.':'Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes visitados, as áreas de foco e o faturamento.'}</p></div>`:`
   <div class="kpis">
     <div class="kpi" style="--k:var(--s-ok)"><div class="lbl">Atendimentos concluídos</div><div class="val num">${vis.length}</div><div class="sub">${dias} dias de técnico em campo</div></div>
     <div class="kpi" style="--k:var(--accent)"><div class="lbl">Clientes visitados</div><div class="val num">${uni.length}</div><div class="sub">${uni.length-pr} clientes e ${pr} prospectos, sem repetir</div></div>
-    <div class="kpi" style="--k:#bf9a2f"><div class="lbl">Faturamento dos visitados</div><div class="val num">${brlK(fat)}</div><div class="sub">${S.vendas?'nos 12 meses antes da visita, pela base de vendas':'anual, conforme informado no relatório'}</div></div>
-    <div class="kpi" style="--k:#5bbde8"><div class="lbl">Organização das agendas</div><div class="val num">${nota}<small> de 10</small></div><div class="sub">média das notas dadas pelos técnicos</div></div>
+    ${comV?`<div class="kpi" style="--k:#bf9a2f"><div class="lbl">Faturamento dos visitados</div><div class="val num">${brlK(fat)}</div><div class="sub">${S.vendas?'nos 12 meses antes da visita, pela base de vendas':'anual, conforme informado no relatório'}</div></div>`:`<div class="kpi" style="--k:#bf9a2f"><div class="lbl">Regionais atendidas</div><div class="val num">${nReg}${totReg>1?`<small> de ${totReg}</small>`:''}</div><div class="sub">${totReg>1?'regionais com pelo menos um atendimento':'com pelo menos um atendimento no período'}</div></div>`}
+    <div class="kpi" style="--k:#5bbde8"><div class="lbl">Organização das agendas</div><div class="val num">${nota}${notas.length?'<small> de 10</small>':''}</div><div class="sub">${notas.length?'média das notas dadas pelos técnicos':'nenhuma nota no período'}</div></div>
   </div>
-  ${concBarra(uni)}
+  ${comV?concBarra(uni):concFoco(vis)}
   <div class="cc-vh"><h3>${vista==='at'?'Atendimentos':'Clientes visitados'}</h3>
    <div class="seg" role="group" aria-label="Ver lista por">${[['at','Por atendimento'],['cli','Por cliente']].map(([k,lb])=>`<button type="button" data-cvista="${k}" aria-pressed="${vista===k}">${lb}</button>`).join('')}</div></div>
-  ${vista==='cli'?concClientes(uni):grupos.map(g=>`<section class="cc-mes"><h4>${rotMes(g.k)}<span>${g.l.length} atendimento${g.l.length===1?'':'s'}</span></h4><div class="cc-list">${g.l.map(concCard).join('')}</div></section>`).join('')}`}`;
+  ${vista==='cli'?concClientes(uni):grupos.map(g=>`<section class="cc-mes"><h4>${rotMes(g.k)}<span>${g.l.length} atendimento${g.l.length===1?'':'s'}</span></h4><div class="cc-list">${g.l.map(concCard).join('')}</div></section>`).join('')+(vis.length>max?`<div class="cc-mais-w"><button class="btn" type="button" data-cmais>Ver mais atendimentos</button><span class="muted">mostrando ${max} de ${vis.length}</span></div>`:'')}`}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest('[data-cvista]');if(b){S.f.cvista=b.dataset.cvista;render()}});
 document.addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&e.target.classList?.contains('cc-card')){e.preventDefault();e.target.click()}});
-let _ccT;document.addEventListener('input',e=>{if(e.target.id!=='ccBusca')return;clearTimeout(_ccT);const v=e.target.value;_ccT=setTimeout(()=>{S.f.cq=v;render();const i=document.getElementById('ccBusca');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)});
+let _ccT;document.addEventListener('input',e=>{if(e.target.id!=='ccBusca')return;clearTimeout(_ccT);const v=e.target.value;_ccT=setTimeout(()=>{S.f.cq=v;S.f.cmax=20;render();const i=document.getElementById('ccBusca');if(i){i.focus();i.setSelectionRange(v.length,v.length)}},300)});
+
+function concFoco(vis){const m={};vis.forEach(({cl})=>cl.forEach(x=>{const f=x.c.foco||'Não informada';m[f]=(m[f]||0)+1}));
+  const r=Object.entries(m).sort((a,b)=>b[1]-a[1]),t=r.reduce((a,x)=>a+x[1],0)||1,top=r.slice(0,6);
+  if(r.length>6)top.push(['Outras áreas',r.slice(6).reduce((a,x)=>a+x[1],0)]);
+  return `<section class="panel cc-perfil"><div class="cc-ph"><h3>Áreas de foco mais trabalhadas</h3><span class="muted">clientes visitados por área de foco</span></div>${hbarsH(top.map(([l,n])=>[l,n]),{fmt:n=>`${n} <span class="muted">· ${Math.round(n/t*100)}%</span>`})}</section>`}
+function escopoRep(){
+  if(S.gestor)return `<div class="filters">${cbFiltroReg('cbRReg','reg')}</div>`;
+  const dist=papelPlat()==='distrital',rs=minhasRegionais();
+  return `<div class="filters"><div class="seg" role="group" aria-label="Escopo"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${!!S.f.rtodas}">${dist?'Todas do meu distrito':rs.length>1?'Todas das minhas regionais':'Toda a regional '+esc(rs[0]||S.perfil?.regional||'')}</button></div>${S.f.rtodas&&rs.length>1?cb('cbEscReg',{kind:'rregs',value:S.f.rreg||'',allLabel:`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rreg=v;S.f.cmax=20;render()}}):''}</div>`;
+}
+document.addEventListener('click',e=>{if(e.target.closest?.('[data-cmais]')){S.f.cmax=(S.f.cmax||20)+20;render();return}
+  if(e.target.closest?.('[data-cper],[data-rtodas],[data-cvista]'))S.f.cmax=20},true);
 
 })();
 </script>

@@ -224,6 +224,7 @@ form.f textarea{min-height:84px;resize:vertical}
 @media (prefers-color-scheme: dark){.hb-v{color:var(--ink)}.res-c.up,.res-leg .up{color:#6fd39c}.res-c.dn,.res-leg .dn{color:#f2847a}}
 .res-plac td.res-rn{text-align:left!important}
 .res-plac td.res-rn{white-space:nowrap}
+.res-aviso{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin:0 0 16px;padding:10px 14px;border-radius:12px;background:var(--s-sol-bg);color:var(--s-sol);font-weight:600;font-size:.9rem}
 .cc-busca{flex:1 1 180px;max-width:250px}.cc-busca .field{width:100%}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 .kpi .val small{font-size:.9rem;font-weight:600;color:var(--muted)}
@@ -5429,6 +5430,7 @@ render();
    (apenas totais, sem dados de cliente) e publica em cad/res__<distrito>; a média da empresa vai em cad/res__empresa. */
 const RES_PER=[['mes',3],['tri',4],['sem',2],['ano',2]];
 const resSlug=n=>'res__'+slug(n||'sem-distrito');
+const resRegSlug=n=>'resreg__'+slug(n||'sem-regional');
 function resChaves(){const cur=hoje().slice(0,8)+'01',out=[];RES_PER.forEach(([p,n])=>{for(let k=0;k<n;k++){const ref=iShift(p,cur,-k),r=iRange(p,ref);out.push({p,k:p+':'+r.ini,r})}});return out}
 function resAgg(lista,R,ativos){/* lista: solicitações já filtradas; ativos: [{x,sg,vis}] da regional (opcional) */
   const re=lista.filter(s=>realizado(s)&&(fimAg(s.agendamento)||'')>=R.ini&&fimAg(s.agendamento)<=R.fim);
@@ -5453,13 +5455,14 @@ async function resPublicar(manual){
     const visR=(lista,R)=>{const v=new Set();lista.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&rvFimRel(s)>=R.ini&&rvFimRel(s)<=R.fim).forEach(s=>rvCli(s).forEach(c=>{const r=S.vendas?noIndice(S.vendas,c):null;if(r)v.add(r.c||r.n)}));return v};
     const regsSol=[...new Set(S.sol.map(s=>s.regional).filter(Boolean))];
     const todasRegs=[...new Set([...S.reg.map(r=>r.nome),...regsSol])];
-    const docs={},emp={atualizadoEm:agora,per:{}};
+    const docs={},emp={atualizadoEm:agora,per:{}},rdocs={};
+    todasRegs.forEach(rn=>rdocs[rn]={reg:rn,dist:(regDe[nk(rn)]||{}).distrital||'',atualizadoEm:agora,per:{}});
     S.dist.forEach(d=>docs[d.nome]={dist:d.nome,atualizadoEm:agora,per:{}});
     ks.forEach(({k,r})=>{
       const porReg={};
       todasRegs.forEach(rn=>{const l=S.sol.filter(s=>s.regional===rn);const o=resAgg(l,r);
         if(cart){const at=cart[nk(rn)]||[],vs=visR(l,r);o.ct=at.length;o.cv=at.filter(a=>vs.has(a.c)).length;o.ctA=at.filter(a=>a.sg==='A').length;o.cvA=at.filter(a=>a.sg==='A'&&vs.has(a.c)).length}
-        porReg[rn]=o});
+        porReg[rn]=o;rdocs[rn].per[k]={d:o}});
       const e=resAgg(S.sol,r);if(cart){const t=resSoma(Object.values(porReg));Object.assign(e,{ct:t.ct||0,cv:t.cv||0,ctA:t.ctA||0,cvA:t.cvA||0})}
       emp.per[k]=e;
       Object.values(docs).forEach(D=>{const regs=todasRegs.filter(rn=>(regDe[nk(rn)]||{}).distrital===D.dist);const r2={};regs.forEach(rn=>{const o=porReg[rn];if(o.at||o.cli||o.ct)r2[rn]=o});
@@ -5469,7 +5472,8 @@ async function resPublicar(manual){
       if(j.length>45000){Object.keys(D.per).filter(k=>k.startsWith('mes:')).forEach(k=>delete D.per[k]);j=JSON.stringify(D)}
       if(j.length>45000)Object.keys(D.per).filter(k=>k.startsWith('sem:')).forEach(k=>delete D.per[k]);
       ops.push({op:'set',col:'cad',id:resSlug(D.dist),data:D})});
-    await S.db.batch(ops);S.resEmp=ops[0].data;S.res={};S.resMeta={em:agora};
+    Object.values(rdocs).forEach(D=>{D.temBase=!!S.vendas;D.temCarteira=!!cart;ops.push({op:'set',col:'cad',id:resRegSlug(D.reg),data:D})});
+    await S.db.batch(ops);S.resEmp=ops[0].data;S.res={};S.resR={};S.resMeta={em:agora};
     if(manual)toast('Resultados dos distritais atualizados');
   }catch(x){console.error(x);if(manual)toast('Não foi possível atualizar os resultados.')}
   finally{S._resRodando=0}
@@ -5544,13 +5548,50 @@ document.addEventListener('click',e=>{const p=e.target.closest?.('[data-resp]');
   const d=e.target.closest?.('[data-rdist]');if(d){S.f.rdist=d.dataset.rdist;S.f.resi=0;render();return}
   if(e.target.closest?.('[data-resatual]')){const b=e.target.closest('[data-resatual]');b.disabled=true;b.textContent='Calculando…';resPublicar(true).then(()=>{S.res={};S.resEmp=undefined;render()})}});
 function rconc(){
-  const temRes=S.gestor||papelPlat()==='distrital';
+  const pp=papelPlat(),souReg=!S.gestor&&pp!=='distrital'&&minhasRegionais().length>0;
+  const temRes=S.gestor||pp==='distrital'||souReg;
   const base=telaConcluidas(minhas(),'Atendimentos concluídos',escopoRep());if(!temRes)return base;
   const sub=S.sub.rconc==='res'?'res':'lista',cab=pgTit('Atendimentos concluídos');
-  const sn=subnav('rconc',[['lista','Atendimentos'],['res','Resultados do distrito']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
-  if(sub==='res')return cab+sn+resDistTela();
+  const sn=subnav('rconc',[['lista','Atendimentos'],['res','Resultados']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
+  if(sub==='res')return cab+sn+(souReg?resRegTela():resDistTela());
   return base.startsWith(cab)?cab+sn+base.slice(cab.length):sn+base;
 }
+
+/* ---------- tela da regional: só a própria regional ---------- */
+async function resRegCarregar(reg){S.resR=S.resR||{};if(S.resR[reg]!==undefined&&S.resEmp!==undefined)return;
+  try{const[a,b]=await Promise.all([S.db.doc('cad/'+resRegSlug(reg)).get(),S.resEmp!==undefined?null:S.db.doc('cad/res__empresa').get()]);
+    S.resR[reg]=a.exists?a.data():null;if(b)S.resEmp=b.exists?b.data():null}catch(_){S.resR[reg]=null;S.resEmp=S.resEmp||null}
+  render()}
+function resRegTela(){
+  const rs=minhasRegionais();if(!rs.length)return `<section class="panel ag-vazio"><h3>Regional não encontrada</h3><p class="muted">Seu cadastro não está ligado a nenhuma regional. Fale com a gestão.</p></section>`;
+  if(!S.f.rreg2||!rs.includes(S.f.rreg2))S.f.rreg2=rs[0];const reg=S.f.rreg2;
+  if(S.resR?.[reg]===undefined||S.resEmp===undefined){resRegCarregar(reg);return `<section class="panel ag-vazio"><h3>Carregando os resultados…</h3></section>`}
+  const D=S.resR[reg],E=S.resEmp;
+  const sel=rs.length>1?`<div class="seg" role="group" aria-label="Regional">${rs.map(r=>`<button type="button" data-rreg2="${esc(r)}" aria-pressed="${r===reg}">${esc(r)}</button>`).join('')}</div>`:'';
+  if(!D||!D.per)return `${sel?`<div class="filters">${sel}</div>`:''}<section class="panel ag-vazio"><h3>Os resultados ainda não foram calculados</h3><p class="muted">Eles são atualizados automaticamente pela gestão. Tente de novo mais tarde.</p></section>`;
+  S.f.resp=S.f.resp||'tri';if(!Object.keys(D.per).some(k=>k.startsWith(S.f.resp+':')))S.f.resp='tri';
+  const ksx=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
+  S.f.resi=Math.min(S.f.resi||0,Math.max(0,ksx.length-1));const k=ksx[S.f.resi],R=iRange(S.f.resp,k.split(':')[1]);
+  const d=(D.per[k]||{}).d||{},e=(E?.per||{})[k]||null;
+  const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
+    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}</div>`;
+  const sb='Aparece quando a base de vendas for carregada.';
+  const vD=resV(d),cD=resConv(d),aD=resAmp(d),kD=resCart(d),nD=resNota(d);
+  const ult=S.sol.filter(s=>s.regional===reg&&realizado(s)).map(s=>fimAg(s.agendamento)).filter(Boolean).sort().pop();
+  const dU=ult?difDias(ult,hoje()):null;
+  return `${fil}<p class="res-nota">Resultados da regional <b>${esc(reg)}</b>, comparados com a média de toda a empresa. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}.</p>
+   <h3 class="rv-sec">Resumo do ${({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.resp]}<span>${R.rot}</span></h3>
+   <div class="kpis res-kpis">
+    ${resKpi('Atendimentos realizados',d.at||0,`${d.dias||0} dias de técnico em campo e ${d.cli||0} clientes atendidos`,'','var(--s-ok)')}
+    ${resKpi('Faturamento após a visita',!D.temBase||vD==null?'—':rvSig(vD),!D.temBase?sb:vD==null?'Ainda sem meses de compra após as visitas do período.':'clientes visitados, mesmo número de meses antes e depois',D.temBase&&vD!=null?resCmp(vD,resV(e),rvSig):'','#bf9a2f')}
+    ${resKpi('Conversão de prospectos',!D.temBase||cD==null?'—':rvP(cD),!D.temBase?sb:cD==null?'Nenhum prospecto visitado no período.':`${d.pc||0} de ${d.pr||0} prospectos compraram depois da visita`,D.temBase&&cD!=null?resCmp(cD,resConv(e),rvP):'','#5bbde8')}
+    ${resKpi('Ampliação de portfólio',!D.temBase||aD==null?'—':rvP(aD),!D.temBase?sb:aD==null?'Nenhum cliente ativo visitado no período.':`${d.an||0} de ${d.aa||0} clientes passaram a comprar uma linha nova`,D.temBase&&aD!=null?resCmp(aD,resAmp(e),rvP):'','var(--accent)')}
+    ${resKpi('Carteira visitada',!D.temCarteira||kD==null?'—':rvP(kD),!D.temCarteira?'Aparece quando a base de vendas tiver a coluna Regional.':`${d.cv||0} de ${d.ct||0} clientes ativos; clientes A: ${rvP(resCartA(d))}`,D.temCarteira&&kD!=null?resCmp(kD,resCart(e),rvP):'','#295097')}
+    ${resKpi('Organização das agendas',nD==null?'—':`${rvN(nD)}<small> de 10</small>`,nD==null?'Nenhuma nota no período.':'nota dada pelos técnicos à preparação feita pela regional',nD!=null?resCmp(nD,resNota(e),v=>rvN(v)+' de 10'):'','#5bbde8')}
+   </div>
+   ${dU==null?`<p class="res-aviso">A regional ainda não teve atendimento registrado na Central.</p>`:dU>180?`<p class="res-aviso">O último atendimento na regional foi há ${dU} dias. Que tal solicitar uma nova agenda técnica? <button class="btn small" type="button" data-tab="nova">+ Solicitar agenda</button></p>`:`<p class="res-ok"><span aria-hidden="true">✓</span> Último atendimento na regional: ${fmtD(ult)} (há ${dU} dia${dU===1?'':'s'}).</p>`}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rreg2]');if(b){S.f.rreg2=b.dataset.rreg2;S.f.resi=0;render()}});
 
 /* ===== Visitas concluídas v2: por atendimento ===== */
 const CMES=['janeiro','fevereiro','março','abril','maio','junho','julho','agosto','setembro','outubro','novembro','dezembro'];

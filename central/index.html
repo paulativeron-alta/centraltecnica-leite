@@ -1338,7 +1338,7 @@ const ATIV=[['treinEquipe','Treinamentos da equipe Alta'],['palestras','Treiname
 const CFG_PADRAO={segA:300000,segB:100000,prazoRel:3,metaAceite:90,metaVisita:80,metaRel:90,metaCanc:10,metaNaoAg:10,metaUrg:85,metaTecPref:80,metaReag:10,ocupMin:60,ocupMax:80,assinatura:'Central de Atendimento Técnico de Leite'};
 const AREAS={rep:'Distritais e Regionais',tec:'Equipe Técnica',gest:'Gestão'};
 const TABS={
-  rep:[['rinicio','Início'],['nova','Solicitar agenda'],['disp','Disponibilidade'],['rlista','Minhas solicitações'],['rconc','Visitas concluídas']],
+  rep:[['rinicio','Início'],['nova','Solicitar agenda'],['disp','Disponibilidade'],['rlista','Minhas solicitações'],['rconc','Atendimentos concluídos']],
   tec:[['tinicio','Início'],['tagenda','Minha agenda'],['tpend','Relatórios pendentes'],['tconc','Concluídos'],['nova','Solicitar agenda'],['disp','Disponibilidade']],
   gest:[['gvisao','Visão geral'],['gsol','<i>1</i>Solicitações'],['gagt','<i>2</i>Agenda Técnica'],['grel2','<i>3</i>Relatórios'],['gdados','<i>4</i>Dados e backup']]
 };
@@ -1758,7 +1758,7 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   </tbody></table></div>
   <p class="mini-empty" style="margin-top:8px;font-size:.82rem">Segmentação: A a partir de ${brl(c.segA)}/ano · B a partir de ${brl(c.segB)}/ano · C abaixo disso.</p>`}`;
 }
-function rconc(){return telaConcluidas(minhas(),'Visitas concluídas',escopoRep())}
+function rconc(){return telaConcluidas(minhas(),'Atendimentos concluídos',escopoRep())}
 
 /* ================= EQUIPE TÉCNICA ================= */
 function seletorTec(){return S.gestor?`<div class="filters f-vertec">${cb('cbVerTec',{kind:'tec',value:S.verTec?tecNome(S.verTec):'',placeholder:'Ver a área de qual técnico? Procurar…',onPick:v=>{S.verTec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}})}</div>`:''}
@@ -2807,7 +2807,7 @@ function etapasArea(){
   return[
    ['nova','Solicitar agenda','Peça um atendimento da equipe técnica.',[['+','novo pedido']]],
    ['rlista','Minhas solicitações','Acompanhe o que foi pedido e agendado.',[[by('Solicitada'),'aguardando agendamento'],[by('Agendada'),'agendadas'],[by('Relatório pendente'),'realizadas, sem relatório']]],
-   ['rconc','Visitas concluídas','Atendimentos com relatório entregue.',[[by('Concluída'),'concluídas']]]];
+   ['rconc','Atendimentos concluídos','Atendimentos com relatório entregue.',[[by('Concluída'),'concluídos']]]];
 }
 function navArea(){
   if(!S.area||!S.perfil&&!S.gestor)return'';
@@ -5545,8 +5545,8 @@ document.addEventListener('click',e=>{const p=e.target.closest?.('[data-resp]');
   if(e.target.closest?.('[data-resatual]')){const b=e.target.closest('[data-resatual]');b.disabled=true;b.textContent='Calculando…';resPublicar(true).then(()=>{S.res={};S.resEmp=undefined;render()})}});
 function rconc(){
   const temRes=S.gestor||papelPlat()==='distrital';
-  const base=telaConcluidas(minhas(),'Visitas concluídas',escopoRep());if(!temRes)return base;
-  const sub=S.sub.rconc==='res'?'res':'lista',cab=pgTit('Visitas concluídas');
+  const base=telaConcluidas(minhas(),'Atendimentos concluídos',escopoRep());if(!temRes)return base;
+  const sub=S.sub.rconc==='res'?'res':'lista',cab=pgTit('Atendimentos concluídos');
   const sn=subnav('rconc',[['lista','Atendimentos'],['res','Resultados do distrito']]).replace(`data-sub="rconc:${sub}" aria-selected="false"`,`data-sub="rconc:${sub}" aria-selected="true"`);
   if(sub==='res')return cab+sn+resDistTela();
   return base.startsWith(cab)?cab+sn+base.slice(cab.length):sn+base;

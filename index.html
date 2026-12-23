@@ -212,7 +212,7 @@ body.azul .toast{background:#e9eef8;color:#071427}
     { id: 'comercial', nome: 'Distritais e Regionais', area: 'rep', sub: 'Peça agenda técnica e acompanhe cada atendimento até o relatório.', etapas: [
       { tab: 'nova', nome: 'Solicitar agenda', desc: 'Peça um atendimento da equipe técnica.', itens: ['Novo pedido'], ic: IC.novo },
       { tab: 'rlista', nome: 'Minhas solicitações', desc: 'Acompanhe o que foi pedido, agendado e realizado.', itens: ['Aguardando', 'Agendadas'], ic: IC.lista },
-      { tab: 'rconc', nome: 'Visitas concluídas', desc: 'Atendimentos com relatório entregue.', itens: ['Relatórios entregues'], ic: IC.ok } ] }
+      { tab: 'rconc', nome: 'Atendimentos concluídos', desc: 'Atendimentos com relatório entregue.', itens: ['Relatórios entregues'], ic: IC.ok } ] }
   ];
   const AREAS_POR_PAPEL = { gestao: ['gestao', 'tecnica', 'comercial'], tecnico: ['tecnica'], distrital: ['comercial'], regional: ['comercial'], representante: ['comercial'] };
   const areasDe = u => (u.areas && u.areas.length ? u.areas : AREAS_POR_PAPEL[u.papel] || []);

@@ -63,7 +63,7 @@ input:focus-visible,select:focus-visible,.btn:focus-visible,.link:focus-visible,
 
 /* topo */
 .topo{background:linear-gradient(120deg,var(--alta-deep),var(--navy-deep));color:#fff;position:sticky;top:0;z-index:10}
-.topo-in{max-width:1180px;margin:0 auto;padding:12px 16px;display:flex;align-items:center;gap:16px}
+.topo-in{max-width:none;margin:0 auto;padding:12px clamp(16px,2.2vw,40px);display:flex;align-items:center;gap:16px}
 .topo-marca{display:flex;align-items:center;gap:10px;font-family:var(--f-display);font-weight:700;text-decoration:none;flex:1;min-width:0}
 .topo-dir{display:flex;align-items:center;gap:14px}
 .quem{display:flex;flex-direction:column;line-height:1.2;text-align:right}
@@ -71,7 +71,7 @@ input:focus-visible,select:focus-visible,.btn:focus-visible,.link:focus-visible,
 @media (max-width:520px){.quem b{display:none}}
 
 /* painel */
-.painel{max-width:1180px;margin:0 auto;padding:28px 16px 64px}
+.painel{max-width:none;margin:0 auto;padding:28px clamp(16px,2.2vw,40px) 64px}
 .boas{margin-bottom:22px}
 .kicker{font-size:.76rem;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--alta)}
 .boas h1{font-size:2rem;margin:4px 0}

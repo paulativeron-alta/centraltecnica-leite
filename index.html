@@ -74,7 +74,7 @@ body.azul::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:
   background-image:linear-gradient(rgba(111,216,255,.045) 1px,transparent 1px),linear-gradient(90deg,rgba(111,216,255,.045) 1px,transparent 1px);background-size:56px 56px;
   -webkit-mask-image:linear-gradient(180deg,#000,transparent 70%);mask-image:linear-gradient(180deg,#000,transparent 70%)}
 body.azul #raiz{position:relative;z-index:1}
-.casa-in{max-width:1180px;margin:0 auto;padding-left:24px;padding-right:24px}
+.casa-in{max-width:none;margin:0 auto;padding-left:clamp(16px,2.2vw,40px);padding-right:clamp(16px,2.2vw,40px)}
 @media (max-width:600px){.casa-in{padding-left:16px;padding-right:16px}}
 .casa-topo{position:sticky;top:0;z-index:20;background:rgba(6,16,31,.72);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid rgba(111,216,255,.12)}
 .casa-topo-in{display:flex;align-items:center;gap:16px;min-height:68px}
@@ -170,6 +170,47 @@ body.azul .toast{background:#e9eef8;color:#071427}
 @media (max-width:860px){.jornada.j3{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:760px){.jornada.j4,.jornada.j3{grid-template-columns:minmax(0,1fr)}.jornada>li:not(:last-child)::after{content:"⌄";right:auto;left:50%;top:auto;bottom:-20px;transform:translateX(-50%)}.jornada.j4>li:nth-child(2)::after{display:block}}
 .casa-bv{color:#fff;font-weight:700}
+
+.hj{display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr);gap:22px;margin:6px 0 30px;animation:sobe .6s .16s cubic-bezier(.2,.7,.2,1) both}
+.hj-load{color:#7f90ad;font-size:14px;margin:0}
+.hj-g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.hj-t{display:flex;flex-direction:column;gap:4px;padding:20px 22px;border-radius:16px;text-decoration:none;color:#fff;background:rgba(12,28,52,.75);border:1px solid rgba(111,216,255,.14);transition:border-color .2s,transform .2s}
+.hj-t:hover{border-color:rgba(111,216,255,.45);transform:translateY(-2px)}
+.hj-tl{font-size:13px;color:#9fb0cc;font-weight:600}
+.hj-t b{font:700 38px/1.1 var(--f-display);color:#fff}
+.hj-t small{font-size:12.5px;color:#7f90ad;line-height:1.4}
+.hj-t.is-al b{color:#f0c96a}
+.hj-l{list-style:none;margin:0;padding:6px 18px;border-radius:16px;background:rgba(12,28,52,.75);border:1px solid rgba(111,216,255,.14)}
+.hj-l li{display:flex;gap:14px;align-items:center;padding:12px 0;border-bottom:1px solid rgba(255,255,255,.07)}.hj-l li:last-child{border-bottom:0}
+.hj-d{display:flex;flex-direction:column;align-items:center;min-width:54px;padding:6px 4px;border-radius:10px;background:rgba(111,216,255,.08);color:#8fdcff}
+.hj-d b{font:700 17px/1.1 var(--f-display);white-space:nowrap}.hj-d small{font-size:11px;text-transform:lowercase}
+.hj-i{display:flex;flex-direction:column;min-width:0}.hj-i b{font-size:14.5px;color:#fff}.hj-i small{font-size:12.5px;color:#9fb0cc}
+.hj-vazio{margin:0;padding:22px;border-radius:16px;background:rgba(12,28,52,.75);border:1px dashed rgba(111,216,255,.18);color:#9fb0cc;font-size:14px}
+@media (max-width:1200px){.hj{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:760px){.hj-g{grid-template-columns:repeat(2,minmax(0,1fr))}.hj-t b{font-size:30px}}
+
+/* tela inicial ampla: cartões das etapas maiores, preenchendo a tela (23/12) */
+@media (min-width:1001px){
+ body.azul #raiz{min-height:100vh;display:flex;flex-direction:column}
+ body.azul #raiz>*{width:100%;box-sizing:border-box}
+ main.casa{flex:1;display:flex;flex-direction:column;padding-bottom:36px}
+ main.casa #conteudo{flex:1;display:flex;flex-direction:column}
+ main.casa .jornada{flex:1;margin-bottom:0;min-height:340px;max-height:560px}
+ .j-card{padding:clamp(28px,2.4vw,44px);gap:14px}
+ .j-card .casa-ic{width:68px;height:68px;border-radius:18px}.j-card .casa-ic svg{width:32px;height:32px}
+ .j-num{width:42px;height:42px;font-size:19px}
+ .j-etapa{font-size:12.5px}
+ .j-card h3{font-size:clamp(24px,1.9vw,32px)}
+ .j-card p{font-size:clamp(15px,1.05vw,18px);max-width:34ch}
+ .j-card .casa-itens li{font-size:13.5px;padding:6px 12px}
+ .j-card .casa-abrir{font-size:17px}
+}
+
+.j-card{cursor:pointer}.j-link{position:absolute;inset:0;z-index:1;border-radius:inherit}.j-link:focus-visible{outline:2px solid #fff;outline-offset:3px}
+.j-ops{position:relative;z-index:2}.j-ops li{padding:0!important;background:none!important;border:0!important}
+.j-op{display:inline-flex;align-items:center;gap:8px;padding:7px 12px;border-radius:9px;font-size:13.5px;color:#cfe0f5;text-decoration:none;background:rgba(255,255,255,.05);border:1px solid rgba(111,216,255,.18);transition:background .15s,border-color .15s,color .15s}
+.j-op span{color:#6fd8ff;font-weight:700}
+.j-op:hover{background:rgba(111,216,255,.14);border-color:rgba(111,216,255,.55);color:#fff}.j-op:focus-visible{outline:2px solid #fff;outline-offset:2px}
 </style>
 </head>
 <body>
@@ -201,18 +242,18 @@ body.azul .toast{background:#e9eef8;color:#071427}
   // Jornada de cada área: os cards levam direto à etapa dentro da Central
   const AREAS_UI = [
     { id: 'gestao', nome: 'Gestão', area: 'gest', sub: 'Do pedido ao resultado: acompanhe e decida em cada etapa.', etapas: [
-      { tab: 'gsol', nome: 'Solicitações', desc: 'Pedidos que chegaram e o caminho de cada um até o relatório.', itens: ['Acompanhamento', 'Indicadores'], ic: IC.sol },
-      { tab: 'gagt', nome: 'Agenda Técnica', desc: 'Calendário de cada técnico, agenda geral e visitas agendadas.', itens: ['Calendário', 'Visão da equipe', 'Visitas'], ic: IC.agenda },
-      { tab: 'grel2', nome: 'Relatórios', desc: 'Capacidade de atendimento, cobertura da carteira e resultados.', itens: ['Capacidade', 'Cobertura', 'Resultados'], ic: IC.rel },
-      { tab: 'gdados', nome: 'Dados e backup', desc: 'Acessos, usuários, cadastros e bases de dados.', itens: ['Usuários', 'Cadastros', 'Bases', 'Backup'], ic: IC.dados } ] },
+      { tab: 'gsol', nome: 'Solicitações', desc: 'Pedidos que chegaram e o caminho de cada um até o relatório.', itens: [['Acompanhamento', 'acomp'], ['Indicadores', 'ind'], ['Lembretes', 'lemb']], ic: IC.sol },
+      { tab: 'gagt', nome: 'Agenda Técnica', desc: 'Calendário de cada técnico, agenda geral e visitas agendadas.', itens: [['Calendário', 'cal'], ['Visão da equipe', 'equipe'], ['Visitas agendadas', 'visitas'], ['Banco de horas', 'banco']], ic: IC.agenda },
+      { tab: 'grel2', nome: 'Relatórios', desc: 'Capacidade de atendimento, cobertura da carteira e resultados.', itens: [['Produtividade da equipe', 'prod'], ['Cobertura da carteira', 'cob'], ['Retorno do atendimento', 'ret']], ic: IC.rel },
+      { tab: 'gdados', nome: 'Dados e backup', desc: 'Acessos, usuários, cadastros e bases de dados.', itens: [['Usuários', 'usu'], ['Cadastros', 'cad'], ['Bases', 'bases'], ['Backup', 'backup']], ic: IC.dados } ] },
     { id: 'tecnica', nome: 'Equipe Técnica', area: 'tec', sub: 'Sua agenda, as visitas e os relatórios, na ordem do trabalho.', etapas: [
-      { tab: 'tagenda', nome: 'Minha agenda', desc: 'Calendário do mês, compromissos e visitas agendadas.', itens: ['Calendário', 'Visitas agendadas'], ic: IC.agenda },
-      { tab: 'tpend', nome: 'Relatórios pendentes', desc: 'Visitas realizadas que ainda precisam do relatório.', itens: ['Responder relatório'], ic: IC.pend },
-      { tab: 'tconc', nome: 'Concluídos', desc: 'Atendimentos com relatório entregue.', itens: ['Histórico'], ic: IC.ok } ] },
+      { tab: 'tagenda', nome: 'Minha agenda', desc: 'Calendário do mês, compromissos e visitas agendadas.', itens: [['Calendário']], ic: IC.agenda },
+      { tab: 'tpend', nome: 'Relatórios pendentes', desc: 'Visitas realizadas que ainda precisam do relatório.', itens: [['Responder relatório']], ic: IC.pend },
+      { tab: 'tconc', nome: 'Concluídos', desc: 'Atendimentos com relatório entregue.', itens: [['Por atendimento', '', 'at'], ['Por cliente', '', 'cli']], ic: IC.ok } ] },
     { id: 'comercial', nome: 'Distritais e Regionais', area: 'rep', sub: 'Peça agenda técnica e acompanhe cada atendimento até o relatório.', etapas: [
-      { tab: 'nova', nome: 'Solicitar agenda', desc: 'Peça um atendimento da equipe técnica.', itens: ['Novo pedido'], ic: IC.novo },
-      { tab: 'rlista', nome: 'Minhas solicitações', desc: 'Acompanhe o que foi pedido, agendado e realizado.', itens: ['Aguardando', 'Agendadas'], ic: IC.lista },
-      { tab: 'rconc', nome: 'Atendimentos concluídos', desc: 'Atendimentos com relatório entregue.', itens: ['Relatórios entregues'], ic: IC.ok } ] }
+      { tab: 'nova', nome: 'Solicitar agenda', desc: 'Peça um atendimento da equipe técnica.', itens: [['Novo pedido']], ic: IC.novo },
+      { tab: 'rlista', nome: 'Minhas solicitações', desc: 'Acompanhe o que foi pedido, agendado e realizado.', itens: [['Acompanhamento', 'acomp'], ['Indicadores', 'ind']], ic: IC.lista },
+      { tab: 'rconc', nome: 'Atendimentos concluídos', desc: 'Atendimentos com relatório entregue.', itens: [['Atendimentos', 'lista', 'at'], ['Por cliente', 'lista', 'cli'], ['Resultados', 'res']], ic: IC.ok } ] }
   ];
   const AREAS_POR_PAPEL = { gestao: ['gestao', 'tecnica', 'comercial'], tecnico: ['tecnica'], distrital: ['comercial'], regional: ['comercial'], representante: ['comercial'] };
   const areasDe = u => (u.areas && u.areas.length ? u.areas : AREAS_POR_PAPEL[u.papel] || []);
@@ -342,16 +383,69 @@ body.azul .toast{background:#e9eef8;color:#071427}
         ${lista.length > 1 ? `<div class="casa-troca" role="tablist" aria-label="Escolher área">${lista.map(a => `<button type="button" role="tab" data-hubarea="${a.id}" aria-selected="${a.id === A.id}">${esc(a.nome)}</button>`).join('')}</div>` : ''}
       </div>
       <ol class="jornada j${A.etapas.length}">${A.etapas.map((e, i) => `
-        <li><a class="casa-card j-card" href="central/?area=${A.area}&tab=${e.tab}">
+        <li><div class="casa-card j-card">
+          <a class="j-link" href="central/?area=${A.area}&tab=${e.tab}" aria-label="Entrar em ${esc(e.nome)}"></a>
           <div class="casa-card-topo"><span class="casa-ic">${svg(e.ic, 26)}</span><span class="j-num" aria-hidden="true">${i + 1}</span></div>
           <span class="j-etapa">Etapa ${i + 1}</span>
           <h3>${esc(e.nome)}</h3>
           <p>${esc(e.desc)}</p>
-          <ul class="casa-itens">${e.itens.map(x => `<li>${esc(x)}</li>`).join('')}</ul>
-          <span class="casa-abrir">Entrar ${seta}</span>
-        </a></li>`).join('')}
+          <ul class="casa-itens j-ops" aria-label="Ir direto para">${e.itens.map(([t, sb, vi]) => `<li><a class="j-op" href="central/?area=${A.area}&tab=${e.tab}${sb ? '&sub=' + sb : ''}${vi ? '&vista=' + vi : ''}">${esc(t)}<span aria-hidden="true">›</span></a></li>`).join('')}</ul>
+          <span class="casa-abrir" aria-hidden="true">Entrar ${seta}</span>
+        </div></li>`).join('')}
       </ol>`;
     document.querySelectorAll('[data-hubarea]').forEach(b => b.addEventListener('click', () => { try { localStorage.setItem('hub-area', b.dataset.hubarea); } catch (e) {} abaAreas(u); }));
+  }
+
+  /* resumo do dia: números rápidos e próximos atendimentos (o servidor só entrega o que a pessoa pode ver) */
+  let _hub = null, _hubP = null;
+  function hubDados() {
+    if (_hub) return Promise.resolve(_hub);
+    if (!_hubP) _hubP = Promise.all([ALTA.api('ler', { col: 'solicitacoes' }), ALTA.api('ler', { col: 'cad/config/tecnicos' }).catch(() => ({ docs: [] }))])
+      .then(([a, t]) => { const tec = {}; (t.docs || []).forEach(d => tec[d.id] = (d.data || {}).nome || ''); _hub = { sol: (a.docs || []).map(d => d.data || {}), tec }; return _hub; });
+    return _hubP;
+  }
+  function resumoHoje(A) {
+    let box = $('#hoje'); if (!box) { box = document.createElement('section'); box.id = 'hoje'; box.className = 'hj'; $('#conteudo').appendChild(box); }
+    box.innerHTML = '<p class="hj-load">Carregando o resumo de hoje…</p>';
+    hubDados().then(D => {
+      if (!document.body.contains(box)) return;
+      const d0 = new Date(), iso = x => x.toISOString().slice(0, 10), hoje = iso(new Date(d0.getTime() - d0.getTimezoneOffset() * 6e4)), mes = hoje.slice(0, 7);
+      const em30 = iso(new Date(Date.parse(hoje) + 30 * 864e5));
+      const fimDe = s => (s.agendamento && (s.agendamento.fim || s.agendamento.inicio)) || '';
+      const st = s => { const t = String(s.status || ''); if (s.motivoCancelamento || /cancel/i.test(t)) return 'canc'; if (s.naoAg || /não agend/i.test(t)) return 'nao';
+        if (s.relatorio && (s.relatorio.enviadoEm || (s.relatorio.clientes || []).length)) return 'conc'; if (s.agendamento && s.agendamento.inicio) return fimDe(s) >= hoje ? 'ag' : 'real'; return 'aguard'; };
+      const L = D.sol.map(s => ({ s, e: st(s) }));
+      const n = f => L.filter(f).length;
+      const conclMes = n(x => x.e === 'conc' && String(x.s.relatorio.fim || x.s.relatorio.enviadoEm || '').slice(0, 7) === mes);
+      const campo = n(x => x.e === 'ag' && x.s.agendamento.inicio <= hoje && fimDe(x.s) >= hoje);
+      const ar = A.area, go = t => `central/?area=${ar}&tab=${t}`;
+      const T = ar === 'gest' ? [
+          ['Aguardando agendamento', n(x => x.e === 'aguard'), 'pedidos que ainda precisam de técnico', go('gsol'), 1],
+          ['Agendados em 30 dias', n(x => x.e === 'ag' && x.s.agendamento.inicio <= em30), campo ? campo + ' com técnico em campo hoje' : 'nenhum técnico em campo hoje', go('gagt')],
+          ['Relatórios pendentes', n(x => x.e === 'real'), 'atendimentos realizados sem relatório', go('gsol'), 1],
+          ['Concluídos no mês', conclMes, 'com relatório entregue', go('grel2')]]
+        : ar === 'tec' ? [
+          ['Em campo hoje', campo, 'atendimentos acontecendo hoje', go('tagenda')],
+          ['Próximos atendimentos', n(x => x.e === 'ag' && x.s.agendamento.inicio > hoje), 'já agendados', go('tagenda')],
+          ['Relatórios pendentes', n(x => x.e === 'real'), 'esperando o seu relatório', go('tpend'), 1],
+          ['Concluídos no mês', conclMes, 'com relatório entregue', go('tconc')]]
+        : [
+          ['Aguardando agendamento', n(x => x.e === 'aguard'), 'pedidos em análise pela gestão', go('rlista')],
+          ['Agendados', n(x => x.e === 'ag'), 'atendimentos que vão acontecer', go('rlista')],
+          ['Realizados', n(x => x.e === 'real'), 'aguardando o relatório do técnico', go('rlista')],
+          ['Concluídos no mês', conclMes, 'com relatório entregue', go('rconc')]];
+      const prox = L.filter(x => x.e === 'ag').sort((a, b) => a.s.agendamento.inicio.localeCompare(b.s.agendamento.inicio)).slice(0, 5);
+      const dt = x => x ? x.slice(8, 10) + '/' + x.slice(5, 7) : '';
+      const MES = ['jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+      box.innerHTML = `
+        <div class="hj-k"><div class="casa-secao"><div><h2>Hoje na Central</h2><span>Números de agora, do que você tem acesso.</span></div></div>
+          <div class="hj-g">${T.map(([t, v, sub, h, alerta]) => `<a class="hj-t${alerta && v ? ' is-al' : ''}" href="${h}"><span class="hj-tl">${esc(t)}</span><b>${v}</b><small>${esc(sub)}</small></a>`).join('')}</div></div>
+        <div class="hj-p"><div class="casa-secao"><div><h2>Próximos atendimentos</h2><span>${prox.length ? 'Os próximos ' + prox.length + ' da agenda.' : 'Nada agendado por enquanto.'}</span></div></div>
+          ${prox.length ? `<ul class="hj-l">${prox.map(x => { const a = x.s.agendamento, i = a.inicio, f = fimDe(x.s);
+            return `<li><span class="hj-d"><b>${+i.slice(8, 10)}${f && f !== i ? '–' + (+f.slice(8, 10)) : ''}</b><small>${MES[+i.slice(5, 7) - 1]}</small></span><span class="hj-i"><b>${esc(x.s.regional || 'Sem regional')}</b><small>${esc(D.tec[a.tecnicoId] || 'Técnico a definir')}${x.s.tipo ? ' · ' + esc(x.s.tipo) : ''}</small></span></li>`; }).join('')}</ul>`
+            : `<p class="hj-vazio">Quando um pedido for agendado, ele aparece aqui.</p>`}
+        </div>`;
+    }).catch(() => { box.innerHTML = ''; });
   }
 
   let tt;

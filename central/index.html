@@ -1380,7 +1380,7 @@ const S={sol:[],tec:[],reg:[],dist:[],cfg:{},perfil:null,loaded:{},gestor:false,
 try{const x=JSON.parse(localStorage.getItem('cat-ui')||'{}');if(x.area)S.area=x.area;if(x.tab)S.tab=x.tab;if(x.per)S.f.per=x.per}catch(e){}
 const salvarUI=()=>{try{localStorage.setItem('cat-ui',JSON.stringify({area:S.area,tab:S.tab,per:S.f.per}))}catch(e){}};
 const AREA_URL=(()=>{const a=new URLSearchParams(location.search).get('area');return['gest','tec','rep'].includes(a)?a:null})();
-if(AREA_URL){S.area=AREA_URL;S.tab=new URLSearchParams(location.search).get('tab')||null;try{history.replaceState(null,'',location.pathname)}catch(_){}}
+if(AREA_URL){const _q=new URLSearchParams(location.search);S.area=AREA_URL;S.tab=_q.get('tab')||null;S._subURL=_q.get('sub')||'';S._vistaURL=_q.get('vista')||'';try{history.replaceState(null,'',location.pathname)}catch(_){}}
 
 /* ================= utilidades ================= */
 const $=s=>document.querySelector(s);
@@ -2784,7 +2784,7 @@ async function reconstruirClientes(){
 const NA_PLATAFORMA=!!window.ALTA;
 const papelPlat=()=>(NA_PLATAFORMA&&ALTA.usuario()||{}).papel||'';
 const PAPEL_LBL={gestao:'Gestão',tecnico:'Equipe técnica',distrital:'Distrital',regional:'Regional'};
-S.sub=Object.assign({gsol:'acomp',gagt:'cal',grel2:'cap',gdados:'usu'},(()=>{try{return JSON.parse(localStorage.getItem('cat-sub')||'{}')}catch(_){return{}}})());
+S.sub=Object.assign({gsol:'acomp',gagt:'cal',grel2:'cap',gdados:'usu'},(()=>{try{return JSON.parse(localStorage.getItem('cat-sub')||'{}')}catch(_){return{}}})());if(S._subURL&&S.tab)S.sub[S.tab]=S._subURL;if(['at','cli'].includes(S._vistaURL))S.f.cvista=S._vistaURL;
 S.ag={docs:{},carregada:false,pessoa:'',ano:+hoje().slice(0,4),mes:+hoje().slice(5,7)};
 S.f.tec=S.f.tec||'';S.f.aper=S.f.aper||'tudo';S.f.ord=S.f.ord||'etapa';
 const salvarSub=()=>{try{localStorage.setItem('cat-sub',JSON.stringify(S.sub))}catch(_){}};

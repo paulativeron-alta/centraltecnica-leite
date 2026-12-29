@@ -1388,6 +1388,9 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
  @page{margin:12mm}}
 .rm-pb{font-weight:700;color:var(--ink)}
 .it-det{display:flex;justify-content:flex-end;margin-top:12px}.it-dt{margin-top:10px}.it-top{margin:8px 0 0;font-size:.8rem;color:var(--muted)}
+.png-bar{display:flex;justify-content:flex-end;margin-top:12px}.png-btn{font-size:.8rem}.it-det{gap:8px}
+@media print{.png-bar,.png-btn{display:none!important}}
+.png-cap{display:none}.png-on .png-cap{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:.8rem;color:var(--muted)}.png-on .png-cap b{color:var(--alta);font-size:.95rem}.png-on{box-shadow:none!important}
 </style>
 </head>
 <body>
@@ -6067,6 +6070,35 @@ function novidades(){const key='cat-ultvis-'+(S.uid||S.perfil?.email||'');
 
 /* Indicadores: barras + detalhamento sob demanda */
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-itdet]');if(!b)return;S._itDet=S._itDet||{};const k=b.dataset.itdet,ab=!S._itDet[k];S._itDet[k]=ab;const d=document.getElementById(k);if(d)d.hidden=!ab;b.setAttribute('aria-expanded',ab);b.textContent=ab?'Ocultar detalhamento':'Ver detalhamento na tabela'});
+
+/* ===== Baixar gráficos em PNG (Gestão e Distritais e Regionais) ===== */
+let H2Ip=null;
+function carregarH2I(){if(window.htmlToImage)return Promise.resolve(window.htmlToImage);if(H2Ip)return H2Ip;H2Ip=new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';s.onload=()=>ok(window.htmlToImage);s.onerror=()=>{H2Ip=null;er(new Error('h2i'))};document.head.appendChild(s)});return H2Ip}
+const PNG_SEL='.ib,.hb,.iz,.ist,.cc-bar,.cs-l,.rm-svg,svg.rv-svg,svg[role="img"]';
+function pngTitulo(p){const h=p.querySelector('h3,h4');let t=h?(h.childNodes[0]?.textContent||h.textContent).trim():'';
+  if(!t){let n=p.previousElementSibling;while(n&&!t){if(n.matches?.('h3,h2'))t=(n.childNodes[0]?.textContent||n.textContent).trim();n=n.previousElementSibling}}
+  return t||'Gráfico'}
+function pngPeriodo(){const b=document.querySelector('.ip-n b,.ip b');return b?b.textContent.trim():''}
+const PNG_FORA=['png-bar','png-btn','it-det','it-dt','tx-bar','rm-tip'];
+async function pngBaixar(p,bt){
+  const dl=await window.claude?.use?.('downloads');if(!dl)return toast('O download não está disponível nesta visualização');
+  const tit=pngTitulo(p),per=pngPeriodo(),ot=bt.textContent;bt.disabled=true;bt.textContent='Gerando imagem…';
+  const cap=document.createElement('div');cap.className='png-cap';cap.innerHTML=`${p.querySelector('h3,h4')?'':`<b>${esc(tit)}</b>`}<span>${esc(per?per+' · ':'')}Central de Atendimento Técnico de Leite · ${new Date().toLocaleDateString('pt-BR')}</span>`;
+  try{const H=await carregarH2I();p.insertBefore(cap,p.firstChild);p.classList.add('png-on');
+    const blob=await H.toBlob(p,{pixelRatio:2,backgroundColor:'#ffffff',cacheBust:true,filter:n=>!(n.classList&&PNG_FORA.some(c=>n.classList.contains(c)))});
+    if(!blob)throw new Error('vazio');
+    const slug=norm(tit+(per?' '+per:'')).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'')||'grafico';
+    await dl.save({filename:`${slug}.png`,data:blob});toast('Imagem pronta')}
+  catch(x){toast('Não foi possível gerar a imagem.')}finally{cap.remove();p.classList.remove('png-on');bt.disabled=false;bt.textContent=ot}}
+function pngDecorar(root){if(!['gest','rep'].includes(S.area))return;
+  root.querySelectorAll('.panel').forEach(p=>{if(p.dataset.png)return;if(p.closest('.sheet')&&!p.closest('#sheetRoot'))return;
+    const g=[...p.querySelectorAll(PNG_SEL)].filter(x=>!x.closest('table')&&!x.classList.contains('cb-ic'));if(!g.length)return;
+    if(p.parentElement?.closest('.panel'))return;p.dataset.png=1;
+    const b=document.createElement('button');b.type='button';b.className='btn small png-btn';b.title='Baixar este gráfico como imagem (PNG)';b.textContent='⬇ Baixar PNG';
+    b.addEventListener('click',e=>{e.stopPropagation();pngBaixar(p,b)});
+    const det=[...p.children].find(c=>c.classList?.contains('it-det'));
+    if(det){det.insertBefore(b,det.firstChild)}else{const bar=document.createElement('div');bar.className='png-bar';bar.appendChild(b);p.appendChild(bar)}})}
+{const ob=new MutationObserver(()=>{const r=document.querySelector('#app');if(r)pngDecorar(r)});const go=()=>{const r=document.querySelector('#app');if(r){ob.observe(r,{childList:true,subtree:true});pngDecorar(r)}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

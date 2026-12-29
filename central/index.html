@@ -1360,7 +1360,8 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .hb-v{white-space:nowrap}
 @media (max-width:760px){
  .cc-perfil .hb li{grid-template-columns:minmax(0,1fr) auto!important;row-gap:4px}.cc-perfil .hb-l{grid-column:1/-1}
- .trilha-mini{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+ .trilha-mini{display:grid;grid-template-columns:none;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);gap:5px;overflow:visible}
+ .trilha-mini .tm-t b{overflow-wrap:anywhere;hyphens:auto}.trilha-mini .tm-ini span:not(:first-child){display:none}
  .trilha-mini .tm-seta{display:none}.trilha-mini button{min-width:0;padding:8px;gap:6px;flex-direction:column;align-items:flex-start}
  .trilha-mini .tm-ini{align-items:center;justify-content:center}.tm-t b{white-space:normal;font-size:.8rem;line-height:1.2}.tm-t small{display:none}
  #app table.mc,#app table.mc tbody,#sheetRoot table.mc,#sheetRoot table.mc tbody{display:block;min-width:0!important;width:100%}
@@ -1434,6 +1435,16 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .eq-i{font-size:.72rem;flex:none}.eq-t{overflow:hidden;text-overflow:ellipsis}.eq-dim{opacity:.18}
 @media (max-width:760px){.eq-top{flex-direction:column}.eq-r{grid-template-columns:150px repeat(var(--nd),30px)}.eq-g{min-width:0;width:max-content}.eq-nm small{display:none}}
 @media print{.eq-w{overflow:visible}}
+.av-ks{grid-template-columns:repeat(4,minmax(0,1fr));margin:14px 0}@media (max-width:900px){.av-ks{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.av-k{font:inherit;text-align:left;cursor:pointer;color:inherit}.av-k:hover{border-color:var(--alta)}.av-k.on{border-color:var(--alta);box-shadow:0 8px 20px -14px rgb(23 48 92 / .9)}
+.av-h{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin:6px 0 4px}.av-h h3{margin:0}
+.av-g{display:flex;align-items:baseline;gap:10px;margin:18px 0 8px;font-size:.95rem;color:var(--alta)}.av-g span{font-size:.8rem;color:var(--muted);font-weight:500}.av-gh{color:#1f7a4a}
+.av-l{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}@media (min-width:1700px){.av-l{grid-template-columns:repeat(3,minmax(0,1fr))}}@media (max-width:900px){.av-l{grid-template-columns:1fr}}
+.av-c{align-items:flex-start}.av-st{margin-left:auto;flex:none;align-self:flex-start}
+.av-tm{display:flex;flex-wrap:wrap;gap:4px;margin-top:6px}.av-tm .chip{font-size:.72rem;padding:2px 8px;background:var(--soft);color:var(--alta);border-color:transparent}
+.av-tc{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.84rem;font-weight:600}.av-tc .lb-av{width:26px;height:26px;font-size:.68rem}
+.av-hj{background:#dff3e7;color:#1f7a4a}
+@media (max-width:760px){.av-c{flex-wrap:wrap}.av-st{margin-left:0;width:100%}}
 </style>
 </head>
 <body>
@@ -3225,9 +3236,9 @@ function gagt(){
   if(sub==='cal')corpo=agPedidosPainel()+agControles('cal')+(agPessoaPadrao()?agCalendario(agPessoaPadrao()):`<div class="panel ag-vazio"><h3>Escolha um técnico</h3><p class="muted">Digite o nome na busca acima para ver e lançar a agenda dele.</p></div>`);
   if(sub==='equipe')corpo=agPedidosPainel();
   if(sub==='equipe')corpo+=agControles('equipe')+agEquipe();
-  if(sub==='visitas')corpo=gagenda().replace(/<div class="bar"><h2>Agenda técnica<\/h2><\/div>/,'');
+  if(sub==='visitas')corpo=agVisitasTela();
   if(sub==='banco')corpo=gBanco();
-  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. As visitas agendadas na Central entram sozinhas.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Visitas agendadas'],['banco','Banco de horas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
+  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. Os atendimentos agendados na Central entram sozinhos.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Atendimentos agendados'],['banco','Banco de horas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
 }
 /* Equipe técnica: minha agenda em calendário + visitas */
 function tagendaCal(){
@@ -6198,6 +6209,45 @@ function agEquipe(){
    ${hojeTxt}${leg}<div class="eq-w"><div class="eq-g">${cab}${linhas}</div></div></section>`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-eqf]');if(!b)return;S.ag.eqf=S.ag.eqf===b.dataset.eqf?'':b.dataset.eqf;render()});
+
+/* ===== Agenda · Atendimentos agendados: novo layout (29/12) ===== */
+function agVisitasTela(){
+  const h=hoje(),C=cfg(),pz=C.prazoRel||7;
+  const base=filtroGest(S.sol).filter(s=>['Agendada','Relatório pendente'].includes(etapa(s)));
+  const fimA=s=>s.agendamento.fim||s.agendamento.inicio;
+  const prox=base.filter(s=>etapa(s)==='Agendada'&&s.agendamento.inicio>h).sort(ordAg);
+  const hojeL=base.filter(s=>etapa(s)==='Agendada'&&s.agendamento.inicio<=h&&fimA(s)>=h).sort(ordAg);
+  const pend=base.filter(s=>etapa(s)==='Relatório pendente'||(etapa(s)==='Agendada'&&fimA(s)<h)).sort((a,b)=>atrasoRel(b)-atrasoRel(a));
+  const atras=pend.filter(s=>atrasoRel(s)>0);
+  const p30=prox.filter(s=>difDias(h,s.agendamento.inicio)<=30).length;
+  const v=['prox','pend','todos'].includes(S.f.avis)?S.f.avis:'prox';
+  const kp=(l,n,sub,k,vv)=>`<button type="button" class="kpi av-k${v===vv?' on':''}" style="--k:${k}" data-avis="${vv}"><div class="lbl">${l}</div><div class="val num">${n}</div><div class="sub">${sub}</div></button>`;
+  const kpis=`<div class="kpis av-ks">${kp('Próximos atendimentos',prox.length+hojeL.length,`${p30} nos próximos 30 dias${hojeL.length?` · ${hojeL.length} em campo hoje`:''}`,'#17305C','prox')}${kp('Aguardando relatório',pend.length-atras.length,`dentro do prazo de ${pz} dias`,'#295097','pend')}${kp('Relatórios em atraso',atras.length,atras.length?`maior atraso: ${Math.max(...atras.map(atrasoRel))} dias`:'todos em dia','#a1271f','pend')}${kp('Total em aberto',base.length,'agendados e aguardando relatório','#bf9a2f','todos')}</div>`;
+  const st=s=>{const e=etapa(s),a=s.agendamento,ini=a.inicio,f=fimA(s);
+    if(e==='Agendada'&&ini>h){const d=difDias(h,ini);return `<span class="lb-s lb-o">${d===1?'amanhã':`em ${d} dias`}</span>`}
+    if(e==='Agendada'&&ini<=h&&f>=h)return '<span class="lb-s av-hj">em campo hoje</span>';
+    const at=atrasoRel(s);if(at>0)return `<span class="lb-s ${at>90?'lb-rd':at>30?'lb-a':'lb-a'}">${at} ${at===1?'dia':'dias'} de atraso</span>`;
+    const falta=pz-Math.max(0,difDias(f,h));return `<span class="lb-s lb-o">relatório: ${falta<=0?'vence hoje':`faltam ${falta} ${falta===1?'dia':'dias'}`}</span>`};
+  const card=s=>{const a=s.agendamento,di=a.inicio.split('-'),df=fimA(s).split('-'),dia=df[2]&&df[1]===di[1]&&df[2]!==di[2]?`${+di[2]}–${+df[2]}`:String(+di[2]);const tn=tecNome(a.tecnicoId)||'—';
+    const dist=s.distrital&&norm(s.distrital)!==norm(s.regional||'')?s.distrital:'';
+    return `<article class="cc-card av-c" data-act="ver" data-id="${s.id}" role="button" tabindex="0">
+     <div class="cc-dt"><b class="num">${dia}</b><span>${(CMES[+di[1]-1]||'').slice(0,3)}${df[1]!==di[1]?'–'+(CMES[+df[1]-1]||'').slice(0,3):''}</span></div>
+     <div class="cc-mid"><div class="cc-t">${esc(s.regional||'—')}${dist?`<span> · ${esc(dist)}</span>`:''}</div>
+      <div class="cc-s">${[s.cidadeChegada&&esc(tCase?tCase(s.cidadeChegada):s.cidadeChegada),s.gerenteNome&&'Solicitante: '+esc(s.gerenteNome)].filter(Boolean).join(' · ')||'—'}</div>
+      ${(s.temas||[]).length?`<div class="av-tm">${s.temas.slice(0,3).map(t=>`<span class="chip">${esc(t)}</span>`).join('')}${s.temas.length>3?`<span class="muted">+${s.temas.length-3}</span>`:''}</div>`:''}
+      <div class="av-tc"><span class="lb-av">${esc(iniciais(tn))}</span><span>${esc(tn)}</span></div></div>
+     <div class="av-st">${st(s)}</div></article>`};
+  const semDe=d=>{const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+  const rotSem=k=>{const a=new Date(k+'T12:00'),b=new Date(k+'T12:00');b.setDate(b.getDate()+6);const m1=CMES[a.getMonth()],m2=CMES[b.getMonth()];const r=a.getMonth()===b.getMonth()?`${a.getDate()} a ${b.getDate()} de ${m2}`:`${a.getDate()} de ${m1} a ${b.getDate()} de ${m2}`;return k===semDe(h)?`Esta semana · ${r}`:`Semana de ${r}`};
+  const porSemana=l=>{const g=[];l.forEach(s=>{const k=semDe(s.agendamento.inicio);let x=g[g.length-1];if(!x||x.k!==k){x={k,l:[]};g.push(x)}x.l.push(s)});return g.map(x=>`<h4 class="av-g">${rotSem(x.k)}<span>${x.l.length} ${x.l.length===1?'atendimento':'atendimentos'}</span></h4><div class="av-l">${x.l.map(card).join('')}</div>`).join('')};
+  let corpo='';
+  if(v==='prox')corpo=(hojeL.length?`<h4 class="av-g av-gh">Em campo hoje<span>${hojeL.length}</span></h4><div class="av-l">${hojeL.map(card).join('')}</div>`:'')+(prox.length?porSemana(prox):'')||`<div class="lb-vz"><b>Nenhum atendimento agendado daqui pra frente</b><span>Quando a gestão aceitar uma solicitação, o atendimento aparece aqui.</span></div>`;
+  if(v==='pend')corpo=pend.length?`<div class="av-l">${pend.map(card).join('')}</div>`:`<div class="lb-vz"><b>Nenhum relatório pendente</b><span>Todos os atendimentos realizados já têm relatório.</span></div>`;
+  if(v==='todos')corpo=base.length?porSemana(base.slice().sort(ordAg)):`<div class="lb-vz"><b>Nenhum atendimento em aberto</b><span>Os atendimentos aceitos aparecem aqui até o técnico enviar o relatório.</span></div>`;
+  const seg=`<div class="seg" role="group" aria-label="Mostrar">${[['prox','Próximos'],['pend','Aguardando relatório'],['todos','Todos']].map(([k,t])=>`<button type="button" data-avis="${k}" aria-pressed="${v===k}">${t}</button>`).join('')}</div>`;
+  return `${filtrosGest(false)}${kpis}<div class="av-h"><h3>${({prox:'Próximos atendimentos',pend:'Aguardando relatório do técnico',todos:'Todos os atendimentos em aberto'})[v]}</h3>${seg}</div>${corpo}`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-avis]');if(!b)return;S.f.avis=b.dataset.avis;render()});
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

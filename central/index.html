@@ -1327,6 +1327,24 @@ body.ag-colando .agundo{bottom:130px}
 @media (min-width:1700px){.kpis{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}.cc-list{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .algrid{grid-template-columns:repeat(auto-fit,minmax(320px,1fr))}
 
+
+/* V.10: tabelas de análise sem rolagem lateral e ranking centralizado */
+@media (min-width:761px){table{min-width:0!important}th{white-space:normal!important}td.num,td.r,.num{white-space:nowrap}}
+.res-plac th,.res-plac td,.res-plac th.r,.res-plac td.r,.res-plac td.res-rn{text-align:center!important}
+.cc-xd2{display:grid;gap:10px}.cc-xt{width:100%;font-size:.84rem;background:var(--surface);border-radius:10px;overflow:hidden}.cc-xt th{font-size:.7rem}.cc-xt td{background:var(--surface)!important;padding:7px 10px!important}
+.cc-vl{display:grid;gap:10px;margin-top:10px}.cc-vi{border:1px solid var(--line);border-radius:12px;padding:12px 14px;display:grid;gap:8px;background:var(--surface)}
+.cc-vih{display:flex;justify-content:space-between;gap:10px}.cc-vih span{color:var(--muted);font-size:.86rem}
+.cc-vi dl{display:grid;grid-template-columns:max-content 1fr;gap:3px 12px;margin:0;font-size:.86rem}.cc-vi dt{color:var(--muted)}.cc-vi dd{margin:0}.cc-vi .btn{justify-self:start}
+circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:focus{stroke:#17305C;outline:none}
+.rm-tip{position:fixed;z-index:200;display:none;flex-direction:column;gap:3px;max-width:280px;padding:10px 12px;border-radius:10px;background:#17305C;color:#fff;font-size:.8rem;box-shadow:0 10px 30px -10px rgba(7,20,39,.6);pointer-events:none}
+.rm-tip b{font-weight:700}.rm-tip small{color:#b8c8e6}.rm-ts{font-weight:600}.rm-ok{color:#8fdcff}.rm-ant{color:#f0c96a}.rm-nun{color:#c9d2de}
+
+.cs-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:14px;align-items:start}@media (max-width:1000px){.cs-g{grid-template-columns:1fr}}
+.cs-k{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}@media (max-width:760px){.cs-k{grid-template-columns:1fr}}
+.cs-l{display:grid;grid-template-columns:auto 1fr auto;gap:4px 12px;align-items:center;margin-top:14px}.cs-l small{grid-column:2/4;color:var(--muted);font-size:.8rem}
+.cs-b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:700}.cs-t{height:12px;border-radius:6px;background:var(--sunk);overflow:hidden}.cs-t i{display:block;height:100%;border-radius:6px}
+.cs-up{color:#1f8a4c;font-weight:700}.cs-dn{color:#c0392b;font-weight:700}
+.pp-t th,.pp-t td{text-align:center!important}.pp-t td.pp-n{font-weight:600}.pp-d{margin:0 0 10px}
 </style>
 </head>
 <body>
@@ -2605,12 +2623,24 @@ const int=n=>(Number(n)||0).toLocaleString('pt-BR');
 const TIPOS_CLI=['Cliente Alta','Cliente Alta CRIA','Cliente Alta Integra','Prospecto'];
 const BASES={
   vendas:{titulo:'Histórico de vendas',multi:true,desc:'Faturamento por cliente, mês e linha de produto. Pode enviar várias planilhas de uma vez (por exemplo, uma por distrital): todas são somadas e substituem a base anterior.',
-    campos:[['nome','Nome do cliente (nome de faturamento)',1,/nome.*cliente|nome.*fatur|raz[aã]o|^cliente/],['codigo','CPF/CNPJ ou código do cliente',0,/cnpj|cpf|c[oó]d.*cliente/],['data','Data de faturamento',1,/dt\.? ?fatur|data.*fatur|emiss|^data|compet|m[eê]s/],['valor','Valor da venda (R$)',1,/valor|receita|total|venda|r\$/],['linha','Categoria / linha de produto',0,/categ|linha|fam[ií]lia|grupo/],['perfil','Perfil do cliente (leite/corte)',0,/perfil/],['cidade','Cidade do cliente',0,/^cidade|munic/],['uf','UF (estado)',0,/^uf$|^estado$|^uf /],['regional','Regional ou representante',0,/regional|represent/]]},
+    campos:[['nome','Nome do cliente (nome de faturamento)',1,/nome.*cliente|nome.*fatur|raz[aã]o|^cliente/],['codigo','CPF/CNPJ ou código do cliente',0,/cnpj|cpf|c[oó]d.*cliente/],['data','Data de faturamento',1,/dt\.? ?fatur|data.*fatur|emiss|^data|compet|m[eê]s/],['valor','Valor da venda (R$)',1,/valor|receita|total|venda|r\$/],['linha','Categoria / linha de produto',0,/categ|linha|fam[ií]lia|grupo/],['material','Código do material (produto)',0,/c[oó]d.*(mat|prod)|^material|sku/],['raca','Raça',0,/^ra[cç]a/],['perfil','Perfil do cliente (leite/corte)',0,/perfil/],['cidade','Cidade do cliente',0,/^cidade|munic/],['uf','UF (estado)',0,/^uf$|^estado$|^uf /],['regional','Regional ou representante',0,/regional|represent/]]},
   cria:{titulo:'Cadastro Alta CRIA',desc:'Clientes participantes do programa Alta CRIA, com a data de entrada e a de saída (usadas para saber se o cliente era do programa na data da visita e quem entrou depois dela).',campos:[['nome','Nome de faturamento principal',1,/nome.*fatur|raz[aã]o|cliente|^nome|fazenda|propriedade/],['nome2','Segundo nome de faturamento',0,/fatur.*2|segundo/],['nome3','Terceiro nome de faturamento',0,/fatur.*3|terceiro/],['codigo','Código do cliente na Alta ou CNPJ',0,/c[oó]d.*cliente|cnpj|cpf/],['dataAdesao','Data de entrada no Alta CRIA',0,/cadastr|ades[aã]o|in[ií]cio|entrada/],['saida','Data de saída do programa',0,/sa[ií]da/],['situacao','Situação no programa (ativo/inativo)',0,/situa/]]},
   integra:{titulo:'Cadastro Alta Integra',desc:'Clientes participantes do programa Alta Integra.',campos:[['nome','Nome de faturamento principal',1,/nome.*fatur|raz[aã]o|cliente|^nome|fazenda|propriedade/],['nome2','Segundo nome de faturamento',0,/fatur.*2|segundo/],['nome3','Terceiro nome de faturamento',0,/fatur.*3|terceiro/],['codigo','Código do cliente na Alta ou CNPJ',0,/c[oó]d.*cliente|cnpj|cpf/],['categoria','Categoria (cliente final, revenda…)',0,/categ/]]}
 };
 const normKey=s=>norm(s).replace(/[^a-z0-9]+/g,' ').replace(/\b(ltda|me|eireli|epp|s a|sa)\b/g,' ').replace(/\s+/g,' ').trim();
-const LINHAS={C:'Sêmen leite convencional',S:'Sêmen leite sexado',K:'Sêmen corte',E:'Embrião',L:'Colostro',B:'Botijão',O:'Outros'};
+const LINHAS={C:'Sêmen leite convencional',S:'Sêmen leite sexado',K:'Sêmen corte',E:'Embrião',L:'Colostro',B:'Botijão',O:'Outros',
+  LY:'Alta LYTE',CO:'Colostro',VA:'VAS',CA:'CAL 24',ID:'Alta ID',CS:'CowWatch Subscription',CE:'CowWatch Equipamentos',EM:'Embrião',LEC:'Sêmen Leite Europeu Convencional',LES:'Sêmen Leite Europeu Sexado',LTC:'Sêmen Leite Tropical Convencional',LTS:'Sêmen Leite Tropical Sexado',CZ:'Corte Zebu',CT:'Corte Taurino',OU:'Outros'};
+const PRODS=['LY','CO','VA','CA','ID','CS','CE','EM','LEC','LES','LTC','LTS','CZ','CT','OU'];
+const PR_MAT={'744637':'LY','X0092':'CO','X0168':'CO','746834':'CO','744645':'VA','CMS2014-24BRZ':'CA','719611':'CA','743281':'CA','AGR001PD00003':'CA','749166':'CA','BA80720742':'ID','BA80720743':'ID','BA80720744':'ID','735409':'ID','BA80720743-25':'ID','735408':'ID','739009':'ID','698940':'ID','NEDAPSUB':'CS'};
+const PR_EU=new Set('BS HO JE'.split(' ')),PR_TR=new Set('GL GO SD GT'.split(' ')),PR_ZE=new Set('GZ GT NE NM IB BR TB'.split(' ')),PR_TA=new Set('AN AR BN BO BU CC CH CR DE HP KB LM NS RB SE SG SI SK SM SP TL XB XX'.split(' '));
+function prodLinha(cat,mat,raca){const m=String(mat??'').trim().toUpperCase().replace(/^0+(?=\d{5})/,''),c=norm(cat).toUpperCase().replace(/\s+/g,' ').trim(),r=String(raca??'').trim().toUpperCase();
+  if(PR_MAT[m])return PR_MAT[m];if(/^NEDAP/.test(m))return'CE';
+  if(/EMBRI/.test(c)||(!c&&r==='ET'))return'EM';
+  const conv=/ CONV/.test(c),sex=/ SEX/.test(c),nac=/ NACIONAL /.test(c),imp=/ IMPORTADO /.test(c);
+  if(/^LEITE /.test(c)&&(nac||imp)){if(PR_EU.has(r))return conv?'LEC':sex?'LES':'OU';if(nac&&PR_TR.has(r))return conv?'LTC':sex?'LTS':'OU'}
+  if(/^CORTE /.test(c)&&(conv||sex)){if(nac&&PR_ZE.has(r))return'CZ';if((nac||imp)&&PR_TA.has(r))return'CT'}
+  if(!m&&/COLOSTR/.test(c))return'CO';
+  return'OU'}
 const nomeLinha=k=>LINHAS[k]||k;
 function catLinha(cat){const c=norm(cat).toUpperCase();if(/^LEITE/.test(c))return/SEX/.test(c)?'S':'C';if(/^CORTE/.test(c))return'K';if(/EMBRI/.test(c))return'E';if(/COLOSTR/.test(c))return'L';if(/BOTIJ/.test(c))return'B';return'O'}
 function hcod(s){let a=0x811c9dc5,b=0x5bd1e995;for(let i=0;i<s.length;i++){const ch=s.charCodeAt(i);a=Math.imul(a^ch,16777619)>>>0;b=Math.imul(b^ch,16777619)>>>0}return String(a).padStart(10,'0')+String(b).padStart(10,'0')}
@@ -2710,7 +2740,7 @@ function abrirMapa(){
   let hi=0,best=-1;rows.slice(0,15).forEach((r,i)=>{const n=r.filter(v=>typeof v==='string'&&v.trim()).length;if(n>best){best=n;hi=i}});
   I.rows=rows;I.hi=hi;const head=(rows[hi]||[]).map((h,i)=>String(h??'').trim()||`Coluna ${i+1}`);I.head=head;
   const B=BASES[I.k],usados=new Set();I.map=I.map&&I.map._aba===I.aba?I.map:{_aba:I.aba};
-  const ORD=['codigo','perfil','saida','situacao','categoria','dataAdesao','data','linha','nome2','nome3','nome','valor'];[...B.campos].sort((x,y)=>ORD.indexOf(x[0])-ORD.indexOf(y[0])).forEach(([c,,,re])=>{if(I.map[c]!=null)return;const j=head.findIndex((h,i)=>!usados.has(i)&&re.test(norm(h)));I.map[c]=j;if(j>=0)usados.add(j)});
+  const ORD=['material','raca','codigo','perfil','saida','situacao','categoria','dataAdesao','data','linha','nome2','nome3','nome','valor'];[...B.campos].sort((x,y)=>ORD.indexOf(x[0])-ORD.indexOf(y[0])).forEach(([c,,,re])=>{if(I.map[c]!=null)return;const j=head.findIndex((h,i)=>!usados.has(i)&&re.test(norm(h)));I.map[c]=j;if(j>=0)usados.add(j)});
   const prev=rows.slice(hi+1,hi+6);
   sheet(`<div class="head"><div class="grow"><h2>${B.titulo}</h2><div class="chips"><span class="chip">${esc(I.arquivo)}</span><span class="chip num">${int(rows.length-hi-1)} linhas</span></div></div><button class="x" type="button" data-act="fechar" aria-label="Fechar">×</button></div>
    <form class="f" id="fmapa" novalidate>
@@ -2738,7 +2768,7 @@ async function importar(f){
       const vinculado=(cd,n)=>(cd&&(vincC.has(cd)||vincC.has(hcod(cd))))||vincN.has(normKey(n));const mantidos=new Set();
       const hd=I.head;const proc=(rows,m2)=>{for(const r of rows){const n=String(r[m2.nome]??'').trim(),ym=parseYM(r[m2.data]),v=parseValor(r[m2.valor]);if(!n||!ym||!isFinite(v)){ign++;continue}
         if(so){const pf=norm(r[m2.perfil]).toUpperCase().trim();if(pf!=='LEITE'&&pf!=='AMBOS'&&!prog.has(normKey(n))){{const cd=m2.codigo>=0?normCod(r[m2.codigo]):'';if(vinculado(cd,n))mantidos.add(cd||normKey(n));else{fora++;continue}}}}
-        const cod=m2.codigo>=0?normCod(r[m2.codigo]):'';const ln=m2.linha>=0?catLinha(r[m2.linha]):'O';
+        const cod=m2.codigo>=0?normCod(r[m2.codigo]):'';const ln=prodLinha(m2.linha>=0?r[m2.linha]:'',m2.material>=0?r[m2.material]:'',m2.raca>=0?r[m2.raca]:'');
         const key=cod||normKey(n);const a=agg[key]=agg[key]||{n,c:cod,m:{}};if(m2.cidade>=0){const ci=fmtCidUF(r[m2.cidade],m2.uf>=0?r[m2.uf]:'');if(ci&&(!a.cym||ym>=a.cym)){a.ci=ci;a.cym=ym}}if(m2.regional>=0){const rg=String(r[m2.regional]??'').trim();if(rg&&(!a.rym||ym>=a.rym)){a.rg=rg;a.rym=ym}}const mo=a.m[ym]=a.m[ym]||{t:0,l:{}};mo.t+=v;mo.l[ln]=(mo.l[ln]||0)+v;ok++;
         if(!ini||ym<ini)ini=ym;if(!fim||ym>fim)fim=ym}};
       proc(I.rows.slice(I.hi+1),mp);
@@ -3599,7 +3629,7 @@ function gsolInd(o){
     const linhas=[...g.entries()].map(([k,l])=>{const q=kpisSol(l,r);return{k,n:l.length,ag:q.tAg,nag:q.ag.length,reag:q.tReag,nreag:q.reag.length,sol:q.tSol,nsol:q.solOk,dsol:q.sol.length}}).sort((a,b)=>b.n-a.n);
     const pc=v=>v==null?'—':v+'%';
     const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="num">${x.n}</td><td class="num">${pc(x.ag)}<small>${x.nag}</small></td><td class="num${x.reag!=null&&x.reag>C.metaReag?' it-x':''}">${pc(x.reag)}<small>${x.nreag}</small></td><td class="num${x.sol!=null&&x.sol<C.metaUrg?' it-x':''}">${pc(x.sol)}<small>${x.dsol?x.nsol+' de '+x.dsol:''}</small></td></tr>`;
-    const cab=`<thead><tr><th>${rot}</th><th>Recebidas</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
+    const cab=`<thead><tr><th>${rot}</th><th>${o.rep?'Solicitadas':'Recebidas'}</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
     if(linhas.length>10)return `<div class="tablewrap"><table class="it it-lim">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div><div class="it-mais"><button type="button" class="btn small" data-itall="${linhas.length-10}">Ver as outras ${linhas.length-10}</button></div>`;
     return linhas.length?`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada no período.</p>'};
   const tipos=contar(K.rec,tipoDe),temas=contar(K.rec,temaDe);
@@ -5467,13 +5497,18 @@ function resChaves(){const cur=hoje().slice(0,8)+'01',out=[];RES_PER.forEach(([p
 function resAgg(lista,R,ativos){/* lista: solicitações já filtradas; ativos: [{x,sg,vis}] da regional (opcional) */
   const re=lista.filter(s=>realizado(s)&&(fimAg(s.agendamento)||'')>=R.ini&&fimAg(s.agendamento)<=R.fim);
   const co=lista.filter(s=>s.relatorio&&etapa(s)==='Concluída'&&rvFimRel(s)>=R.ini&&rvFimRel(s)<=R.fim);
-  const o={at:re.length,dias:0,cli:0,pro:0,nS:0,nN:0,fa:0,fd:0,pr:0,pc:0,aa:0,an:0};
+  const o={at:re.length,dias:0,cli:0,pro:0,nS:0,nN:0,fa:0,fd:0,pr:0,pc:0,aa:0,an:0,u1:0,u2:0};
+  {const q=new Map();co.forEach(s=>rvCli(s).forEach(c=>{const k=c.codigo?normCod(c.codigo):normKey(c.nomeFaturamento||c.nome||'');if(k)q.set(k,(q.get(k)||0)+1)}));o.u1=q.size;o.u2=[...q.values()].filter(n=>n>1).length}
   co.forEach(s=>{o.dias+=rvDiasAt(s);const cl=rvCli(s);o.cli+=cl.length;o.pro+=cl.filter(c=>c.tipo==='Prospecto').length;const n=s.relatorio?.notaOrg;if(n!=null&&n!==''){o.nS+=+n;o.nN++}});
-  if(S.vendas){rvVendas(co).forEach(v=>{const a=v.a;if(a.achou&&a.n>0){o.fa+=a.antesN;o.fd+=a.depoisN}
+  if(S.vendas){o.cn=0;o.cr=0;o.cq=0;o.pd={};rvVendas(co).forEach(v=>{const a=v.a;if(a.achou&&a.n>0){o.fa+=a.antesN;o.fd+=a.depoisN;o.cn++;if(a.depoisN>a.antesN*1.0001)o.cr++;else if(a.depoisN<a.antesN*0.9999)o.cq++;resProd(o.pd,noIndice(S.vendas,v.c),v.dv,a.n)}
     if(/^Prospecto/.test(a.sit)&&!/aguardando/.test(a.sit)){o.pr++;if(a.sit==='Prospecto convertido')o.pc++}
     if(a.achou&&a.antes12>0&&a.n>0){o.aa++;if((a.novas||[]).length)o.an++}})}
   return o}
-const resSoma=l=>l.reduce((t,o)=>{Object.keys(o).forEach(k=>{if(o[k]!=null)t[k]=(t[k]||0)+o[k]});return t},{});
+const resSoma=l=>l.reduce((t,o)=>{Object.keys(o).forEach(k=>{if(o[k]==null)return;if(k==='pd'){t.pd=t.pd||{};Object.entries(o.pd).forEach(([p,a])=>{const b=t.pd[p]=t.pd[p]||[0,0,0,0,0];a.forEach((v,i)=>b[i]+=v)})}else t[k]=(t[k]||0)+o[k]});return t},{});
+/* por produto: [clientes que compravam antes, compraram depois, novos no produto, fat. antes, fat. depois] */
+function resProd(pd,r,dv,n){if(!r||!n)return;const vm=(dv||hoje()).slice(0,7),a0=ymAdd(vm,-n),a1=ymAdd(vm,-1),d0=ymAdd(vm,1),d1=ymAdd(vm,n),p12=ymAdd(vm,-12);
+  const A={},D={},P={};Object.entries(r.m||{}).forEach(([ym,o])=>Object.entries(o.l||{}).forEach(([k,v])=>{if(!(v>0))return;const kk=LINHAS[k]?k:'OU';if(ym>=a0&&ym<=a1)A[kk]=(A[kk]||0)+v;if(ym>=d0&&ym<=d1)D[kk]=(D[kk]||0)+v;if(ym>=p12&&ym<=a1)P[kk]=1}));
+  new Set([...Object.keys(A),...Object.keys(D)]).forEach(k=>{const b=pd[k]=pd[k]||[0,0,0,0,0];if(A[k])b[0]++;if(D[k])b[1]++;if(D[k]&&!P[k])b[2]++;b[3]+=Math.round(A[k]||0);b[4]+=Math.round(D[k]||0)})}
 async function resPublicar(manual){
   if(!S.gestor||!S.db||S._resRodando)return;S._resRodando=1;
   try{
@@ -5493,11 +5528,13 @@ async function resPublicar(manual){
     ks.forEach(({k,r})=>{
       const porReg={};
       todasRegs.forEach(rn=>{const l=S.sol.filter(s=>s.regional===rn);const o=resAgg(l,r);
-        if(cart){const at=cart[nk(rn)]||[],vs=visR(l,r);o.ct=at.length;o.cv=at.filter(a=>vs.has(a.c)).length;o.ctA=at.filter(a=>a.sg==='A').length;o.cvA=at.filter(a=>a.sg==='A'&&vs.has(a.c)).length}
+        if(cart){const at=cart[nk(rn)]||[],vs=visR(l,r);o.ct=at.length;o.cv=at.filter(a=>vs.has(a.c)).length;o.ctA=at.filter(a=>a.sg==='A').length;o.cvA=at.filter(a=>a.sg==='A'&&vs.has(a.c)).length;
+          o.ctB=at.filter(a=>a.sg==='B').length;o.cvB=at.filter(a=>a.sg==='B'&&vs.has(a.c)).length;o.ctC=at.filter(a=>a.sg==='C').length;o.cvC=at.filter(a=>a.sg==='C'&&vs.has(a.c)).length;
+          const d12=new Date(r.fim+'T12:00');d12.setDate(d12.getDate()-365);const v12=visR(l,{ini:d12.toISOString().slice(0,10),fim:r.fim});o.a12=at.filter(a=>a.sg==='A'&&!v12.has(a.c)).length}
         porReg[rn]=o;rdocs[rn].per[k]={d:o}});
-      const e=resAgg(S.sol,r);e.rt=todasRegs.length;e.ra=todasRegs.filter(rn=>porReg[rn].at>0).length;if(cart){const t=resSoma(Object.values(porReg));Object.assign(e,{ct:t.ct||0,cv:t.cv||0,ctA:t.ctA||0,cvA:t.cvA||0})}
+      const e=resAgg(S.sol,r);e.rt=todasRegs.length;e.ra=todasRegs.filter(rn=>porReg[rn].at>0).length;if(cart){const t=resSoma(Object.values(porReg));['ct','cv','ctA','cvA','ctB','cvB','ctC','cvC','a12'].forEach(x=>e[x]=t[x]||0)}
       emp.per[k]=e;
-      Object.values(docs).forEach(D=>{const regs=todasRegs.filter(rn=>(regDe[nk(rn)]||{}).distrital===D.dist);const r2={};regs.forEach(rn=>{const o=porReg[rn];if(o.at||o.cli||o.ct)r2[rn]=o});
+      Object.values(docs).forEach(D=>{const regs=todasRegs.filter(rn=>(regDe[nk(rn)]||{}).distrital===D.dist);const r2={};regs.forEach(rn=>{const o=porReg[rn];if(o.at||o.cli||o.ct){const{pd,...x}=o;r2[rn]=x}});
         D.per[k]={d:resSoma(regs.map(rn=>porReg[rn])),r:r2}})});
     const ops=[{op:'set',col:'cad',id:'res__empresa',data:{...emp,temBase:!!S.vendas,temCarteira:!!cart}}];
     Object.values(docs).forEach(D=>{D.temBase=!!S.vendas;D.temCarteira=!!cart;let j=JSON.stringify(D);
@@ -5573,7 +5610,8 @@ function resDistTela(){
    <h3 class="rv-sec">Resumo do ${({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.resp]}<span>${R.rot}</span></h3>${cards}
    ${resMapa(minhas,dist,E,k)}
    <div class="rv-g2">${rvPanel('Faturamento após o atendimento, por regional','mesmo número de meses antes e depois',D.temBase?hbarsH(vRows,{fmt:rvSig,div:vRows.some(r=>r[1]<0)}):rvSemBase())}${rvPanel('Carteira atendida por regional','clientes ativos com atendimento no período',D.temCarteira?hbarsH(cRows,{max:100}):rvSemBase('Aparece quando a base de vendas tiver a coluna Regional.'))}</div>
-   <h3 class="rv-sec">Placar das regionais<span>${R.rot}</span></h3>${tab}`;
+   ${resExtras(D,d,e,R)}
+   <h3 class="rv-sec">Ranking das regionais<span>${R.rot}</span></h3>${tab}`;
 }
 document.addEventListener('click',e=>{const p=e.target.closest?.('[data-resp]');if(p){S.f.resp=p.dataset.resp;S.f.resi=0;render();return}
   const i=e.target.closest?.('[data-resi]');if(i&&!i.disabled){S.f.resi=(S.f.resi||0)+ +i.dataset.resi;render();return}
@@ -5621,7 +5659,8 @@ function resRegTela(){
     ${resKpi('Carteira atendida',!D.temCarteira||kD==null?'—':rvP(kD),!D.temCarteira?'Aparece quando a base de vendas tiver a coluna Regional.':`${d.cv||0} de ${d.ct||0} clientes ativos; clientes A: ${rvP(resCartA(d))}`,D.temCarteira&&kD!=null?resCmp(kD,resCart(e),rvP):'','#295097')}
     ${resKpi('Organização das agendas',nD==null?'—':`${rvN(nD)}<small> de 10</small>`,nD==null?'Nenhuma nota no período.':'nota dada pelos técnicos à preparação feita pela regional',nD!=null?resCmp(nD,resNota(e),v=>rvN(v)+' de 10'):'','#5bbde8')}
    </div>
-   ${dU==null?`<p class="res-aviso">A regional ainda não teve atendimento registrado na Central.</p>`:dU>180?`<p class="res-aviso">O último atendimento na regional foi há ${dU} dias. Que tal solicitar uma nova agenda técnica? <button class="btn small" type="button" data-tab="nova">+ Solicitar agenda</button></p>`:`<p class="res-ok"><span aria-hidden="true">✓</span> Último atendimento na regional: ${fmtD(ult)} (há ${dU} dia${dU===1?'':'s'}).</p>`}`;
+   ${dU==null?`<p class="res-aviso">A regional ainda não teve atendimento registrado na Central.</p>`:dU>180?`<p class="res-aviso">O último atendimento na regional foi há ${dU} dias. Que tal solicitar uma nova agenda técnica? <button class="btn small" type="button" data-tab="nova">+ Solicitar agenda</button></p>`:`<p class="res-ok"><span aria-hidden="true">✓</span> Último atendimento na regional: ${fmtD(ult)} (há ${dU} dia${dU===1?'':'s'}).</p>`}
+   ${resExtras(D,d,e,R)}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rreg2]');if(b){S.f.rreg2=b.dataset.rreg2;S.f.resi=0;render()}});
 
@@ -5748,8 +5787,8 @@ function concDados(base){
   vis=vis.map(s=>({s,cl:linhas(s)}));
   if(q)vis=vis.filter(({s,cl})=>[s.regional,s.distrital,s.gerenteNome,tecNome(s.agendamento?.tecnicoId),s.tipo,...(s.temas||[])].concat(cl.flatMap(x=>[x.c.nome,x.c.nomeFaturamento,x.c.cidade,x.c.foco,x.c.codigo])).some(x=>norm(x).includes(q)));
   const uni=new Map();vis.forEach(({s,cl})=>cl.forEach(x=>{const k=norm(x.c.nome);if(!k)return;let u=uni.get(k);
-    if(!u){u={...x,s,n:0,k,tecs:new Map(),temas:new Map(),focos:new Map(),prim:null};uni.set(k,u)}
-    u.n++;u.prim={s,c:x.c};const tn=tecNome(s.agendamento?.tecnicoId);if(tn)u.tecs.set(tn,(u.tecs.get(tn)||0)+1);
+    if(!u){u={...x,s,n:0,k,tecs:new Map(),temas:new Map(),focos:new Map(),prim:null,vis:[]};uni.set(k,u)}
+    u.n++;u.prim={s,c:x.c};u.vis.push({s,c:x.c});const tn=tecNome(s.agendamento?.tecnicoId);if(tn)u.tecs.set(tn,(u.tecs.get(tn)||0)+1);
     (s.temas||[]).forEach(t=>u.temas.set(t,(u.temas.get(t)||0)+1));if(x.c.foco)u.focos.set(x.c.foco,(u.focos.get(x.c.foco)||0)+1)}));
   return{vis,uni:[...uni.values()]};
 }
@@ -5758,19 +5797,19 @@ function concVar(u){if(u.pr&&!S.vendas)return null;if(!S.vendas||!u.prim)return 
   if(!a.achou)return{t:u.pr?'sem compra':'—'};if(!a.n)return{t:'aguardando'};
   if(!a.antesN)return a.depoisN>0?{t:'novo cliente',up:1}:{t:'sem compra'};
   const p=(a.depoisN-a.antesN)/a.antesN*100;return{p,t:(p>=0?'+':'')+p.toLocaleString('pt-BR',{maximumFractionDigits:1})+'%',up:p>0.5,dn:p<-0.5}}
-function concClientes(uni){const comV=!!S.gestor;window.__ccDet={};
+function concClientes(uni){const comV=!!S.gestor;window.__ccDet={};window.__ccVis={};
   const l=[...uni].sort((a,b)=>comV?(b.f||0)-(a.f||0):(b.n-a.n)||(b.s.relatorio?.fim||'').localeCompare(a.s.relatorio?.fim||''));
   const nc=comV?7:5;
   const linhas=l.map(u=>{const v=comV?concVar(u):null,tecs=topDe(u.tecs),temas=topDe(u.temas),focos=topDe(u.focos);
-    window.__ccDet[u.k]=`<tr class="cc-x"><td colspan="${nc}"><div class="cc-xd">
-      <div><span>${tecs.length>1?'Técnicos que realizaram os atendimentos':'Técnico'}</span><b>${tecs.length?tecs.map(t=>esc(t)+(u.tecs.get(t)>1?` <small>(${u.tecs.get(t)} atendimentos)</small>`:'')).join('<br>'):'—'}</b></div>
-      <div><span>Tema principal</span><b>${temas[0]?esc(temas[0]):'—'}</b>${temas.length>1?`<small>Também: ${temas.slice(1,4).map(esc).join(', ')}</small>`:''}</div>
-      <div><span>Área de foco</span><b>${focos.length?focos.map(esc).join(', '):'—'}</b></div>
-      <div><span>Cidade</span><b>${esc(tCase(u.c.cidade)||'—')}</b></div>
-      <div class="cc-xa"><button class="btn small" type="button" data-act="ver" data-id="${u.s.id}">Ver último atendimento</button></div></div></td></tr>`;
+    window.__ccVis[u.k]={nome:tCase(u.c.nome),vis:u.vis};
+    window.__ccDet[u.k]=`<tr class="cc-x"><td colspan="${nc}"><div class="cc-xd2">
+      <table class="cc-xt"><thead><tr><th>Data</th><th>Técnico</th><th>Tema do atendimento</th><th>Área de foco do cliente</th><th>Regional</th></tr></thead><tbody>
+      ${u.vis.map(v=>{const r=v.s.relatorio||{},i=r.inicio||v.s.agendamento?.inicio,f=r.fim;return `<tr><td class="num">${fmtD(i)}${f&&f!==i?' a '+fmtD(f):''}</td><td>${esc(tecNome(v.s.agendamento?.tecnicoId)||'—')}</td><td>${(v.s.temas||[]).length?v.s.temas.map(esc).join('<br>'):'—'}</td><td>${esc(v.c.foco||'—')}</td><td>${esc(v.s.regional||'—')}</td></tr>`}).join('')}
+      </tbody></table>
+      <div class="cc-xa"><button class="btn small" type="button" data-ccvis="${esc(u.k)}">Ver atendimentos (${u.vis.length})</button></div></div></td></tr>`;
     return `<tr class="cc-r" data-ccx="${esc(u.k)}" tabindex="0" aria-expanded="false"><td><span class="cc-car" aria-hidden="true">›</span><b>${esc(tCase(u.c.nome))}</b>${u.pr?' <span class="cc-pr" title="Prospecto">P</span>':''}</td><td>${esc(u.s.regional||'—')}</td>${comV?`<td>${u.pr?'<span class="muted">—</span>':segBadge(u.f)}</td><td class="r num">${u.f?brl(u.f):'—'}</td>`:`<td>${esc(focos[0]||'—')}</td>`}<td class="r num">${u.n}</td><td class="num">${fmtD(u.s.relatorio?.fim)}</td>${comV?`<td class="r num cc-v${v?.up?' up':v?.dn?' dn':''}">${v?(v.up&&v.p!=null?'▲ ':v.dn?'▼ ':'')+esc(v.t):'—'}</td>`:''}</tr>`}).join('');
   return `<div class="tablewrap"><table class="cc-tab"><thead><tr><th>Cliente</th><th>Regional</th>${comV?'<th>Seg.</th><th class="r">Faturamento 12 meses antes</th>':'<th>Área de foco</th>'}<th class="r">Atendimentos no período</th><th>Último atendimento</th>${comV?'<th class="r">Faturamento após o atendimento</th>':''}</tr></thead><tbody>${linhas}</tbody></table></div>
-  <p class="cc-dica">Clique no cliente para ver os técnicos e o tema principal.${comV?' Faturamento após o atendimento: mesmo número de meses antes e depois do primeiro atendimento no período.':''}</p>`;
+  <p class="cc-dica">Clique no cliente para ver cada atendimento: data, técnico, tema e área de foco.${comV?' Faturamento após o atendimento: mesmo número de meses antes e depois do primeiro atendimento no período.':''}</p>`;
 }
 document.addEventListener('click',e=>{const th=e.target.closest?.('table.cc-tab thead th');if(th){document.querySelectorAll('table.cc-tab tr.cc-x').forEach(r=>r.remove());document.querySelectorAll('table.cc-tab tr.cc-r[aria-expanded=true]').forEach(r=>r.setAttribute('aria-expanded','false'))}},true);
 function ccToggle(tr){const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('cc-x')){nx.remove();tr.setAttribute('aria-expanded','false');return}
@@ -5784,8 +5823,9 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   const dias=vis.reduce((t,v)=>t+rvDiasAt(v.s),0),pr=uni.filter(u=>u.pr).length;
   const fat=uni.reduce((t,u)=>t+(u.f||0),0),notas=vis.map(v=>v.s.relatorio?.notaOrg).filter(n=>n!=null&&n!=='');
   const nota=notas.length?(notas.reduce((t,n)=>t+(+n),0)/notas.length).toLocaleString('pt-BR',{maximumFractionDigits:1}):'—';
-  const grupos=[];visM.forEach(v=>{const k=(v.s.relatorio?.fim||'').slice(0,7);let g=grupos[grupos.length-1];if(!g||g.k!==k){g={k,l:[]};grupos.push(g)}g.l.push(v)});
-  const rotMes=k=>{const[a,m]=k.split('-');return m?`${CMES[+m-1][0].toUpperCase()+CMES[+m-1].slice(1)} de ${a}`:'Sem data'};
+  const semDe=d=>{if(!d)return'';const x=new Date(d+'T12:00');x.setDate(x.getDate()-((x.getDay()+6)%7));return x.toISOString().slice(0,10)};
+  const grupos=[];visM.forEach(v=>{const k=semDe(v.s.relatorio?.fim||'');let g=grupos[grupos.length-1];if(!g||g.k!==k){g={k,l:[]};grupos.push(g)}g.l.push(v)});
+  const rotMes=k=>{if(!k)return'Sem data';const a=new Date(k+'T12:00'),b=new Date(k+'T12:00');b.setDate(b.getDate()+6);const m1=CMES[a.getMonth()],m2=CMES[b.getMonth()];return a.getMonth()===b.getMonth()?`Semana de ${a.getDate()} a ${b.getDate()} de ${m2} de ${b.getFullYear()}`:`Semana de ${a.getDate()} de ${m1} a ${b.getDate()} de ${m2} de ${b.getFullYear()}`};
   const rs=S.gestor?[]:minhasRegionais(),mostraReg=S.area!=='tec'&&(S.gestor||(S.f.rtodas&&rs.length>1));
   const fReg=mostraReg?cb('cbCRegs',{kind:'rregs',value:(S.gestor?S.f.creg:S.f.rreg)||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{if(S.gestor)S.f.creg=v;else S.f.rreg=v;S.f.cmax=20;render()}}):'';
   const fTec=S.tec.length&&S.area!=='tec'?cb('cbCTec',{kind:'tec',value:S.f.ctec?tecNome(S.f.ctec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.ctec=(S.tec.find(t=>t.nome===v)||{}).id||'';S.f.cmax=20;render()}}):'';
@@ -5808,7 +5848,7 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   </div>
   ${comV?concBarra(uni):concFoco(vis)}
   <div class="cc-vh"><h3>${vista==='at'?'Atendimentos':'Clientes atendidos'}</h3>
-   <div class="seg" role="group" aria-label="Ver lista por">${[['at','Por atendimento'],['cli','Por cliente']].map(([k,lb])=>`<button type="button" data-cvista="${k}" aria-pressed="${vista===k}">${lb}</button>`).join('')}</div></div>
+   <div class="seg" role="group" aria-label="Ver lista por">${[['at','Por semana'],['cli','Por cliente']].map(([k,lb])=>`<button type="button" data-cvista="${k}" aria-pressed="${vista===k}">${lb}</button>`).join('')}</div></div>
   ${vista==='cli'?concClientes(uni):grupos.map(g=>`<section class="cc-mes"><h4>${rotMes(g.k)}<span>${g.l.length} atendimento${g.l.length===1?'':'s'}</span></h4><div class="cc-list">${g.l.map(concCard).join('')}</div></section>`).join('')+(vis.length>max?`<div class="cc-mais-w"><button class="btn" type="button" data-cmais>Ver mais atendimentos</button><span class="muted">mostrando ${max} de ${vis.length}</span></div>`:'')}`}`;
 }
 document.addEventListener('click',e=>{if(e.target.closest?.('[data-cclimpar]')){Object.assign(S.f,{cq:'',ctema:'',ctec:'',cmax:20});if(S.gestor)S.f.creg='';else S.f.rreg='';render()}});
@@ -5821,8 +5861,8 @@ function geoPos(rg){if(!_geo||_geo.erro)return null;const nm=String(rg||'').trim
   for(let n=w.length;n>0;n--){const k=w.slice(0,n).join(' ');if(cs[k])return{p:cs[k],ap:n<w.length}}
   return _geo.cen[uf]?{p:_geo.cen[uf],ap:1}:null}
 function resMapa(regs,dist,E,k){
-  const ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(f&&(!ult[s.regional]||f>ult[s.regional]))ult[s.regional]=f});
-  const h=hoje(),L=regs.map(n=>{const d=ult[n]?difDias(ult[n],h):null;return{n,d,st:d==null?'nun':d<=360?'ok':'ant'}});
+  const ult={},ultS={},n360={},h=hoje();S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!f)return;if(!ult[s.regional]||f>ult[s.regional]){ult[s.regional]=f;ultS[s.regional]=s}if(difDias(f,h)<=360)n360[s.regional]=(n360[s.regional]||0)+1});
+  const L=regs.map(n=>{const d=ult[n]?difDias(ult[n],h):null;return{n,d,st:d==null?'nun':d<=360?'ok':'ant',u:ult[n]||'',t:ultS[n]?tecNome(ultS[n].agendamento?.tecnicoId):'',q:n360[n]||0}});
   const cnt=s=>L.filter(x=>x.st===s).length,COR={ok:'#295097',ant:'#bf9a2f',nun:'#9aa6b8'},ROT={ok:'Atendidas nos últimos 360 dias',ant:'Atendidas há mais de 360 dias',nun:'Nunca atendidas pela Central'};
   const R=E?.per?.[k];const pEmp=R&&R.rt?R.ra/R.rt*100:null,pD=L.length?cnt('ok')/L.length*100:null;
   let mapa='';
@@ -5834,7 +5874,7 @@ function resMapa(regs,dist,E,k){
     const pad=Math.max(60,Math.max(x1-x0,y1-y0)*.25);let vx=x0-pad,vy=y0-pad,vw=(x1-x0)+2*pad,vh=(y1-y0)+2*pad;const mn=260;if(vw<mn){vx-=(mn-vw)/2;vw=mn}if(vh<mn*.75){vy-=(mn*.75-vh)/2;vh=mn*.75}
     const r=Math.max(3.2,vw/90);
     mapa=`<svg class="rm-svg" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais do distrito por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
-     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
+     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(p.n)}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
   const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(x.n)}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
   return `<section class="panel rm"><div class="rm-h"><div><h3>Carteira de regionais atendidas</h3><p class="muted">Último atendimento realizado em cada regional do distrito, até hoje.</p></div>
     <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos 360 dias${pD!=null?` (${rvP(pD)})`:''}</span>${pEmp!=null?`<span class="res-cmp">Na empresa, no período: ${rvP(pEmp)} das regionais tiveram atendimento</span>`:''}</div></div>
@@ -5844,6 +5884,53 @@ function resMapa(regs,dist,E,k){
 
 /* ---------- indicadores: por técnico ---------- */
 
+
+/* ===== Melhorias V.10 (29/12) ===== */
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ccvis]');if(!b)return;e.stopPropagation();const d=(window.__ccVis||{})[b.dataset.ccvis];if(!d)return;
+  const v=d.vis.slice().sort((a,b)=>(b.s.relatorio?.fim||'').localeCompare(a.s.relatorio?.fim||''));
+  sheet(`<div class="shead"><h2>Atendimentos de ${esc(d.nome)}</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
+   <p class="muted">${v.length} atendimento${v.length===1?'':'s'} no período escolhido. Abra um deles para ver o relatório completo.</p>
+   <div class="cc-vl">${v.map(x=>{const s=x.s,r=s.relatorio||{},i=r.inicio||s.agendamento?.inicio,f=r.fim,cl=rvCli(s);return `<article class="cc-vi">
+     <div class="cc-vih"><b>${fmtD(i)}${f&&f!==i?' a '+fmtD(f):''}</b><span>${esc(s.regional||'—')}</span></div>
+     <dl><dt>Técnico</dt><dd>${esc(tecNome(s.agendamento?.tecnicoId)||'—')}</dd><dt>Tipo</dt><dd>${esc(s.tipo||'—')}</dd><dt>Tema</dt><dd>${(s.temas||[]).map(esc).join(', ')||'—'}</dd><dt>Área de foco do cliente</dt><dd>${esc(x.c.foco||'—')}</dd><dt>Clientes no atendimento</dt><dd>${cl.length}</dd></dl>
+     <button class="btn small" type="button" data-act="ver" data-id="${s.id}">Abrir relatório</button></article>`}).join('')}</div>`)},true);
+
+/* Carteira de clientes atendidos + análise por produto */
+function resExtras(D,d,e,R){
+  const pc=(a,b)=>b?Math.round(a/b*100):null,sb='<p class="muted">Aparece quando a base de vendas for carregada.</p>';
+  let cart='';
+  if(D.temCarteira&&d.ctA!=null){
+    const sg=x=>pc(d['cv'+x]||0,d['ct'+x]||0),sgE=x=>e?pc(e['cv'+x]||0,e['ct'+x]||0):null;
+    const barra=['A','B','C'].map(x=>`<div class="cs-l"><span class="seg${x} cs-b">${x}</span><span class="cs-t"><i style="width:${sg(x)||0}%;background:${({A:'#17305C',B:'#295097',C:'#5bbde8'})[x]}"></i></span><b class="num">${sg(x)==null?'—':sg(x)+'%'}</b><small>${d['cv'+x]||0} de ${d['ct'+x]||0}${sgE(x)!=null?` · empresa ${sgE(x)}%`:''}</small></div>`).join('');
+    const a12=d.a12||0,a12p=pc(a12,d.ctA||0),a12E=e?pc(e.a12||0,e.ctA||0):null;
+    const rec=pc(d.u2||0,d.u1||0),recE=e?pc(e.u2||0,e.u1||0):null;
+    const cr=pc(d.cr||0,d.cn||0),cq=pc(d.cq||0,d.cn||0);
+    cart=`<h3 class="rv-sec">Carteira de clientes atendidos<span>${R.rot}</span></h3>
+    <div class="cs-g">
+      <section class="panel rv-p"><div class="rv-ph"><h4>Atendidos por segmento</h4><span>clientes ativos da carteira com atendimento no período</span></div>${barra}</section>
+      <div class="cs-k">
+      ${resKpi('Clientes A sem atendimento há mais de 12 meses',a12,`${a12p==null?'—':a12p+'%'} dos ${d.ctA||0} clientes A da carteira`,a12E!=null&&a12p!=null?`<p class="res-cmp">Média da empresa: <b>${a12E}%</b>${a12p===a12E?'':a12p<a12E?' · <b class="up">▲ melhor</b>':' · <b class="dn">▼ pior</b>'}</p>`:'','#17305C')}
+      ${resKpi('Recorrência',rec==null?'—':rec+'%',d.u1?`${d.u2||0} de ${d.u1} clientes tiveram 2 ou mais atendimentos no período`:'Nenhum cliente atendido no período.',rec!=null&&recE!=null?resCmp(rec,recE,v=>v+'%'):'','#295097')}
+      ${resKpi('Crescimento e queda',!D.temBase?'—':d.cn?`<span class="cs-up">▲ ${d.cr||0}</span> <span class="cs-dn">▼ ${d.cq||0}</span>`:'—',!D.temBase?'Aparece quando a base de vendas for carregada.':d.cn?`de ${d.cn} cliente${d.cn===1?'':'s'} com meses para comparar: ${cr}% compraram mais e ${cq}% compraram menos depois do atendimento`:'Ainda sem meses de compra após os atendimentos do período.','',"#bf9a2f")}
+      </div></div>`}
+  let prod='';
+  if(D.temBase){const pd=d.pd||{},pe=e?.pd||{},ks=Object.keys(pd).sort((a,b)=>(PRODS.indexOf(a)+1||99)-(PRODS.indexOf(b)+1||99));
+    const vr=a=>a&&a[3]>0?Math.round((a[4]-a[3])/a[3]*100):null;
+    const rows=ks.map(k=>{const a=pd[k],v=vr(a),ve=vr(pe[k]);return `<tr style="cursor:default"><td class="pp-n">${esc(nomeLinha(k))}</td><td class="num">${a[0]}</td><td class="num">${a[1]}</td><td class="num">${a[2]?`<b>${a[2]}</b>`:'0'}</td><td class="num">${v==null?(a[4]>0?'<span class="cs-up">novo</span>':'—'):`<span class="${v>=0?'cs-up':'cs-dn'}">${rvSig(v)}</span>`}</td><td class="num muted">${ve==null?'—':rvSig(ve)}</td></tr>`}).join('');
+    prod=`<h3 class="rv-sec">Análise por produto<span>${R.rot}</span></h3><section class="panel"><p class="muted pp-d">Clientes atendidos no período, comparando o mesmo número de meses antes e depois do atendimento.</p>
+     ${ks.length?`<div class="tablewrap res-tw"><table class="it pp-t"><thead><tr><th>Produto</th><th>Clientes que compravam antes</th><th>Clientes que compraram depois</th><th>Começaram a comprar após o atendimento</th><th>Faturamento após o atendimento</th><th>Média da empresa</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="muted">Ainda sem compras para comparar nos atendimentos do período.</p>'}</section>`}
+  return cart+prod}
+/* tooltip do mapa */
+let _rmTip=null;
+function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}
+  const d=c.dataset,ST={ok:'Atendida nos últimos 360 dias',ant:'Atendida há mais de 360 dias',nun:'Nunca atendida pela Central'};
+  _rmTip.innerHTML=`<b>${esc(d.n)}</b><span class="rm-ts rm-${d.st}">${ST[d.st]||''}</span>${d.u?`<span>Último atendimento: <b>${fmtD(d.u)}</b> (há ${d.d} dias)</span>`:''}${d.t?`<span>Técnico: ${esc(d.t)}</span>`:''}<span>Atendimentos nos últimos 360 dias: <b>${d.q||0}</b></span>${d.ap?'<small>Posição aproximada no mapa</small>':''}`;
+  const r=c.getBoundingClientRect();_rmTip.style.display='flex';const w=_rmTip.offsetWidth,h=_rmTip.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-10;if(y<8)y=r.bottom+10;x=Math.max(8,Math.min(innerWidth-w-8,x));_rmTip.style.left=x+'px';_rmTip.style.top=y+'px'}
+const rmEsconde=()=>{if(_rmTip)_rmTip.style.display='none'};
+document.addEventListener('mouseover',e=>{const c=e.target.closest?.('circle.rm-pt');if(c)rmTip(c);else if(!e.target.closest?.('.rm-tip'))rmEsconde()});
+document.addEventListener('focusin',e=>{const c=e.target.closest?.('circle.rm-pt');if(c)rmTip(c)});
+document.addEventListener('focusout',e=>{if(e.target.closest?.('circle.rm-pt'))rmEsconde()});
+addEventListener('scroll',rmEsconde,{passive:true});
 /* layout amplo: formulários ficam mais estreitos */
 const _renderAmplo=render;render=function(){const r=_renderAmplo.apply(this,arguments);try{const f=S.tab==='nova'||!!document.querySelector('#app form#frel, #app .relform, #app form#fperfil');document.body.dataset.tela=f?'form':'painel'}catch(_){}return r};
 

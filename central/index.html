@@ -1350,6 +1350,7 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 /* 29/12: todas as tabelas centralizadas + botão Exportar para Excel */
 @media (min-width:761px){#app table th,#app table td,#sheetRoot table th,#sheetRoot table td,.res-plac td.res-rn,.pp-t td.pp-n{text-align:center!important}}
 .tx-bar{display:flex;justify-content:flex-end;margin:6px 0 6px}.tx-btn{font-size:.8rem}
+.res-plac tr.res-sel td{background:#e8eef9!important;font-weight:700}
 </style>
 </head>
 <body>
@@ -4587,6 +4588,7 @@ cbOptions=(base=>c=>{
   if(c.kind==='cid'){if(!c.uf||!S.cidades)return S.cidades||[];S._cidUF=S._cidUF&&S._cidUF.src===S.cidades?S._cidUF:{src:S.cidades};
     return S._cidUF[c.uf]||(S._cidUF[c.uf]=S.cidades.filter(o=>o.v.endsWith('/'+c.uf)).map(o=>{const n=o.v.slice(0,-3);return{v:o.v,l:n,s:'',q:norm(n)}}))}
   if(c.kind==='uf')return UFS.map(([u,n])=>({v:u,l:u,s:n,q:norm(u+' '+n)}));
+  if(c.kind==='lista')return (c.lista||[]).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
   if(c.kind==='rregs')return (S.gestor?sortN(S.reg).map(r=>r.nome):minhasRegionais()).map(n=>({v:n,l:n,s:regInfo(n)?.representante||''}));
   if(c.kind==='tema')return [...TEMAS_LEITE.flatMap(x=>x.radio?x.radio.filter(r=>r!=='Ambos').map(r=>'Genética - '+r):x.chk?x.chk.map(o=>'Softwares - '+o):[x.v]).map(v=>({v,l:v,s:'Leite'})),...TEMAS_CORTE.map(x=>({v:x.v,l:x.v,s:'Corte'}))];
   if(c.kind==='aero')return AEROPORTOS;
@@ -5583,7 +5585,7 @@ function resCel(v,m,fmt,lbl){if(v==null)return `<td data-l="${lbl}" class="r"><s
   return `<td data-l="${lbl}" class="r num res-c ${c}"><span>${c?`<i aria-hidden="true">${c==='up'?'▲':'▼'}</i>`:''}${fmt(v)}</span></td>`}
 function resDistTela(){
   const ds=resDistritos();if(!ds.length)return `<section class="panel ag-vazio"><h3>Distrito não encontrado</h3><p class="muted">Seu e-mail não está ligado a nenhum distrito no cadastro de estrutura. Fale com a gestão.</p></section>`;
-  if(!S.f.rdist||!ds.includes(S.f.rdist))S.f.rdist=ds[0];const dist=S.f.rdist;
+  if(!S.f.rdist||!ds.includes(S.f.rdist))S.f.rdist=ds[0];const dist=S.f.rdist;if(S._rdDist!==dist){S._rdDist=dist;S.f.rdreg=''}
   if(S.res?.[dist]===undefined||S.resEmp===undefined){resCarregar(dist);return `<section class="panel ag-vazio"><h3>Carregando os resultados…</h3></section>`}
   const D=S.res[dist],E=S.resEmp;
   const sel=ds.length>1?(ds.length>6?cb('cbRDist',{kind:'dist',value:dist,placeholder:'Distrito · procurar…',onPick:v=>{S.f.rdist=v;render()}}):`<div class="seg" role="group" aria-label="Distrito">${ds.map(d=>`<button type="button" data-rdist="${esc(d)}" aria-pressed="${d===dist}">${esc(d)}</button>`).join('')}</div>`):'';
@@ -5592,9 +5594,13 @@ function resDistTela(){
   S.f.resp=S.f.resp||'tri';if(!Object.keys(D.per).some(k=>k.startsWith(S.f.resp+':')))S.f.resp='tri';
   const ksx=Object.keys(D.per).filter(k=>k.startsWith(S.f.resp+':')).sort().reverse();
   S.f.resi=Math.min(S.f.resi||0,Math.max(0,ksx.length-1));const k=ksx[S.f.resi],R=iRange(S.f.resp,k.split(':')[1]);
-  const P=D.per[k],d=P.d||{},e=(E?.per||{})[k]||null,regs=Object.entries(P.r||{});
+  const P=D.per[k],e=(E?.per||{})[k]||null,regs=Object.entries(P.r||{});
+  const regsDist=[...new Set([...(S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais().filter(n=>!regInfo(n)||regInfo(n).distrital===dist||!regInfo(n).distrital)),...Object.keys(P.r||{})])].sort((a,b)=>a.localeCompare(b,'pt-BR'));
+  if(S.f.rdreg&&!regsDist.includes(S.f.rdreg))S.f.rdreg='';const rsel=S.f.rdreg||'';
+  let d=P.d||{};if(rsel){d={...((P.r||{})[rsel]||{})};const RR=S.resR?.[rsel];if(RR===undefined){resRegCarregar(rsel)}else{const pd=RR?.per?.[k]?.d?.pd;if(pd)d.pd=pd;else d._semPd=1}}
+  const selReg=regsDist.length>1?cb('cbRDReg',{kind:'lista',lista:regsDist,value:rsel,allLabel:`Todas as regionais (${regsDist.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rdreg=v;render()}}):'';
   const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
-    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${btnAt}</div>`;
+    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${selReg}${btnAt}</div>`;
   const sb='Aparece quando a base de vendas for carregada.';
   const vD=resV(d),cD=resConv(d),aD=resAmp(d),kD=resCart(d),nD=resNota(d);
   const cards=`<div class="kpis res-kpis">
@@ -5609,9 +5615,9 @@ function resDistTela(){
   const h=hoje(),ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!ult[s.regional]||f>ult[s.regional])ult[s.regional]=f});
   const minhas=S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais();
   const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
-  const tab=`<section class="panel"><div class="tablewrap res-tw"><table class="it res-plac"><thead><tr><th>Regional</th><th class="r">Atendimentos</th><th class="r">Dias de técnico</th><th class="r">Carteira atendida</th><th class="r">Faturamento após o atendimento</th><th class="r">Conversão de prospectos</th><th class="r">Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr><td class="res-rn"><b>${esc(n)}</b></td><td data-l="Atendimentos" class="r num">${o.at||0}</td><td data-l="Dias de técnico" class="r num">${o.dias||0}</td>${resCel(D.temCarteira?resCart(o):null,resCart(e),rvP,'Carteira atendida')}${resCel(D.temBase?resV(o):null,resV(e),rvSig,'Faturamento após o atendimento')}${resCel(D.temBase?resConv(o):null,resConv(e),rvP,'Conversão de prospectos')}${resCel(resNota(o),resNota(e),rvN,'Organização da agenda')}</tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div>
+  const tab=`<section class="panel"><div class="tablewrap res-tw"><table class="it res-plac"><thead><tr><th>Regional</th><th class="r">Atendimentos</th><th class="r">Dias de técnico</th><th class="r">Carteira atendida</th><th class="r">Faturamento após o atendimento</th><th class="r">Conversão de prospectos</th><th class="r">Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr${n===rsel?' class="res-sel"':''}><td class="res-rn"><b>${esc(n)}</b></td><td data-l="Atendimentos" class="r num">${o.at||0}</td><td data-l="Dias de técnico" class="r num">${o.dias||0}</td>${resCel(D.temCarteira?resCart(o):null,resCart(e),rvP,'Carteira atendida')}${resCel(D.temBase?resV(o):null,resV(e),rvSig,'Faturamento após o atendimento')}${resCel(D.temBase?resConv(o):null,resConv(e),rvP,'Conversão de prospectos')}${resCel(resNota(o),resNota(e),rvN,'Organização da agenda')}</tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div>
    <p class="res-leg"><span class="up">▲ verde</span>: acima da média da empresa. <span class="dn">▼ vermelho</span>: abaixo da média.</p></section>`;
-  return `${fil}<p class="res-nota">Resultados das regionais do distrito <b>${esc(dist)}</b>, comparados com a média de toda a empresa. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}.</p>
+  return `${fil}<p class="res-nota">${rsel?`Resultados da regional <b>${esc(rsel)}</b> (distrito ${esc(dist)})`:`Resultados das regionais do distrito <b>${esc(dist)}</b>`}, comparados com a média de toda a empresa. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}.</p>
    <h3 class="rv-sec">Resumo do ${({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.resp]}<span>${R.rot}</span></h3>${cards}
    ${resMapa(minhas,dist,E,k)}
    <div class="rv-g2">${rvPanel('Faturamento após o atendimento, por regional','mesmo número de meses antes e depois',D.temBase?hbarsH(vRows,{fmt:rvSig,div:vRows.some(r=>r[1]<0)}):rvSemBase())}${rvPanel('Carteira atendida por regional','clientes ativos com atendimento no período',D.temCarteira?hbarsH(cRows,{max:100}):rvSemBase('Aparece quando a base de vendas tiver a coluna Regional.'))}</div>
@@ -5919,7 +5925,8 @@ function resExtras(D,d,e,R){
       ${resKpi('Crescimento e queda',!D.temBase?'—':d.cn?`<span class="cs-up">▲ ${d.cr||0}</span> <span class="cs-dn">▼ ${d.cq||0}</span>`:'—',!D.temBase?'Aparece quando a base de vendas for carregada.':d.cn?`de ${d.cn} cliente${d.cn===1?'':'s'} com meses para comparar: ${cr}% compraram mais e ${cq}% compraram menos depois do atendimento`:'Ainda sem meses de compra após os atendimentos do período.','',"#bf9a2f")}
       </div></div>`}
   let prod='';
-  if(D.temBase){const pd=d.pd||{},pe=e?.pd||{},ks=Object.keys(pd).sort((a,b)=>(PRODS.indexOf(a)+1||99)-(PRODS.indexOf(b)+1||99));
+  if(D.temBase&&d._semPd){prod=`<h3 class="rv-sec">Análise por produto<span>${R.rot}</span></h3><section class="panel"><p class="muted">A análise por produto desta regional não está disponível no momento. Escolha “Todas as regionais” para ver a do distrito.</p></section>`}
+  else if(D.temBase){const pd=d.pd||{},pe=e?.pd||{},ks=Object.keys(pd).sort((a,b)=>(PRODS.indexOf(a)+1||99)-(PRODS.indexOf(b)+1||99));
     const vr=a=>a&&a[3]>0?Math.round((a[4]-a[3])/a[3]*100):null;
     const rows=ks.map(k=>{const a=pd[k],v=vr(a),ve=vr(pe[k]);return `<tr style="cursor:default"><td class="pp-n">${esc(nomeLinha(k))}</td><td class="num">${a[0]}</td><td class="num">${a[1]}</td><td class="num">${a[2]?`<b>${a[2]}</b>`:'0'}</td><td class="num">${v==null?(a[4]>0?'<span class="cs-up">novo</span>':'—'):`<span class="${v>=0?'cs-up':'cs-dn'}">${rvSig(v)}</span>`}</td><td class="num muted">${ve==null?'—':rvSig(ve)}</td></tr>`}).join('');
     prod=`<h3 class="rv-sec">Análise por produto<span>${R.rot}</span></h3><section class="panel"><p class="muted pp-d">Clientes atendidos no período, comparando o mesmo número de meses antes e depois do atendimento.</p>

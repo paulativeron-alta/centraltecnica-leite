@@ -3656,7 +3656,7 @@ function gsolInd(o){
     ${card('Técnico de preferência atendido',K.tTp,'%',`${K.tpOk} de ${K.tp.length} agendamentos`,`≥ ${C.metaTecPref}%`,K.tTp>=C.metaTecPref,cmp('tTp',1))}
     ${card('Dentro do prazo da urgência',K.tUrg,'%',`${K.urgOk} de ${K.urg.length} · Alta 1 mês, Média trimestre, Baixa semestre`,`≥ ${C.metaUrg}%`,K.tUrg>=C.metaUrg,cmp('tUrg',1))}
     ${card('Reagendamentos',K.tReag,'%',`${K.reag.length} de ${K.ag.length} agendadas`,`≤ ${C.metaReag}%`,K.tReag!=null&&K.tReag<=C.metaReag,cmp('tReag',1,'menor'))}
-    ${card('Canceladas',K.tCanc,'%',`${K.canc.length} de ${K.rec.length} recebidas`,`≤ ${C.metaCanc}%`,K.tCanc!=null&&K.tCanc<=C.metaCanc,cmp('tCanc',1,'menor'))}
+    ${card('Canceladas',K.tCanc,'%',`${K.canc.length} de ${K.rec.length} solicitadas`,`≤ ${C.metaCanc}%`,K.tCanc!=null&&K.tCanc<=C.metaCanc,cmp('tCanc',1,'menor'))}
     ${card('Relatórios em até '+C.prazoRel+' dias',K.tRel,'%',`${K.relNoPrazo} de ${K.realiz.length} atendimentos realizados · ${K.relAtras.length} em atraso`,`≥ ${C.metaRel}%`,K.tRel>=C.metaRel,cmp('tRel',1))}
   </div>`;
   /* barras horizontais */
@@ -3672,7 +3672,7 @@ function gsolInd(o){
     const linhas=[...g.entries()].map(([k,l])=>{const q=kpisSol(l,r);return{k,n:l.length,ag:q.tAg,nag:q.ag.length,reag:q.tReag,nreag:q.reag.length,sol:q.tSol,nsol:q.solOk,dsol:q.sol.length}}).sort((a,b)=>b.n-a.n);
     const pc=v=>v==null?'—':v+'%';
     const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="num">${x.n}</td><td class="num">${pc(x.ag)}<small>${x.nag}</small></td><td class="num${x.reag!=null&&x.reag>C.metaReag?' it-x':''}">${pc(x.reag)}<small>${x.nreag}</small></td><td class="num${x.sol!=null&&x.sol<C.metaUrg?' it-x':''}">${pc(x.sol)}<small>${x.dsol?x.nsol+' de '+x.dsol:''}</small></td></tr>`;
-    const cab=`<thead><tr><th>${rot}</th><th>${o.rep?'Solicitadas':'Recebidas'}</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
+    const cab=`<thead><tr><th>${rot}</th><th>Solicitadas</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
     if(!linhas.length)return '<p class="mini-empty">Nada no período.</p>';
     const tabela=linhas.length>10?`<div class="tablewrap"><table class="it it-lim">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div><div class="it-mais"><button type="button" class="btn small" data-itall="${linhas.length-10}">Ver as outras ${linhas.length-10}</button></div>`:`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`;
     const kd='itd-'+normKey(rot),ab=!!(S._itDet||{})[kd],top=linhas.slice(0,10);

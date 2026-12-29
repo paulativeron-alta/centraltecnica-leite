@@ -1410,6 +1410,30 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .lb-r{padding:0 4px 12px 52px;display:grid;gap:6px}.lb-r li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;font-size:.85rem;padding:6px 10px;border-radius:8px;background:var(--sunk)}
 @media (max-width:760px){.lb-t summary{grid-template-columns:auto minmax(0,1fr);row-gap:6px}.lb-q,.lb-s{grid-column:2}.lb-v{display:none}.lb-r{padding-left:4px}.lb-r li{grid-template-columns:1fr}.lb-h{flex-direction:column}}
 .lb-h .chip{background:var(--soft);color:var(--alta);border:1px solid #c9d6ee;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:600}
+.eq-top{display:flex;justify-content:space-between;gap:12px;align-items:flex-start}.eq-top h3{margin:0 0 4px}.eq-top p{margin:0;font-size:.84rem}
+.eq-hoje{display:flex;flex-wrap:wrap;align-items:center;gap:8px 14px;margin:14px 0 0;padding:10px 14px;border-radius:12px;background:var(--soft);font-size:.86rem;color:var(--alta)}
+.eq-hc{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}.eq-hc i,.eq-lb i{width:12px;height:12px;border-radius:4px;display:inline-block;box-shadow:inset 0 0 0 1px rgb(23 48 92 / .25)}
+.eq-leg{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 10px;align-items:center}
+.eq-lb{display:inline-flex;align-items:center;gap:6px;border:1px solid var(--line);background:var(--surface);border-radius:999px;padding:5px 11px;font:inherit;font-size:.8rem;cursor:pointer;color:var(--ink)}
+.eq-lb:hover{border-color:var(--alta)}.eq-lb[aria-pressed="true"]{border-color:var(--alta);background:var(--soft);font-weight:700}
+.eq-w{overflow-x:auto;border:1px solid var(--line);border-radius:14px;background:var(--surface)}
+.eq-g{min-width:980px}
+.eq-r{display:grid;grid-template-columns:230px repeat(var(--nd),minmax(26px,1fr));align-items:center;position:relative;border-top:1px solid var(--line);min-height:44px}
+.eq-h{border-top:0;background:var(--sunk);min-height:46px;position:sticky;top:0;z-index:3}
+.eq-n{grid-column:1;grid-row:1;display:flex;align-items:center;gap:10px;padding:6px 12px;position:sticky;left:0;background:inherit;z-index:2;height:100%;border-right:1px solid var(--line)}
+.eq-r:not(.eq-h) .eq-n{background:var(--surface)}
+.eq-av{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--alta);font-weight:700;font-size:.75rem;flex:none}
+.eq-nm{display:grid;min-width:0;line-height:1.25}.eq-nm b{font-size:.86rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.eq-nm small{font-size:.72rem;color:var(--muted)}
+.eq-d{grid-row:1;display:grid;justify-items:center;font-size:.78rem;line-height:1.1;color:var(--ink);padding:6px 0}.eq-d small{color:var(--muted);font-size:.66rem}
+.eq-d.fds,.eq-c.fds{background:repeating-linear-gradient(135deg,transparent 0 5px,rgb(23 48 92 / .05) 5px 7px)}
+.eq-d.fer,.eq-c.fer{background:rgb(161 39 31 / .05)}
+.eq-d.hj b{background:var(--alta);color:#fff;border-radius:999px;padding:1px 6px}
+.eq-c{grid-row:1;align-self:stretch;border-left:1px solid rgb(23 48 92 / .05)}.eq-c.hj{box-shadow:inset 2px 0 0 var(--alta),inset -2px 0 0 var(--alta);background:rgb(41 80 151 / .06)}
+.eq-c.ed{cursor:pointer}.eq-c.ed:hover{background:rgb(41 80 151 / .12)}.eq-c:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+.eq-b{grid-row:1;align-self:center;z-index:1;pointer-events:none;height:26px;margin:0 2px;border-radius:7px;background:var(--bg);color:var(--fg);display:flex;align-items:center;gap:4px;padding:0 6px;font-size:.74rem;font-weight:600;overflow:hidden;white-space:nowrap;box-shadow:0 1px 0 rgb(0 0 0 / .06)}
+.eq-i{font-size:.72rem;flex:none}.eq-t{overflow:hidden;text-overflow:ellipsis}.eq-dim{opacity:.18}
+@media (max-width:760px){.eq-top{flex-direction:column}.eq-r{grid-template-columns:150px repeat(var(--nd),30px)}.eq-g{min-width:0;width:max-content}.eq-nm small{display:none}}
+@media print{.eq-w{overflow:visible}}
 </style>
 </head>
 <body>
@@ -6148,6 +6172,32 @@ function gsolLemb(){
      ${P.rel.length?`<div class="lb-tb"><span class="muted">${P.rel.length} ${P.rel.length===1?'técnico':'técnicos'} · ${nRel} ${nRel===1?'relatório':'relatórios'}. Clique no técnico para ver cada relatório.</span><button class="btn small" type="button" onclick="__lembExp()">⬇ Exportar para Excel</button></div>`:''}${rel}</section>
    </div>`;
 }
+
+/* ===== Agenda · Visão da equipe: linha do tempo (29/12) ===== */
+const EQ_COR={atendimento:['#17305C','#fff'],deslocamento:['#bf9a2f','#fff'],treinamento:['#295097','#fff'],evento:['#5bbde8','#0c2340'],reuniao:['#9fb3da','#0c2340'],homeoffice:['#dbe4f3','#17305C'],ferias:['#f1e3b5','#6b5208'],feriado:['#f6d3ce','#8f1f17'],livre:['#e2eedb','#355e1c'],particular:['#e7e9ee','#4b5566'],outros:['#e7e9ee','#4b5566'],aniversario:['#fff1c2','#6b5208']};
+const EQ_ORD=['atendimento','deslocamento','treinamento','evento','reuniao','homeoffice','ferias','feriado','livre','particular','outros'];
+function agEquipe(){
+  const a=S.ag.ano,m=S.ag.mes,nd=new Date(a,m,0).getDate(),h=hoje(),f=S.ag.eqf||'';
+  const dias=[...Array(nd)].map((_,i)=>isoDe(a,m,i+1)),tecs=sortN(S.tec);
+  const ferM=agFeriados(a)||{};
+  const rot=(c,it)=>{if(c==='atendimento'){const x=it.find(y=>y.cat==='atendimento');return x?String(x.txt).replace(/^Visita · Regional /,'Visita · '):'Atendimento'}if(c==='feriado'){const x=it.find(y=>y.cat==='feriado');return x?x.txt:'Feriado'}return AG_CAT[c][0]};
+  const tit=(d,it)=>fmtD(d)+' · '+DSEM[new Date(d+'T12:00').getDay()]+(it.length?'\n'+it.map(x=>AG_CAT[x.cat][0]+': '+x.txt).join('\n'):'\nsem registro');
+  const cont={};let linhas='';
+  tecs.forEach(t=>{const pode=agPodeEditar(t.id);const P=dias.map(d=>{const it=agItens(t.id,d),c=agPrincipal(t.id,d);return{d,it,c,l:c?rot(c,it):''}});
+    const blocos=[];P.forEach((x,i)=>{if(!x.c)return;const b=blocos[blocos.length-1];const ponte=b&&P.slice(b.fim+1,i).every(y=>!y.c&&fimSemana(y.d));if(b&&(b.fim===i-1||ponte)&&b.c===x.c&&b.l===x.l)b.fim=i;else blocos.push({c:x.c,l:x.l,ini:i,fim:i})});
+    const nAt=P.filter(x=>x.c==='atendimento').length;
+    if(P.some(x=>x.d===h&&x.c)){const c=P.find(x=>x.d===h).c;(cont[c]=cont[c]||[]).push(t.nome)}
+    linhas+=`<div class="eq-r" style="--nd:${nd}"><div class="eq-n"><span class="eq-av">${esc(iniciais(t.nome))}</span><span class="eq-nm"><b>${esc(t.nome)}</b><small>${nAt?`${nAt} ${nAt===1?'dia':'dias'} de atendimento`:'sem atendimento no mês'}</small></span></div>
+      ${P.map((x,i)=>`<span class="eq-c${fimSemana(x.d)?' fds':''}${ferM[x.d]?' fer':''}${x.d===h?' hj':''}${pode?' ed':''}" style="grid-column:${i+2}" title="${esc(tit(x.d,x.it))}"${pode?` data-agdia="${x.d}" data-agp="${t.id}" role="button" tabindex="0" aria-label="${esc(t.nome+' · '+fmtD(x.d))}"`:''}></span>`).join('')}
+      ${blocos.map(b=>{const[bg,fg]=EQ_COR[b.c]||EQ_COR.outros,n=b.fim-b.ini+1;return `<span class="eq-b${f&&f!==b.c?' eq-dim':''}" style="grid-column:${b.ini+2}/${b.fim+3};--bg:${bg};--fg:${fg}"><span class="eq-i" aria-hidden="true">${AG_CAT[b.c][2]}</span>${n>1?`<span class="eq-t">${esc(b.l)}</span>`:''}</span>`}).join('')}</div>`});
+  const cab=`<div class="eq-r eq-h" style="--nd:${nd}"><div class="eq-n"><span class="muted">Técnico</span></div>${dias.map((d,i)=>`<span class="eq-d${fimSemana(d)?' fds':''}${ferM[d]?' fer':''}${d===h?' hj':''}" style="grid-column:${i+2}"><b>${+d.slice(8)}</b><small>${DSEM[new Date(d+'T12:00').getDay()][0]}</small></span>`).join('')}</div>`;
+  const hojeTxt=h.slice(0,7)===`${a}-${pad2(m)}`?`<div class="eq-hoje"><b>Hoje, ${fmtD(h).slice(0,5)}:</b>${EQ_ORD.filter(c=>cont[c]).map(c=>`<span class="eq-hc" title="${esc(cont[c].join(', '))}"><i style="background:${EQ_COR[c][0]}"></i>${AG_CAT[c][0]} <b class="num">${cont[c].length}</b></span>`).join('')||'<span class="muted">nenhum registro para hoje</span>'}</div>`:'';
+  const leg=`<div class="eq-leg" role="group" aria-label="Destacar uma atividade">${EQ_ORD.map(c=>`<button type="button" class="eq-lb" data-eqf="${c}" aria-pressed="${f===c}"><i style="background:${EQ_COR[c][0]}"></i>${AG_CAT[c][0]}</button>`).join('')}${f?'<button type="button" class="linkbtn" data-eqf="">Mostrar todas</button>':''}</div>`;
+  window.__eqExp=()=>salvarCsv(`agenda-equipe-${a}-${pad2(m)}.csv`,['Técnico',...dias.map(d=>fmtD(d).slice(0,5))],tecs.map(t=>[t.nome,...dias.map(d=>agItens(t.id,d).map(x=>AG_CAT[x.cat][0]+(x.txt&&x.txt!==AG_CAT[x.cat][0]?': '+x.txt:'')).join(' | '))]));
+  return `<section class="panel eq"><div class="eq-top"><div><h3>Equipe em ${MESES[m-1]} de ${a}</h3><p class="muted">Cada barra é uma atividade, do primeiro ao último dia. Passe o mouse num dia para ver o detalhe${tecs.some(t=>agPodeEditar(t.id))?' ou clique para editar':''}.</p></div><button class="btn small" type="button" onclick="__eqExp()">⬇ Exportar para Excel</button></div>
+   ${hojeTxt}${leg}<div class="eq-w"><div class="eq-g">${cab}${linhas}</div></div></section>`;
+}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-eqf]');if(!b)return;S.ag.eqf=S.ag.eqf===b.dataset.eqf?'':b.dataset.eqf;render()});
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

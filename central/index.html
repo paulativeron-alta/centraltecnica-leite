@@ -1391,6 +1391,25 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .png-bar{display:flex;justify-content:flex-end;margin-top:12px}.png-btn{font-size:.8rem}.it-det{gap:8px}
 @media print{.png-bar,.png-btn{display:none!important}}
 .png-cap{display:none}.png-on .png-cap{display:flex;justify-content:space-between;gap:12px;margin:0 0 10px;font-size:.8rem;color:var(--muted)}.png-on .png-cap b{color:var(--alta);font-size:.95rem}.png-on{box-shadow:none!important}
+.lb-off{display:flex;gap:10px;align-items:flex-start;margin:4px 0 14px}.lb-dot{width:10px;height:10px;border-radius:50%;background:#bf9a2f;margin-top:6px;flex:none;box-shadow:0 0 0 4px rgb(191 154 47 / .2)}
+.lb-k{grid-template-columns:repeat(3,minmax(0,1fr));margin-bottom:14px}@media (max-width:760px){.lb-k{grid-template-columns:1fr}}
+.lb-g{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:14px;align-items:start}@media (max-width:1100px){.lb-g{grid-template-columns:1fr}}
+.lb-h{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px}.lb-h h3{margin:0 0 4px}.lb-h p{margin:0;font-size:.84rem;max-width:62ch}.lb-h .chip{white-space:nowrap;flex:none}
+.lb-l,.lb-t,.lb-r{list-style:none;margin:0;padding:0}
+.lb-i{display:flex;gap:12px;padding:10px 0;border-top:1px solid var(--line)}.lb-dt{display:grid;place-items:center;min-width:54px;padding:6px;border-radius:10px;background:var(--soft);color:var(--alta);text-align:center}.lb-dt b{font-size:1rem}.lb-dt small{font-size:.7rem;text-transform:capitalize}
+.lb-c{display:grid;gap:2px;font-size:.86rem;min-width:0}.lb-m small{font-size:.78rem}.lb-x{color:#a1271f}
+.lb-vz{display:grid;gap:4px;padding:18px;border:1px dashed var(--line);border-radius:12px;text-align:center;background:var(--sunk)}.lb-vz span{color:var(--muted);font-size:.86rem}
+.lb-tb{display:flex;justify-content:space-between;align-items:center;gap:10px;margin:0 0 8px;font-size:.84rem;flex-wrap:wrap}
+.lb-t>li{border-top:1px solid var(--line)}.lb-t summary{list-style:none;display:grid;grid-template-columns:auto minmax(0,1.3fr) minmax(120px,1fr) auto auto;gap:12px;align-items:center;padding:12px 4px;cursor:pointer}
+.lb-t summary::-webkit-details-marker{display:none}.lb-t summary:hover{background:var(--sunk)}
+.lb-av{width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--alta);font-weight:700;font-size:.85rem}
+.lb-n{display:grid;min-width:0}.lb-n small{font-size:.76rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.lb-q{display:flex;align-items:center;gap:8px}.lb-bar{flex:1;height:8px;border-radius:4px;background:var(--sunk);overflow:hidden;min-width:50px}.lb-bar i{display:block;height:100%;background:#295097;border-radius:4px}.lb-q b{font-size:1.05rem;color:var(--alta)}.lb-q small{color:var(--muted);font-size:.76rem}
+.lb-s{font-size:.78rem;padding:4px 10px;border-radius:999px;white-space:nowrap}.lb-r .lb-s{justify-self:end}.lb-o{background:#eef2f8;color:#17305C}.lb-a{background:#fbf2d9;color:#7a5a06}.lb-rd{background:#fbe4e1;color:#a1271f}
+.lb-v{font-size:.8rem;color:var(--alta);font-weight:600}details[open] .lb-v{font-size:0}details[open] .lb-v::after{content:'Fechar';font-size:.8rem}
+.lb-r{padding:0 4px 12px 52px;display:grid;gap:6px}.lb-r li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;font-size:.85rem;padding:6px 10px;border-radius:8px;background:var(--sunk)}
+@media (max-width:760px){.lb-t summary{grid-template-columns:auto minmax(0,1fr);row-gap:6px}.lb-q,.lb-s{grid-column:2}.lb-v{display:none}.lb-r{padding-left:4px}.lb-r li{grid-template-columns:1fr}.lb-h{flex-direction:column}}
+.lb-h .chip{background:var(--soft);color:var(--alta);border:1px solid #c9d6ee;padding:5px 12px;border-radius:999px;font-size:.8rem;font-weight:600}
 </style>
 </head>
 <body>
@@ -6099,6 +6118,36 @@ function pngDecorar(root){if(!['gest','rep'].includes(S.area))return;
     const det=[...p.children].find(c=>c.classList?.contains('it-det'));
     if(det){det.insertBefore(b,det.firstChild)}else{const bar=document.createElement('div');bar.className='png-bar';bar.appendChild(b);p.appendChild(bar)}})}
 {const ob=new MutationObserver(()=>{const r=document.querySelector('#app');if(r)pngDecorar(r)});const go=()=>{const r=document.querySelector('#app');if(r){ob.observe(r,{childList:true,subtree:true});pngDecorar(r)}};document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}
+
+/* ===== Lembretes automáticos: novo layout (29/12) ===== */
+function gsolLemb(){
+  const P=lembPrevia(),ddm=x=>fmtD(x).slice(0,5),dsem=x=>new Date(x+'T12:00').toLocaleDateString('pt-BR',{weekday:'long'});
+  const nRel=P.rel.reduce((n,x)=>n+x.l.length,0),maior=nRel?Math.max(...P.rel.flatMap(x=>x.l.map(y=>y.atr))):0,mx=Math.max(1,...P.rel.map(x=>x.l.length));
+  const sev=d=>d>90?'lb-rd':d>30?'lb-a':'lb-o';
+  window.__lembExp=()=>salvarCsv(`relatorios-em-atraso-${P.seg}.csv`,['Técnico','E-mail do técnico','Regional','Início do atendimento','Fim do atendimento','Dias de atraso'],
+    P.rel.flatMap(x=>x.l.sort((a,b)=>b.atr-a.atr).map(y=>[x.t.nome||tecNome(x.id),x.t.email||'',y.s.regional||'',fmtD(y.s.agendamento.inicio),fmtD(y.s.agendamento.fim||y.s.agendamento.inicio),y.atr])));
+  const kpis=`<div class="kpis lb-k">
+    <div class="kpi" style="--k:#295097"><div class="lbl">Lembretes de atendimento</div><div class="val num">${P.antes.length}</div><div class="sub">nas próximas 2 semanas</div></div>
+    <div class="kpi" style="--k:#bf9a2f"><div class="lbl">Relatórios em atraso</div><div class="val num">${nRel}</div><div class="sub">de ${P.rel.length} ${P.rel.length===1?'técnico':'técnicos'} na segunda, ${ddm(P.seg)}</div></div>
+    <div class="kpi" style="--k:#a1271f"><div class="lbl">Maior atraso</div><div class="val num">${nRel?maior:'—'}${nRel?'<small> dias</small>':''}</div><div class="sub">depois do prazo de ${LEMB_PRAZO_REL} dias</div></div></div>`;
+  const antes=P.antes.length?`<ul class="lb-l">${P.antes.map(x=>{const a=x.s.agendamento;return `<li class="lb-i"><div class="lb-dt"><b class="num">${ddm(x.envio)}</b><small>${dsem(x.envio).slice(0,3)}</small></div>
+      <div class="lb-c"><button class="linkish" type="button" data-act="ver" data-id="${x.s.id}"><b>${esc(x.s.regional||'')}</b></button><span class="muted">Atendimento ${fmtD(a.inicio)}${a.fim&&a.fim!==a.inicio?' a '+fmtD(a.fim):''}</span>
+      <span class="lb-m">Para <b>${esc(x.nome)}</b> ${x.para?`<small class="muted">${esc(x.para)}</small>`:'<small class="lb-x">sem e-mail cadastrado</small>'}${x.cc.length?` · cópia: <small class="muted">${x.cc.map(esc).join(', ')}</small>`:''}</span></div></li>`}).join('')}</ul>`
+    :`<div class="lb-vz"><b>Nenhum atendimento agendado nas próximas 2 semanas</b><span>Quando houver, o lembrete aparece aqui com a data de envio e quem recebe.</span></div>`;
+  const rel=P.rel.length?`<ul class="lb-t">${P.rel.map(x=>{const l=x.l.slice().sort((a,b)=>b.atr-a.atr),m=l[0].atr,nm=x.t.nome||tecNome(x.id);return `<li><details><summary>
+      <span class="lb-av">${esc(iniciais(nm))}</span><span class="lb-n"><b>${esc(nm)}</b>${x.t.email?`<small class="muted">${esc(x.t.email)}</small>`:'<small class="lb-x">sem e-mail cadastrado</small>'}</span>
+      <span class="lb-q"><span class="lb-bar"><i style="width:${Math.round(l.length/mx*100)}%"></i></span><b class="num">${l.length}</b><small>${l.length===1?'relatório':'relatórios'}</small></span>
+      <span class="lb-s ${sev(m)}">maior atraso: <b class="num">${m} dias</b></span><span class="lb-v">Ver</span></summary>
+      <ul class="lb-r">${l.map(y=>`<li><button class="linkish" type="button" data-act="ver" data-id="${y.s.id}">${esc(y.s.regional||'—')}</button><span class="muted">${fmtD(y.s.agendamento.inicio)}${y.s.agendamento.fim&&y.s.agendamento.fim!==y.s.agendamento.inicio?' a '+fmtD(y.s.agendamento.fim):''}</span><span class="lb-s ${sev(y.atr)}">${y.atr} ${y.atr===1?'dia':'dias'} de atraso</span></li>`).join('')}</ul></details></li>`}).join('')}</ul>`
+    :`<div class="lb-vz"><b>Nenhum relatório em atraso</b><span>Todos os técnicos estão em dia com os relatórios.</span></div>`;
+  return `<div class="lemb-off lb-off"><span class="lb-dot" aria-hidden="true"></span><div><b>Lembretes desligados.</b> Nenhum e-mail automático está sendo enviado. Esta página mostra o que <i>seria</i> enviado, para você conferir antes de ligar.</div></div>
+   ${kpis}
+   <div class="lb-g">
+    <section class="panel"><div class="lb-h"><div><h3>1 semana antes do atendimento</h3><p class="muted">E-mail ao técnico, com cópia para o regional e o distrital: período, local, demanda, temas e contato do solicitante. Agendado com menos de 1 semana? O lembrete vai no dia seguinte ao aceite.</p></div><span class="chip">${P.antes.length} nas próximas 2 semanas</span></div>${antes}</section>
+    <section class="panel"><div class="lb-h"><div><h3>Toda segunda-feira: relatórios em atraso</h3><p class="muted">Prazo do relatório: ${LEMB_PRAZO_REL} dias depois do fim do atendimento. Passado o prazo, o técnico recebe toda segunda a lista do que falta, com cópia para a gestão, até entregar.</p></div><span class="chip">Próximo envio: ${dsem(P.seg)}, ${ddm(P.seg)}</span></div>
+     ${P.rel.length?`<div class="lb-tb"><span class="muted">${P.rel.length} ${P.rel.length===1?'técnico':'técnicos'} · ${nRel} ${nRel===1?'relatório':'relatórios'}. Clique no técnico para ver cada relatório.</span><button class="btn small" type="button" onclick="__lembExp()">⬇ Exportar para Excel</button></div>`:''}${rel}</section>
+   </div>`;
+}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

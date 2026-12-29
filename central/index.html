@@ -1465,6 +1465,7 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .fer-res{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:.88rem}.fer-x{color:#a1271f}.fer-opts{display:grid;gap:6px}
 @media (max-width:760px){.fer-pc{grid-template-columns:auto 1fr}.fer-pa{grid-column:1/-1}.fm-r{grid-template-columns:96px 1fr}}
 .fer-vd{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.fer-vc{display:flex;gap:8px;align-items:center;font-weight:600}.fer-vn{display:grid;gap:4px;max-width:320px}.fer-vt{font-size:.76rem}
+.ag-sel{align-items:flex-end;gap:12px}.ag-f{display:grid;gap:4px;min-width:150px}.ag-f>span{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em}.ag-ft{flex:1;min-width:240px;max-width:380px}.ag-hj{align-self:flex-end}@media (max-width:760px){.ag-f,.ag-ft{min-width:0;flex:1 1 45%}.ag-ft{flex-basis:100%;max-width:none}}
 </style>
 </head>
 <body>
@@ -6419,6 +6420,16 @@ function ferPainelTec(){const id=meuTecId();if(!id||!S.ag?.carregada)return'';co
    ${ps.length?`<ul class="fer-ml">${ps.map(x=>`<li><b>${fmtD(x.ini)} a ${fmtD(x.fim)}</b><span class="muted">${x.dias} dias corridos${+x.venda?` + ${x.venda} vendidos`:''}</span><span class="lb-s ${ST[x.status]?.[1]||'lb-o'}">${ST[x.status]?.[0]||x.status}</span>${x.resp?`<small class="muted">Resposta: ${esc(x.resp)}</small>`:''}</li>`).join('')}</ul>`:''}</section>`}
 
 {const _tagFer=tagenda;tagenda=function(){const h=_tagFer.apply(this,arguments);const p=ferPainelTec();if(!p)return h;const i=h.indexOf('<section');return i>=0?h.slice(0,i)+p+h.slice(i):h+p}}
+
+/* Calendário: Ano · Técnico · Mês separados, como na agenda antiga (29/12) */
+function agControles(modo){const p=agPessoaPadrao(),imp=S.gestor&&NA_PLATAFORMA?`<button class="btn small f-exp" type="button" data-act="agimport">Importar agenda atual</button>`:'';
+  if(modo!=='cal')return `<div class="filters agctl">${agMesCtl()}${imp}</div>`;
+  const a0=Math.min(2026,S.ag.ano),a1=Math.max(+hoje().slice(0,4)+1,S.ag.ano),anos=[];for(let a=a0;a<=a1;a++)anos.push(a);
+  return `<div class="filters agctl ag-sel">
+   <label class="ag-f"><span>Ano</span><select class="field" id="agano" aria-label="Ano">${anos.map(a=>`<option value="${a}" ${a===S.ag.ano?'selected':''}>${a}</option>`).join('')}</select></label>
+   <label class="ag-f ag-ft"><span>Técnico(a)</span>${cb('cbAgTec',{kind:'tec',value:p?tecNome(p):'',placeholder:'Técnico · procurar…',onPick:v=>{const t=S.tec.find(t=>t.nome===v);if(t){S.ag.pessoa=t.id;render()}}})}</label>
+   <label class="ag-f"><span>Mês</span><select class="field" id="agmes" aria-label="Mês">${MESES.map((m,i)=>`<option value="${i+1}" ${S.ag.mes===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
+   ${S.ag.ano===+hoje().slice(0,4)&&S.ag.mes===+hoje().slice(5,7)?'':'<button type="button" class="btn small ag-hj" data-agmes="0">Voltar para hoje</button>'}${imp}</div>`}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

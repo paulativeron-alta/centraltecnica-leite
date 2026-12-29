@@ -1387,6 +1387,7 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
  body.pr-res .rv-sec{break-after:avoid}body.pr-res .filters{border:0!important;padding:0!important;background:none!important}body.pr-res .res-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
  @page{margin:12mm}}
 .rm-pb{font-weight:700;color:var(--ink)}
+.it-det{display:flex;justify-content:flex-end;margin-top:12px}.it-dt{margin-top:10px}.it-top{margin:8px 0 0;font-size:.8rem;color:var(--muted)}
 </style>
 </head>
 <body>
@@ -3672,16 +3673,19 @@ function gsolInd(o){
     const pc=v=>v==null?'—':v+'%';
     const lin=x=>`<tr style="cursor:default"><td><b>${esc(x.k)}</b></td><td class="num">${x.n}</td><td class="num">${pc(x.ag)}<small>${x.nag}</small></td><td class="num${x.reag!=null&&x.reag>C.metaReag?' it-x':''}">${pc(x.reag)}<small>${x.nreag}</small></td><td class="num${x.sol!=null&&x.sol<C.metaUrg?' it-x':''}">${pc(x.sol)}<small>${x.dsol?x.nsol+' de '+x.dsol:''}</small></td></tr>`;
     const cab=`<thead><tr><th>${rot}</th><th>${o.rep?'Solicitadas':'Recebidas'}</th><th>Agendadas</th><th>Reagendadas</th><th>Concluídas no prazo solicitado</th></tr></thead>`;
-    if(linhas.length>10)return `<div class="tablewrap"><table class="it it-lim">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div><div class="it-mais"><button type="button" class="btn small" data-itall="${linhas.length-10}">Ver as outras ${linhas.length-10}</button></div>`;
-    return linhas.length?`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`:'<p class="mini-empty">Nada no período.</p>'};
+    if(!linhas.length)return '<p class="mini-empty">Nada no período.</p>';
+    const tabela=linhas.length>10?`<div class="tablewrap"><table class="it it-lim">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div><div class="it-mais"><button type="button" class="btn small" data-itall="${linhas.length-10}">Ver as outras ${linhas.length-10}</button></div>`:`<div class="tablewrap"><table class="it">${cab}<tbody>${linhas.map(lin).join('')}</tbody></table></div>`;
+    const kd='itd-'+normKey(rot),ab=!!(S._itDet||{})[kd],top=linhas.slice(0,10);
+    return `${barras(top.map(x=>[x.k,x.n]),K.rec.length)}${linhas.length>10?`<p class="it-top">As 10 com mais solicitações. As outras ${linhas.length-10} estão no detalhamento.</p>`:''}
+     <div class="it-det"><button type="button" class="btn small" data-itdet="${kd}" aria-expanded="${ab}">${ab?'Ocultar detalhamento':'Ver detalhamento na tabela'}</button></div><div class="it-dt" id="${kd}"${ab?'':' hidden'}><p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>${tabela}</div>`};
   const tipos=contar(K.rec,tipoDe),temas=contar(K.rec,temaDe);
   const sec1=`<h3 class="sec" id="sec-dem">Demanda: o que o campo está pedindo</h3>
    <section class="panel"><h3>Solicitações por mês<span class="hint">últimos 12 meses · em destaque o período</span></h3>${saz}</section>
-   <div class="grid2"><section class="panel"><h3>Por tipo de demanda<span class="hint">${K.rec.length} solicitações</span></h3>${barras(tipos,K.rec.length)}</section>
+   <div class="grid2"><section class="panel"><h3>Por tipo de demanda<span class="hint">${K.rec.length} ${K.rec.length===1?'solicitação':'solicitações'}</span></h3>${barras(tipos,K.rec.length)}</section>
    <section class="panel"><h3>Por tema<span class="hint">uma solicitação pode ter mais de um tema</span></h3>${barras(temas,K.rec.length)}</section></div>
-   ${o.rep?'':`<section class="panel"><h3>Por distrital</h3><p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>${tabReg('distrital','Distrital')}</section>
-`}<section class="panel"><h3>Por técnico<span class="hint">técnico que fez ou fará o atendimento</span></h3>${tabReg(s=>s.agendamento?.tecnicoId?tecNome(s.agendamento.tecnicoId):'Ainda sem técnico','Técnico')}</section>
-<section class="panel"><h3>Por regional</h3>${o.rep?'<p class="fd-h it-nota">Agendadas sobre os pedidos já decididos. Reagendadas sobre as agendadas. Concluídas no prazo: atendimento realizado até a data pedida pelo solicitante (ou no prazo da urgência, quando não há data).</p>':''}${tabReg('regional','Regional')}</section>`;
+   <div class="grid2">${o.rep?'':`<section class="panel"><h3>Por distrital<span class="hint">${K.rec.length} ${K.rec.length===1?'solicitação':'solicitações'}</span></h3>${tabReg('distrital','Distrital')}</section>
+`}<section class="panel"><h3>Por técnico<span class="hint">técnico que fez ou fará o atendimento · ${K.rec.length} ${K.rec.length===1?'solicitação':'solicitações'}</span></h3>${tabReg(s=>s.agendamento?.tecnicoId?tecNome(s.agendamento.tecnicoId):'Ainda sem técnico','Técnico')}</section>${o.rep?'':'</div>'}
+<section class="panel"><h3>Por regional<span class="hint">${K.rec.length} ${K.rec.length===1?'solicitação':'solicitações'}</span></h3>${o.rep?'':''}${tabReg('regional','Regional')}</section>${o.rep?'</div>':''}`;
   /* 2 · destino */
   const tot=K.rec.length,seg=(n,c,l)=>n?`<i class="${c}" style="flex:${n}" title="${l}: ${n}"></i>`:'';
   const sec2=`<h3 class="sec" id="sec-dest">Destino dos pedidos: quanto a equipe conseguiu absorver</h3>
@@ -6061,6 +6065,9 @@ function novidades(){const key='cat-ultvis-'+(S.uid||S.perfil?.email||'');
   const it=[ag&&`<button type="button" class="nov-i" data-tab="rlista"><b>${ag}</b> ${ag===1?'atendimento agendado':'atendimentos agendados'}</button>`,rel&&`<button type="button" class="nov-i" data-tab="rconc"><b>${rel}</b> ${rel===1?'relatório novo':'relatórios novos'}</button>`,nao&&`<button type="button" class="nov-i" data-tab="rlista"><b>${nao}</b> ${nao===1?'pedido cancelado ou não agendado':'pedidos cancelados ou não agendados'}</button>`].filter(Boolean);
   const qd=new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
   return it.length?`<div class="nov"><span class="nov-t">Desde a sua última visita (${qd}):</span>${it.join('')}</div>`:`<div class="nov nov-0"><span class="nov-t">Nada mudou desde a sua última visita (${qd}).</span></div>`}
+
+/* Indicadores: barras + detalhamento sob demanda */
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-itdet]');if(!b)return;S._itDet=S._itDet||{};const k=b.dataset.itdet,ab=!S._itDet[k];S._itDet[k]=ab;const d=document.getElementById(k);if(d)d.hidden=!ab;b.setAttribute('aria-expanded',ab);b.textContent=ab?'Ocultar detalhamento':'Ver detalhamento na tabela'});
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

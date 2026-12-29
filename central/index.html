@@ -1351,6 +1351,42 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 @media (min-width:761px){#app table th,#app table td,#sheetRoot table th,#sheetRoot table td,.res-plac td.res-rn,.pp-t td.pp-n{text-align:center!important}}
 .tx-bar{display:flex;justify-content:flex-end;margin:6px 0 6px}.tx-btn{font-size:.8rem}
 .res-plac tr.res-sel td{background:#e8eef9!important;font-weight:700}
+/* auditoria D&R 29/12 */
+.ik-0{background:var(--sunk)}.ik-0 .ik-v{color:var(--muted)}.ik-0 .ik-c{display:none}
+.cols3 .panel h3{display:flex;align-items:center;gap:8px}.ci-n{margin-left:auto;font-size:1.15rem;color:var(--alta)}
+.ro-f{display:flex;align-items:center;background:var(--sunk);color:var(--ink);font-weight:600;cursor:default}
+.ctt i{color:var(--muted)!important}
+.rs-r{display:block;margin-top:6px;opacity:.75;font-size:.78rem}
+.hb-v{white-space:nowrap}
+@media (max-width:760px){
+ .cc-perfil .hb li{grid-template-columns:minmax(0,1fr) auto!important;row-gap:4px}.cc-perfil .hb-l{grid-column:1/-1}
+ .trilha-mini{display:grid;grid-template-columns:auto repeat(3,minmax(0,1fr));gap:6px;overflow:visible}
+ .trilha-mini .tm-seta{display:none}.trilha-mini button{min-width:0;padding:8px;gap:6px;flex-direction:column;align-items:flex-start}
+ .trilha-mini .tm-ini{align-items:center;justify-content:center}.tm-t b{white-space:normal;font-size:.8rem;line-height:1.2}.tm-t small{display:none}
+ #app table.mc,#app table.mc tbody,#sheetRoot table.mc,#sheetRoot table.mc tbody{display:block;min-width:0!important;width:100%}
+ table.mc thead{display:none}
+ table.mc tr{display:block;border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin:0 0 8px;background:var(--surface)}
+ table.mc td{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border:0!important;padding:4px 0!important;text-align:right!important;background:none!important}
+ table.mc td[data-l]::before{content:attr(data-l);color:var(--muted);font-weight:500;text-align:left;flex:none;max-width:55%}
+ table.mc td:first-child{font-weight:700;justify-content:flex-start;text-align:left!important;border-bottom:1px solid var(--line)!important;padding-bottom:6px!important;margin-bottom:4px}
+ table.mc td:first-child::before{content:none}
+ table.mc tr.cc-x{padding:0;border:0;background:none}table.mc tr.cc-x>td{display:block;border:0!important}
+ .tablewrap:has(table.mc){overflow:visible;border:0;background:none}
+}
+.sv-x{margin-top:18px;padding-top:14px;border-top:1px solid var(--line);display:grid;gap:10px}.sv-x h3{margin:0}
+.av-d{margin:0}.av-n{display:flex;flex-wrap:wrap;gap:6px}.av-n button{width:40px;height:40px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font:700 .95rem/1 inherit;cursor:pointer;color:var(--ink)}
+.av-n button:hover{border-color:var(--alta)}.av-n button[aria-checked="true"]{background:var(--alta);border-color:var(--alta);color:#fff}
+.av-l{display:grid;gap:4px;font-size:.86rem;font-weight:600}.av-b{display:flex;justify-content:flex-end}
+.av-r{display:flex;gap:14px;align-items:flex-start;background:var(--sunk);border-radius:12px;padding:12px 14px}.av-r>b{font-size:1.8rem;color:var(--alta)}.av-r>b small{font-size:.85rem;color:var(--muted)}.av-r p{margin:0 0 4px}
+.sv-a{display:flex;flex-wrap:wrap;align-items:center;gap:10px}.sv-a .muted{font-size:.82rem}
+.nov{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin:14px 0 4px;padding:10px 14px;border-radius:12px;background:#e8eef9;border:1px solid #c9d6ee}
+.nov-t{font-weight:600;color:var(--alta);font-size:.9rem}.nov-0{background:var(--sunk);border-color:var(--line)}.nv-0 .nov-t{color:var(--muted);font-weight:500}
+.nov-i{border:1px solid #c9d6ee;background:#fff;border-radius:999px;padding:6px 12px;font:inherit;font-size:.86rem;cursor:pointer;color:var(--ink)}.nov-i:hover{border-color:var(--alta)}.nov-i b{color:var(--alta)}
+@media print{body.pr-res header,body.pr-res .topo,body.pr-res .trilha-mini,body.pr-res .subnav,body.pr-res .seg,body.pr-res .ip-n button,body.pr-res .btn,body.pr-res .tx-bar,body.pr-res .cb,body.pr-res .pg-tit,body.pr-res .etapa-h,body.pr-res footer,body.pr-res .rm-tip{display:none!important}
+ body.pr-res{background:#fff!important}body.pr-res .wrap{padding:0!important;max-width:none!important}body.pr-res .panel,body.pr-res .kpi,body.pr-res .res-k{break-inside:avoid;box-shadow:none!important}
+ body.pr-res .rv-sec{break-after:avoid}body.pr-res .filters{border:0!important;padding:0!important;background:none!important}body.pr-res .res-kpis{grid-template-columns:repeat(3,minmax(0,1fr))!important}
+ @page{margin:12mm}}
+.rm-pb{font-weight:700;color:var(--ink)}
 </style>
 </head>
 <body>
@@ -1641,7 +1677,7 @@ function solRow(s,ctx){
   const sub=a?.tecnicoId?`${esc(tecNome(a.tecnicoId))} · ${periodoCurto(a)}`:`${esc(s.tipo||'')}${s.dataSugerida?' · sugerida '+fmtD(s.dataSugerida):''}`;
   const extra=e==='Relatório pendente'&&atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:e==='Solicitada'&&s.urgencia==='Alta'?'<span class="chip urg-Alta">Urgente</span>':e==='Agendada'&&s.emailEnviadoEm&&ctx!=='tec'?'<span class="chip">E-mail enviado</span>':'';
   return `<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main">
-    <div class="t">${ctx==='tec'?esc(s.cidadeChegada||'')+' · ':''}Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div>
+    <div class="t">${ctx==='tec'?esc(s.cidadeChegada||'')+' · ':''}${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div>
     ${(()=>{const x=[esc(s.gerenteNome||''),(s.temas||[]).map(esc).join(', ')].filter(Boolean).join(' · ');return x?`<div class="s">${x}</div>`:''})()}
     <div class="s">${sub}</div></div>
     <div class="end"><span class="chip dot ${stCls(e)}">${etRot(e)}</span>${extra}</div></div>`;
@@ -1678,16 +1714,11 @@ function rinicio(){
   const cl=ok.flatMap(s=>s.relatorio?.clientes||[]);
   const head=`<div class="bar"><h2>Resumo</h2><div class="bar-acts"><button class="btn" type="button" data-tab="disp">Ver disponibilidade dos técnicos</button>${S.canWrite?`<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda técnica</button>`:''}</div></div>${escopoRep()}`;
   if(!l.length)return head+`<div class="empty"><b>Nenhuma solicitação por aqui ainda</b><p>Use "Solicitar agenda técnica" para pedir um atendimento. Você acompanha aqui o que foi solicitado, agendado e concluído, e recebe a confirmação por e-mail.</p>${S.canWrite?'<button class="btn primary" type="button" data-tab="nova">+ Solicitar agenda técnica</button>':''}</div>`;
-  return head+`<div class="kpis">
-    <div class="kpi" style="--k:var(--s-sol)"><div class="lbl">Aguardando agendamento</div><div class="val num">${sol.length}</div><div class="sub">em avaliação pela gestão</div></div>
-    <div class="kpi" style="--k:var(--s-ag)"><div class="lbl">Agendadas</div><div class="val num">${ag.filter(s=>etapa(s)==='Agendada').length}</div><div class="sub">atendimentos agendados, ainda por acontecer</div></div>
-    <div class="kpi" style="--k:#bf9a2f"><div class="lbl">Realizadas</div><div class="val num">${ag.filter(s=>etapa(s)==='Relatório pendente').length}</div><div class="sub">aguardando o relatório do técnico</div></div>
-    <div class="kpi" style="--k:var(--s-ok)"><div class="lbl">Concluídas</div><div class="val num">${ok.length}</div><div class="sub">com relatório entregue</div></div>
-  </div>
+  return novidades()+head+`
   <div class="cols3">
-   <section class="panel"><h3><span class="chip dot st-Solicitada">Solicitadas</span></h3>${listaRows(sol,'Nada aguardando aceite.',8,'rlista')}</section>
-   <section class="panel"><h3><span class="chip dot st-Agendada">Agendadas e realizadas</span><span class="hint">por data</span></h3>${listaRows(ag,'Nenhuma visita agendada.',8,'rlista')}</section>
-   <section class="panel"><h3><span class="chip dot st-Concluída">Concluídas</span></h3>${listaRows(ok,'Nenhum atendimento concluído ainda.',8,'rconc')}</section>
+   <section class="panel"><h3><span class="chip dot st-Solicitada">Aguardando agendamento</span><b class="num ci-n">${sol.length}</b></h3>${listaRows(sol,'Nada aguardando agendamento.',8,'rlista')}</section>
+   <section class="panel"><h3><span class="chip dot st-Agendada">Agendadas e realizadas</span><b class="num ci-n">${ag.length}</b></h3>${listaRows(ag,'Nenhum atendimento agendado.',8,'rlista')}</section>
+   <section class="panel"><h3><span class="chip dot st-Concluída">Concluídas</span><b class="num ci-n">${ok.length}</b></h3>${listaRows(ok,'Nenhum atendimento concluído ainda.',8,'rconc')}</section>
   </div>`;
 }
 function filtroLista(l){
@@ -1771,8 +1802,10 @@ function bindNova(){
 }
 
 /* ---------- concluídas (rep e gestão) ---------- */
+const PER_LISTA=[['tudo','Todo o período'],['mes','Este mês'],['tri','Este trimestre'],['sem','Este semestre'],['ano','Este ano']];
 function inicioPer(per){
   const h=new Date();
+  if(per==='sem')return `${h.getFullYear()}-${h.getMonth()<6?'01':'07'}-01`;
   if(per==='mes')return hoje().slice(0,8)+'01';
   if(per==='tri'){const m=Math.floor(h.getMonth()/3)*3;return `${h.getFullYear()}-${String(m+1).padStart(2,'0')}-01`}
   if(per==='ano')return `${h.getFullYear()}-01-01`;
@@ -1800,7 +1833,7 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   <div class="filters">${_ex?_ex[1]:''}
     <div class="seg" role="group" aria-label="Período">${[['mes','Este mês'],['tri','Trimestre'],['ano','Este ano'],['tudo','Tudo']].map(([k,lb])=>`<button type="button" data-cper="${k}" aria-pressed="${S.f.cper===k}">${lb}</button>`).join('')}</div>
     ${S.area==='gest'?cbFiltroReg('cbCReg','creg'):''}
-    ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}${rows.length?`<button class="btn small f-exp" type="button" data-act="exportar">Exportar planilha</button>`:''}
+    ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}${rows.length?`<button class="btn small f-exp" type="button" data-act="exportar">⬇ Exportar para Excel</button>`:''}
   </div>
   ${!l.length?`<div class="empty"><b>Nenhum atendimento concluído neste período</b><p>Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes visitados, as áreas de foco e o faturamento.</p></div>`:`
   <div class="kpis">
@@ -1829,7 +1862,7 @@ function tagendaLista(){
 }
 function tpend(){
   const l=doTec().filter(s=>etapa(s)==='Relatório pendente').sort(ordAg);
-  return `${pgTit('Relatórios pendentes')}${seletorTec()}${semTec()||(l.length?`<p class="muted" style="margin:0 0 12px">O atendimento só aparece como concluído depois que você envia o relatório. Prazo: até ${cfg().prazoRel} dia${cfg().prazoRel==1?'':'s'} após o fim da visita.</p><section class="panel"><div class="rows">${l.map(s=>`<div class="row" data-act="relatorio" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(s.cidadeChegada||'')} · Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div><div class="s">${periodoCurto(s.agendamento)} · solicitado por ${esc(s.gerenteNome)}</div><div class="s">${(s.temas||[]).map(esc).join(', ')}</div></div><div class="end">${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:`<span class="chip dot st-Pendente">Responder</span>`}<span class="btn small primary">Preencher relatório</span></div></div>`).join('')}</div></section>`:`<div class="empty"><b>Nenhum relatório pendente</b><p>Depois da data de término de cada atendimento, ele aparece aqui para você responder o relatório.</p></div>`)}`;
+  return `${pgTit('Relatórios pendentes')}${seletorTec()}${semTec()||(l.length?`<p class="muted" style="margin:0 0 12px">O atendimento só aparece como concluído depois que você envia o relatório. Prazo: até ${cfg().prazoRel} dia${cfg().prazoRel==1?'':'s'} após o fim da visita.</p><section class="panel"><div class="rows">${l.map(s=>`<div class="row" data-act="relatorio" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(s.cidadeChegada||'')} · ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div><div class="s">${periodoCurto(s.agendamento)} · solicitado por ${esc(s.gerenteNome)}</div><div class="s">${(s.temas||[]).map(esc).join(', ')}</div></div><div class="end">${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:`<span class="chip dot st-Pendente">Responder</span>`}<span class="btn small primary">Preencher relatório</span></div></div>`).join('')}</div></section>`:`<div class="empty"><b>Nenhum relatório pendente</b><p>Depois da data de término de cada atendimento, ele aparece aqui para você responder o relatório.</p></div>`)}`;
 }
 function tconc(){const id=meuTecId();if(!id)return `${pgTit('Concluídos')}${seletorTec()}${semTec()}`;const save=S.f.ctec;S.f.ctec='';const h=telaConcluidas(doTec(),'Concluídos',seletorTec());S.f.ctec=save;return h}
 
@@ -2029,14 +2062,14 @@ function gpainel(){
   const acima=[pcCanc>10&&{t:'Solicitações canceladas',v:pcCanc},pcNaoAg>10&&{t:'Solicitações não agendadas',v:pcNaoAg}].filter(Boolean);
   const nAlert=aceiteVencido.length+urgentes.length+conflitos.length+atrasados.length+acoes.length+acima.length;
   const grupo=(titulo,arr,linha,cls)=>arr.length?`<div class="alg"><div class="alh"><span class="chip ${cls}">${arr.length}</span><b>${titulo}</b></div><div class="rows">${arr.slice(0,5).map(linha).join('')}</div>${arr.length>5?`<p class="mini-empty" style="font-size:.82rem">e mais ${arr.length-5}. Veja em Solicitações.</p>`:''}</div>`:'';
-  const lin=(s,dir)=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">Regional ${esc(s.regional)} · ${esc(primeiroNome(s.gerenteNome))}</div><div class="s">${esc((s.temas||[]).join(', '))}</div></div><span class="chip num">${dir}</span></div>`;
+  const lin=(s,dir)=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(s.regional)} · ${esc(primeiroNome(s.gerenteNome))}</div><div class="s">${esc((s.temas||[]).join(', '))}</div></div><span class="chip num">${dir}</span></div>`;
   const atencao=`<section class="panel att" id="sec-atencao"><h3>O que precisa da sua atenção hoje<span class="hint">${nAlert?nAlert+' ite'+(nAlert===1?'m':'ns'):''}</span></h3>${nAlert?`<div class="algrid">
     ${grupo('Indicadores do período acima de 10%',acima,x=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${x.t}</div><div class="s">Veja os motivos em Metas do período</div></div><span class="chip urg-Alta num">${x.v}%</span></div>`,'urg-Alta')}
     ${grupo('Aguardando agendamento há mais de 1 semana',aceiteVencido,s=>lin(s,Math.floor(idadeDias(s))+' dias'),'urg-Alta')}
     ${grupo('Urgência alta aguardando agendamento',urgentes,s=>lin(s,s.dataSugerida?'sugerida '+fmtD(s.dataSugerida).slice(0,5):'sem data'),'urg-Alta')}
     ${grupo('Conflitos de agenda',conflitos,c=>`<div class="row" data-act="ver" data-id="${c.a.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(c.t.nome)}</div><div class="s">${esc(c.a.regional)} (${periodoCurto(c.a.agendamento)}) × ${esc(c.b.regional)} (${periodoCurto(c.b.agendamento)})</div></div><span class="chip urg-Alta">Sobreposição</span></div>`,'urg-Alta')}
-    ${grupo('Relatórios em atraso',atrasados,s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))}</div><div class="s">Regional ${esc(s.regional)} · ${periodoCurto(s.agendamento)}</div></div><span class="chip urg-Alta num">${atrasoRel(s)}d de atraso</span></div>`,'urg-Alta')}
-    ${grupo('Relatórios pedindo ação da gestão',acoes,s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))} · Regional ${esc(s.regional)}</div><div class="s">${esc((s.relatorio?.sugestoes||'').slice(0,140))}</div></div><span class="chip num">${fmtD(s.relatorio?.fim).slice(0,5)}</span></div>`,'st-Pendente')}
+    ${grupo('Relatórios em atraso',atrasados,s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))}</div><div class="s">${esc(s.regional)} · ${periodoCurto(s.agendamento)}</div></div><span class="chip urg-Alta num">${atrasoRel(s)}d de atraso</span></div>`,'urg-Alta')}
+    ${grupo('Relatórios pedindo ação da gestão',acoes,s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))} · ${esc(s.regional)}</div><div class="s">${esc((s.relatorio?.sugestoes||'').slice(0,140))}</div></div><span class="chip num">${fmtD(s.relatorio?.fim).slice(0,5)}</span></div>`,'st-Pendente')}
    </div>`:`<p style="margin:0;color:var(--s-ok);font-weight:600">✓ Tudo em dia: nenhum agendamento vencido, conflito de agenda ou relatório atrasado.</p>`}</section>`;
 
   /* tendência */
@@ -2132,7 +2165,7 @@ function gpainel(){
   const alerta10=(lbl,v,n,extra)=>{const al=v!=null&&v>10;return `<div class="kpi" style="--k:${al?'var(--bad)':'var(--line)'}"><div class="lbl">${lbl}</div><div class="val num">${pctTxt(v)}</div><div class="sub">${n} de ${noPer.length} solicitações do período</div><div class="chips">${al?'<span class="chip f-bad">! Alerta: acima de 10%</span>':''}${extra||''}</div></div>`};
   const fA=farol(vAceite,C.metaAceite),fV=farol(vVisita,C.metaVisita),fR=farol(vRel,C.metaRel),fO=farolFaixa(vOcup,C.ocupMin,C.ocupMax);
   const nav=[['atencao','Atenção'],['metas','Metas'],['tendencia','Tendência'],['capacidade','Capacidade'],['prazos','Prazos'],['distribuicao','Distribuição'],['cobertura','Cobertura'],['placar','Placar'],['resultado','Resultado']];
-  return `<div class="bar"><h2>Indicadores da gestão</h2><button class="btn small" type="button" data-act="exportarSol">Exportar solicitações</button></div>${filtrosGest(true)}
+  return `<div class="bar"><h2>Indicadores da gestão</h2><button class="btn small" type="button" data-act="exportarSol">⬇ Exportar para Excel</button></div>${filtrosGest(true)}
   <p class="muted" style="margin:-4px 0 10px;font-size:.86rem">Período: ${S.f.per==='tudo'?'todo o histórico':fmtD(ini)+' a '+fmtD(fimP)} · ${du} dias úteis · volume pela data da solicitação · realizados e relatórios pela data de fim do atendimento.</p>
   <nav class="secnav" aria-label="Seções do painel">${nav.map(([k,l])=>`<button type="button" data-sec="${k}">${l}</button>`).join('')}</nav>
   ${atencao}
@@ -2286,11 +2319,11 @@ function gagenda(){
   const grupos=sortN(S.tec).map(t=>({t,l:l.filter(s=>s.agendamento?.tecnicoId===t.id)})).filter(g=>g.l.length);
   return `<div class="bar"><h2>Agenda técnica</h2></div>${filtrosGest(false)}
   ${!l.length?`<div class="empty"><b>Nenhum atendimento agendado</b><p>As demandas aceitas aparecem aqui, separadas por técnico.</p></div>`:
-  `<div class="grid2">${grupos.map(g=>`<section class="panel"><h3>${esc(g.t.nome)}<span class="hint">${g.l.length}</span></h3><div class="rows">${g.l.map(s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t num">${periodoCurto(s.agendamento)}</div><div class="s">Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''} · ${esc(s.cidadeChegada)}</div><div class="s">${esc(s.gerenteNome)} · ${(s.temas||[]).map(esc).join(', ')}</div></div><span class="chip dot ${stCls(etapa(s))}">${etapa(s)==='Relatório pendente'?(atrasoRel(s)>0?atrasoRel(s)+'d atraso':'Relatório'):'Agendada'}</span></div>`).join('')}</div></section>`).join('')}</div>`}`;
+  `<div class="grid2">${grupos.map(g=>`<section class="panel"><h3>${esc(g.t.nome)}<span class="hint">${g.l.length}</span></h3><div class="rows">${g.l.map(s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t num">${periodoCurto(s.agendamento)}</div><div class="s">${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''} · ${esc(s.cidadeChegada)}</div><div class="s">${esc(s.gerenteNome)} · ${(s.temas||[]).map(esc).join(', ')}</div></div><span class="chip dot ${stCls(etapa(s))}">${etapa(s)==='Relatório pendente'?(atrasoRel(s)>0?atrasoRel(s)+'d atraso':'Relatório'):'Agendada'}</span></div>`).join('')}</div></section>`).join('')}</div>`}`;
 }
 function grel(){
   const pend=filtroGest(S.sol).filter(s=>etapa(s)==='Relatório pendente').sort((a,b)=>atrasoRel(b)-atrasoRel(a));
-  const cab=`<section class="panel" style="margin-bottom:16px"><h3>Aguardando relatório do técnico<span class="hint">${pend.length}</span></h3>${pend.length?`<div class="rows">${pend.map(s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))}</div><div class="s">${periodoCurto(s.agendamento)} · Regional ${esc(s.regional)} · ${esc(s.cidadeChegada)}</div></div>${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:'<span class="chip dot st-Pendente">No prazo</span>'}</div>`).join('')}</div>`:'<p class="mini-empty">Nenhum relatório pendente.</p>'}</section>`;
+  const cab=`<section class="panel" style="margin-bottom:16px"><h3>Aguardando relatório do técnico<span class="hint">${pend.length}</span></h3>${pend.length?`<div class="rows">${pend.map(s=>`<div class="row" data-act="ver" data-id="${s.id}" role="button" tabindex="0"><div class="main"><div class="t">${esc(tecNome(s.agendamento?.tecnicoId))}</div><div class="s">${periodoCurto(s.agendamento)} · ${esc(s.regional)} · ${esc(s.cidadeChegada)}</div></div>${atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:'<span class="chip dot st-Pendente">No prazo</span>'}</div>`).join('')}</div>`:'<p class="mini-empty">Nenhum relatório pendente.</p>'}</section>`;
   const fl=[];filtroGest(S.sol).filter(s=>etapa(s)==='Concluída').forEach(s=>(s.relatorio?.clientes||[]).forEach((c,i)=>fl.push({s,c,i})));
   fl.sort((a,b)=>((a.c.fatDepois!=null)-(b.c.fatDepois!=null))||(a.s.relatorio?.fim||'').localeCompare(b.s.relatorio?.fim||''));
   const semFp=fl.filter(x=>x.c.fatDepois==null).length;
@@ -2410,7 +2443,7 @@ function openSol(id,modo){
      +((s.reagendamentos||[]).length?`<h3>Reagendamentos <span class="chip num">${s.reagendamentos.length}</span></h3><div class="rows">${s.reagendamentos.map(r=>`<div class="row" style="cursor:default"><div class="main"><div class="t">${esc(r.origem)}</div><div class="s">${esc(r.motivo)}</div><div class="s">Antes: ${esc(tecNome(r.de?.tecnicoId))} · ${periodoCurto(r.de)}</div></div><span class="chip num">${fmtTs(r.em)}</span></div>`).join('')}</div>`:'')
      +`<h3>Solicitação</h3><dl class="dl">${dl.map(([k,v])=>`<dt>${esc(k)}</dt><dd>${v==null||v===''||String(v).trim()==='undefined'?'—':esc(v)}</dd>`).join('')}</dl>`;
   }
-  sheet(`<div class="head"><div class="grow"><h2>Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</h2><div class="chips"><span class="chip dot ${stCls(e)}">${etRot(e)}</span>${s.urgencia==='Alta'&&e==='Solicitada'?'<span class="chip urg-Alta">Urgência alta</span>':''}<span class="chip">${esc(s.codigo||'')}</span></div></div><button class="x" type="button" data-act="fechar" aria-label="Fechar">×</button></div>
+  sheet(`<div class="head"><div class="grow"><h2>${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</h2><div class="chips"><span class="chip dot ${stCls(e)}">${etRot(e)}</span>${s.urgencia==='Alta'&&e==='Solicitada'?'<span class="chip urg-Alta">Urgência alta</span>':''}<span class="chip">${esc(s.codigo||'')}</span></div></div><button class="x" type="button" data-act="fechar" aria-label="Fechar">×</button></div>
    ${!encerrada(s)?`<div class="tl-det">${linhaTempo(s)}</div>`:''}${corpo}`);
 }
 function relResumoV1(s){
@@ -2610,7 +2643,10 @@ document.addEventListener('submit',async e=>{
 const q=v=>{v=v==null?'':String(v);return /[;"\n\r]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v};
 async function salvarCsv(nome,cab,linhas){
   const dl=await window.claude?.use?.('downloads');if(!dl)return toast('A exportação não está disponível nesta visualização');
-  try{await dl.save({filename:nome,data:new Blob(['﻿'+[cab.map(q).join(';'),...linhas.map(l=>l.map(q).join(';'))].join('\r\n')],{type:'text/csv;charset=utf-8'})});toast('Planilha pronta')}catch(x){}
+  try{const X=await carregarXLSX();const cv=v=>{if(v==null)return'';if(typeof v!=='string')return v;const t=document.createElement('td');t.textContent=v;const r=txValor(t);return r&&typeof r==='object'&&!(r instanceof Date)?r.v:r};
+    const ws=X.utils.aoa_to_sheet([cab,...linhas.map(l=>l.map(cv))],{cellDates:true,dateNF:'dd/mm/yyyy'});ws['!cols']=cab.map((c,j)=>({wch:Math.min(45,Math.max(10,String(c).length+2,...linhas.slice(0,200).map(l=>String(l[j]??'').length+2)))}));
+    ws['!autofilter']={ref:X.utils.encode_range({s:{r:0,c:0},e:{r:linhas.length,c:cab.length-1}})};const wb=X.utils.book_new();X.utils.book_append_sheet(wb,ws,'Dados');
+    await dl.save({filename:nome.replace(/\.csv$/i,'.xlsx'),data:new Blob([X.write(wb,{bookType:'xlsx',type:'array',cellDates:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});toast('Planilha pronta')}catch(x){toast('Não foi possível gerar a planilha.')}
 }
 function exportarConcluidas(){
   const base=S.area==='rep'?minhas():S.area==='tec'?doTec():filtroGest(S.sol);
@@ -2904,13 +2940,13 @@ function gsol(){
   return titulo(1,'Solicitações','Acompanhe cada pedido até o relatório e veja os indicadores das solicitações.')+subnav('gsol',[['acomp','Acompanhamento'],['ind','Indicadores'],['lemb','Lembretes automáticos']])+(sub==='acomp'?gsolAcomp():sub==='lemb'?gsolLemb():gsolInd());
 }
 const ESTAG=[['Todas','Todas','solicitações','var(--accent)'],['Solicitada','Aguardando agendamento','aguardando aceite e agendamento','var(--s-sol)'],['Agendada','Agendadas','atendimentos agendados','var(--s-ag)'],['Relatório pendente','Realizadas','atendimentos realizados, sem relatório','var(--c3)'],['Concluída','Concluídas','atendimentos concluídos, com relatório','var(--s-ok)']];
-function noPeriodoA(s){if(S.f.aper==='tudo')return true;const d=tsDia(s.criadoEm),h=hoje();const ini=S.f.aper==='ano'?h.slice(0,4)+'-01-01':S.f.aper==='mes'?h.slice(0,8)+'01':addDias(h,-(+S.f.aper)+1);return d>=ini}
+function noPeriodoA(s){if(!S.f.aper||S.f.aper==='tudo')return true;const d=tsDia(s.criadoEm),h=hoje();const ini=/^\d+$/.test(S.f.aper)?addDias(h,-(+S.f.aper)+1):inicioPer(S.f.aper);return d>=ini}
 function linhaTempo(s){
   const e=etapa(s),a=s.agendamento||{},r=s.relatorio||{};
   const enc=encerrada(s);
   const pass=[
-   ['Pedido',fmtTs(s.criadoEm).slice(0,5),true],
-   ['Agendada',a.agendadoEm?fmtTs(a.agendadoEm).slice(0,5):'',!!a.tecnicoId],
+   ['Pedido',s.criadoEm&&!(a.inicio&&tsDia(s.criadoEm)>a.inicio)?fmtTs(s.criadoEm).slice(0,5):'',true],
+   ['Agendada',a.agendadoEm&&!(a.inicio&&tsDia(a.agendadoEm)>a.inicio)?fmtTs(a.agendadoEm).slice(0,5):'',!!a.tecnicoId],
    ['Realizada',a.inicio?fmtD(fimAg(a)).slice(0,5):'',['Relatório pendente','Concluída'].includes(e)],
    ['Relatório',r.enviadoEm?fmtTs(r.enviadoEm).slice(0,5):'',e==='Concluída']];
   const cur=pass.findIndex(p=>!p[2]);
@@ -2920,8 +2956,8 @@ function linhaAcomp(s){
   const e=etapa(s),a=s.agendamento;
   const extra=pedAberto(s)?`<span class="chip ped-chip">${pedAberto(s).tipo==='reag'?'Pede reagendamento':'Pede cancelamento'}</span>`:e==='Relatório pendente'&&atrasoRel(s)>0?`<span class="chip urg-Alta">${atrasoRel(s)}d de atraso</span>`:e==='Solicitada'&&s.urgencia==='Alta'?'<span class="chip urg-Alta">Urgente</span>':'';
   return `<div class="trow" data-act="ver" data-id="${s.id}" role="button" tabindex="0">
-   <div class="tr-main"><div class="t">Regional ${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div>
-    <div class="s">${esc(s.gerenteNome||'')} · ${(s.temas||[]).map(esc).join(', ')}</div>
+   <div class="tr-main"><div class="t">${esc(s.regional)}${s.distrital?' · '+esc(s.distrital):''}</div>
+    <div class="s">${[esc(s.gerenteNome||''),(s.temas||[]).map(esc).join(', ')].filter(Boolean).join(' · ')||'—'}</div>
     <div class="s">${a?.tecnicoId?esc(tecNome(a.tecnicoId))+' · '+periodoCurto(a):s.tecPref?'Sugerido: '+esc(tecNome(s.tecPref))+(s.dataSugerida?' · '+fmtD(s.dataSugerida):''):(s.dataSugerida?'Data sugerida '+fmtD(s.dataSugerida):'Sem técnico')}</div></div>
    ${linhaTempo(s)}
    <div class="end"><span class="chip dot ${stCls(e)}">${e==='Solicitada'?'Chegou':e==='Relatório pendente'?'Realizada':e}</span>${extra}</div></div>`;
@@ -2971,7 +3007,7 @@ function gsolAcomp(){
   const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:k==='PedAlt'?filtroGest(S.sol).filter(ped).length:base.filter(s=>etapa(s)===k).length;
   const temFiltro=!!(S.f.dist||S.f.reg||S.f.tec||S.f.q||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
   l=ordenarAcomp(l);S.listaAcomp=l;
-  const lim=S.f.lim||60;
+  const lim=S.f.lim||20;
   const P=painelPartes();
   return `<div class="pipe">${ESTAG.map(([k,l1,d,c],i)=>`${i>1?'<span class="pipe-seta" aria-hidden="true">→</span>':''}<button type="button" class="pipe-c" data-st="${k}" aria-pressed="${S.f.st===k}" style="--k:${c}"><span class="pipe-l">${l1}</span><b class="num">${cnt(k)}</b><small>${d}</small></button>`).join('')}</div>
   <div class="pipe-x">${[['Não agendada','Não agendadas','Pedidos que não puderam ser atendidos'],['Cancelada','Canceladas','Pedidos cancelados'],['Remarcada','Remarcadas','Visitas que mudaram de data'],['PedAlt','Pedidos de mudança','Pedidos de reagendamento ou cancelamento feitos pelos distritais e regionais']].map(([k,t,d])=>`<button type="button" class="pxc${k==='PedAlt'&&cnt(k)?' pxc-ped':''}" data-st="${k}" aria-pressed="${S.f.st===k}" title="${d}"><span>${t}</span><b class="num">${cnt(k)}</b></button>`).join('')}${temFiltro?'<button type="button" class="btn small limpar-f" data-limparf="1">✕ Limpar filtros</button>':''}</div>
@@ -3309,7 +3345,7 @@ const TAB_ANTIGA={gpainel:['gsol','ind'],glista:['gsol','acomp'],gagenda:['gagt'
 document.addEventListener('click',e=>{const t=e.target.closest('[data-tab]');if(t&&TAB_ANTIGA[t.dataset.tab]){const[n,s]=TAB_ANTIGA[t.dataset.tab];S.sub[n]=s;salvarSub();t.dataset.tab=n}},true);
 document.addEventListener('click',async e=>{
   const sb=e.target.closest('[data-sub]');if(sb){const[t,k]=sb.dataset.sub.split(':');S.sub[t]=k;salvarSub();render();return}
-  const ap=e.target.closest('[data-aper]');if(ap){S.f.aper=ap.dataset.aper;S.f.lim=60;render();return}
+  const ap=e.target.closest('[data-aper]');if(ap){S.f.aper=ap.dataset.aper;S.f.lim=20;render();return}
   if(e.target.closest('[data-limparf]')){Object.assign(S.f,{dist:'',reg:'',tec:'',q:'',aper:'tudo',st:'Todas',lim:60});render();return}
   const am=e.target.closest('[data-agmes]');if(am){const v=+am.dataset.agmes;if(!v){S.ag.ano=+hoje().slice(0,4);S.ag.mes=+hoje().slice(5,7)}else{let m=S.ag.mes+v,a=S.ag.ano;if(m<1){m=12;a--}if(m>12){m=1;a++}S.ag.mes=m;S.ag.ano=a}render();return}
   const dd=e.target.closest('[data-agdia]');if(dd&&!e.target.closest('.agvis')){agAbrirDia(dd.dataset.agp||agPessoaPadrao(),dd.dataset.agdia);return}
@@ -3318,7 +3354,7 @@ document.addEventListener('click',async e=>{
   const un=e.target.closest('[data-unovo]');if(un){const t=byId(S.tec,un.dataset.unovo);S.usuEdit={email:String(t.email||'').toLowerCase(),nome:t.nome,papel:'tecnico',ativo:true,novo:true};render();$('#fusu')?.scrollIntoView({block:'center',behavior:'smooth'});return}
   const t=e.target.closest('[data-act]');if(!t)return;
   switch(t.dataset.act){
-   case'mais':S.f.lim=(S.f.lim||60)+60;render();return;
+   case'mais':S.f.lim=(S.f.lim||20)+20;render();return;
    case'exportxl':return exportarAcompXlsx(t);
    case'agadd':agLerLinhas();S.agEd.linhas.push({cat:'atendimento',txt:'',nova:true});agDesenharDia();return;
    case'agimport':return agImportarAbrir();
@@ -3430,7 +3466,7 @@ async function posAcao(id,obj,f,msg){
 }
 window.__central={get S(){return S},openSol:(...a)=>openSol(...a),etapa:s=>etapa(s),agVisitas:()=>agVisitas(),dispensaRel:s=>dispensaRel(s)};
 
-document.addEventListener('change',e=>{if(e.target.id==='ford'){S.f.ord=e.target.value;S.f.lim=60;render()}});
+document.addEventListener('change',e=>{if(e.target.id==='ford'){S.f.ord=e.target.value;S.f.lim=20;render()}});
 
 /* ================= Lembretes automáticos (prévia; o envio é feito pelo servidor quando for ligado) ================= */
 const LEMB_PRAZO_REL=7,LEMB_ANTEC=7;
@@ -3540,7 +3576,7 @@ function rlista(){
   let l;if(S.f.st==='Remarcada'){S.f.st='Todas';l=filtroLista(base).filter(remarc);S.f.st='Remarcada'}else l=filtroLista(base);
   const cnt=k=>k==='Todas'?base.length:k==='Remarcada'?base.filter(remarc).length:base.filter(s=>etapa(s)===k).length;
   const temFiltro=!!(S.f.rreg||S.f.rtec||S.f.rtema||(S.f.aper&&S.f.aper!=='tudo')||(S.f.st&&S.f.st!=='Todas'));
-  l=ordenarAcomp(l);S.listaAcomp=l;const lim=S.f.lim||60;
+  l=ordenarAcomp(l);S.listaAcomp=l;const lim=S.f.lim||20;
   const escopo=S.gestor?'':`<div class="seg" role="group" aria-label="Quais solicitações"><button type="button" data-rtodas="0" aria-pressed="${!S.f.rtodas}">Minhas solicitações</button><button type="button" data-rtodas="1" aria-pressed="${!!S.f.rtodas}">${dist?'Todas do meu distrito':rs.length>1?'Todas das minhas regionais':'Toda a regional '+esc(rs[0]||'')}</button></div>`;
   const fReg=(S.gestor||rs.length>1)&&(S.gestor||S.f.rtodas)?cb('cbRRegs',{kind:'rregs',value:S.f.rreg||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rreg=v;render()}}):'';
   const fTec=cb('cbRTec',{kind:'tec',value:S.f.rtec?tecNome(S.f.rtec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.rtec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}});
@@ -3558,11 +3594,11 @@ try{if(!S._rlistaIni){S._rlistaIni=1;S.f.rtodas=true}}catch(_){}
 
 /* barra de filtros da lista de solicitações (gestão e distritais/regionais) */
 function barraFiltros(campos,busca,temLista,n){
-  const per=[['tudo','Todo o período'],['30','30 dias'],['90','90 dias'],['mes','Este mês'],['ano','Este ano']];
+  const per=PER_LISTA;
   return `<section class="tb" aria-label="Filtros da lista">
    <div class="tb-f">${campos}</div>
    <div class="tb-b"><div class="tb-per"><span class="tb-l" id="tbPer">Pedidos feitos em</span><div class="seg seg-tr" role="group" aria-labelledby="tbPer">${per.map(([k,t])=>`<button type="button" data-aper="${k}" aria-pressed="${(S.f.aper||'tudo')===k}">${t}</button>`).join('')}</div></div>${busca}</div>
-   ${temLista?`<div class="tb-c"><span class="tb-n"><b class="num">${n}</b> ${n===1?'solicitação':'solicitações'}</span><label class="tb-ord"><span>Ordenar por</span><select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn small tb-x" type="button" data-act="exportxl" ${n?'':'disabled'}>Exportar para Excel</button></div>`:''}
+   ${temLista?`<div class="tb-c"><span class="tb-n"><b class="num">${n}</b> ${n===1?'solicitação':'solicitações'}</span><label class="tb-ord"><span>Ordenar por</span><select class="field" id="ford">${ORD_ACOMP.map(([k,t])=>`<option value="${k}" ${S.f.ord===k?'selected':''}>${t}</option>`).join('')}</select></label><button class="btn small tb-x" type="button" data-act="exportxl" ${n?'':'disabled'}>⬇ Exportar para Excel</button></div>`:''}
   </section>`;
 }
 
@@ -3579,7 +3615,7 @@ const iShift=(tipo,ref,n)=>{const r=iRange(tipo,ref);return ymAdd(r.ini.slice(0,
 const anoAntes=r=>({ini:(+r.ini.slice(0,4)-1)+r.ini.slice(4),fim:(+r.fim.slice(0,4)-1)+r.fim.slice(4)});
 const recebidasEm=(l,r)=>l.filter(s=>{const d=tsDia(s.criadoEm);return d>=r.ini&&d<=r.fim});
 const foiAgendada=s=>!!s.agendamento?.tecnicoId&&s.status!=='Cancelada';
-const diasResp=s=>s.agendamento?.agendadoEm?difDias(tsDia(s.criadoEm),tsDia(s.agendamento.agendadoEm)):null;
+const diasResp=s=>{const a=s.agendamento;if(!a?.agendadoEm||!s.criadoEm)return null;const d=tsDia(a.agendadoEm);if(a.inicio&&d>a.inicio)return null;return difDias(tsDia(s.criadoEm),d)};
 const noPrazoUrg=s=>{const a=s.agendamento,lim=URG_DIAS[s.urgencia];if(!a?.inicio||!lim)return null;return difDias(tsDia(s.criadoEm),a.inicio)<=lim};
 const prefsDe=s=>[...new Set([...(s.tecPrefs||[]),s.tecPref].filter(Boolean))];
 const comTecPref=s=>{const p=prefsDe(s);if(!foiAgendada(s)||!p.length)return null;return p.includes(s.agendamento.tecnicoId)};
@@ -3602,13 +3638,13 @@ function kpisSol(lAll,r){
     tAg:pctN(ag.length,dec.length),t7:pctN(ate7,resp.length),tUrg:pctN(urgOk,urg.length),tTp:pctN(tpOk,tp.length),tReag:pctN(reag.length,ag.length),tRel:pctN(relNoPrazo,realiz.length),sol,solOk,tSol:pctN(solOk,sol.length),tCanc:pctN(canc.length,rec.length)};
 }
 function gsolInd(o){
-  o=o||{};S.f.iper=S.f.iper||'mes';S.f.iref=S.f.iref||hoje().slice(0,8)+'01';
+  o=o||{};S.f.iper=S.f.iper||'tri';S.f.iref=S.f.iref||hoje().slice(0,8)+'01';
   const C=Object.assign({metaUrg:85,metaTecPref:80,metaReag:10},cfg());
   const lAll=o.rep?o.base.filter(s=>(!S.f.rireg||s.regional===S.f.rireg)&&(!S.f.ritec||(s.agendamento?.tecnicoId||s.tecPref)===S.f.ritec)):filtroGest(S.sol),r=iRange(S.f.iper,S.f.iref),rp=iRange(S.f.iper,iShift(S.f.iper,S.f.iref,-1)),ry=anoAntes(r);
   const K=kpisSol(lAll,r),P=kpisSol(lAll,rp),Y=kpisSol(lAll,{...ry});
   const futuro=r.ini>hoje();
   const dlt=(a,b,pp,modo)=>{if(a==null||b==null)return'<span class="kd kd-0">sem base</span>';const d=pp?a-b:b?Math.round((a-b)/b*100):null;if(d==null)return'<span class="kd kd-0">sem base</span>';const bom=modo==='neutro'?null:modo==='menor'?d<0:d>0;return `<span class="kd ${d===0||bom==null?'kd-n':bom?'kd-up':'kd-dn'}" title="${pp===1?'diferença em pontos percentuais':pp===2?'diferença em dias':'variação percentual'}">${d>0?'▲':d<0?'▼':'='} ${Math.abs(d)}${pp?(pp===2?' d':' p.p.'):'%'}</span>`};
-  const card=(t,v,suf,sub,meta,ok,cmp)=>`<div class="ik${meta!=null&&v!=null?(ok?' ik-ok':' ik-x'):''}"><p class="ik-t">${t}</p><p class="ik-v num">${v==null?'—':typeof v==='number'?v.toLocaleString('pt-BR'):v}<small>${v==null?'':suf}</small></p><p class="ik-s">${sub}</p>${meta!=null?`<p class="ik-m"><span class="ik-st ${v==null?'ik-st0':ok?'ik-stok':'ik-stx'}">${v==null?'Sem dados':ok?'Dentro da meta':'Fora da meta'}</span><span class="ik-mv">meta ${meta}</span></p>`:'<p class="ik-m"><span class="ik-mv">sem meta definida</span></p>'}<div class="ik-c">${cmp}</div></div>`;
+  const card=(t,v,suf,sub,meta,ok,cmp)=>`<div class="ik${v==null?' ik-0':''}${meta!=null&&v!=null?(ok?' ik-ok':' ik-x'):''}"><p class="ik-t">${t}</p><p class="ik-v num">${v==null?'—':typeof v==='number'?v.toLocaleString('pt-BR'):v}<small>${v==null?'':suf}</small></p><p class="ik-s">${sub}</p>${meta!=null?`<p class="ik-m"><span class="ik-st ${v==null?'ik-st0':ok?'ik-stok':'ik-stx'}">${v==null?'Sem dados':ok?'Dentro da meta':'Fora da meta'}</span><span class="ik-mv">meta ${meta}</span></p>`:'<p class="ik-m"><span class="ik-mv">sem meta definida</span></p>'}<div class="ik-c">${cmp}</div></div>`;
   const cmp=(k,pp,modo)=>`<span>vs período anterior ${dlt(K[k],P[k],pp,modo)}</span><span>vs ano anterior ${dlt(K[k],Y[k],pp,modo)}</span>`;
   const cRec=`<span>vs período anterior ${dlt(K.rec.length,P.rec.length,0,'neutro')}</span><span>vs ano anterior ${dlt(K.rec.length,Y.rec.length,0,'neutro')}</span>`;
   const resumo=`<div class="ikg">
@@ -3666,7 +3702,7 @@ function gsolInd(o){
    <section class="panel"><h3>Relatórios<span class="hint">atendimentos realizados no período · prazo de ${C.prazoRel} dias</span></h3>${barras([['Entregues no prazo',K.relNoPrazo],['Entregues fora do prazo',K.realiz.filter(s=>s.relatorio?.enviadoEm).length-K.relNoPrazo],['Pendentes em atraso',K.relAtras.length]],K.realiz.length)}</section>`;
   const nav=`<div class="ip"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.map(([k,t])=>`<button type="button" data-iper="${k}" aria-pressed="${S.f.iper===k}">${t}</button>`).join('')}</div>
     <div class="ip-n"><button type="button" class="btn small" data-inav="-1" aria-label="Período anterior">‹</button><b>${r.rot}</b><button type="button" class="btn small" data-inav="1" aria-label="Próximo período" ${futuro||r.fim>=hoje()?'disabled':''}>›</button></div>
-    ${o.rep?'':'<button class="btn small" type="button" data-act="exportarSol">Exportar solicitações</button>'}</div>`;
+    ${o.rep?'':'<button class="btn small" type="button" data-act="exportarSol">⬇ Exportar para Excel</button>'}</div>`;
   const filtros=o.rep?`<div class="tb-f ip-f">${o.regs.length>1?cb('cbRIReg',{kind:'rregs',value:S.f.rireg||'',allLabel:`Todas as regionais (${o.regs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rireg=v;render()}}):''}${cb('cbRITec',{kind:'tec',value:S.f.ritec?tecNome(S.f.ritec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.ritec=(S.tec.find(t=>t.nome===v)||{}).id||'';render()}})}</div>`:`<div class="tb-f ip-f">${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}</div>`;
   return `<div class="ind"><section class="tb">${nav}${filtros}<p class="ip-x">${fmtD(r.ini)} a ${fmtD(r.fim)} · comparado com ${fmtD(rp.ini)} a ${fmtD(rp.fim)} e com ${fmtD(ry.ini)} a ${fmtD(ry.fim)}. Volume e destino pela data do pedido; relatórios pela data do fim do atendimento.</p></section>
    <h3 class="sec">Resumo do período${o.rep?'':'<span><button class="linkbtn" type="button" data-tab="gcad">ajustar metas</button></span>'}</h3>${resumo}${sec1}${sec2}${sec3}</div>`;
@@ -4013,7 +4049,7 @@ function rvVendas(lst){const out=[];lst.forEach(s=>{const dv=dataVisita(s);rvCli
 function rvFiltros(){const r=iRange(S.f.rper,S.f.rref);
   return `<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.map(([k,t])=>`<button type="button" data-rper="${k}" aria-pressed="${S.f.rper===k}">${t}</button>`).join('')}</div>
    <div class="ip-n"><button type="button" class="btn small" data-rnav="-1" aria-label="Período anterior">‹</button><b>${r.rot}</b><button type="button" class="btn small" data-rnav="1" aria-label="Próximo período" ${r.fim>=hoje()?'disabled':''}>›</button></div>
-   ${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}<button class="btn small f-exp" type="button" data-act="exportarSol">Exportar solicitações</button></div>`}
+   ${cbFiltroDist()}${cbFiltroReg('cbFReg','reg')}${cbFiltroTec()}<button class="btn small f-exp" type="button" data-act="exportarSol">⬇ Exportar para Excel</button></div>`}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rper]');if(b){S.f.rper=b.dataset.rper;render();return}
   const n=e.target.closest?.('[data-rnav]');if(n&&!n.disabled){S.f.rref=iShift(S.f.rper||'tri',S.f.rref||hoje().slice(0,8)+'01',+n.dataset.rnav);render()}});
 const rvPer=()=>({mes:'mês',tri:'trimestre',sem:'semestre',ano:'ano'})[S.f.rper];
@@ -4378,7 +4414,7 @@ function linkHotel(cid,ent,sai){if(!cid)return '';let u='https://www.booking.com
 
 function contatoCard(tit,nome,email,tel){
   if(!nome)return '';
-  return `<div class="ctt"><span class="ctt-t">${esc(tit)}</span><b>${esc(nome)}</b><span>${email?esc(email):'<i>e-mail não cadastrado</i>'}</span><span>${tel?esc(tel):'<i>telefone não cadastrado</i>'}</span></div>`;
+  return `<div class="ctt"><span class="ctt-t">${esc(tit)}</span><b>${esc(nome)}</b><span>${email?esc(email):'<i>e-mail não cadastrado</i>'}</span>${tel?`<span>${esc(tel)}</span>`:''}</div>`;
 }
 function cttRegDist(reg,dist){
   const r=regInfo(reg),d=distInfo(dist||r?.distrital);
@@ -4395,7 +4431,7 @@ const inp=(name,val,attrs='')=>`<input class="field" id="n_${name}" name="${name
 const avisoObr=t=>`<p class="obr-aviso" role="note">${t}</p>`;
 function contatoCard(tit,nome,email,tel){
   if(!nome)return '';
-  return `<div class="ctt"><span class="ctt-t">${esc(tit)}</span><b>${esc(nome)}</b><span class="ctt-l">${email?esc(email):'<i>e-mail não cadastrado</i>'}</span><span class="ctt-l">${tel?esc(tel):'<i>telefone não cadastrado</i>'}</span></div>`;
+  return `<div class="ctt"><span class="ctt-t">${esc(tit)}</span><b>${esc(nome)}</b><span class="ctt-l">${email?esc(email):'<i>e-mail não cadastrado</i>'}</span>${tel?`<span class="ctt-l">${esc(tel)}</span>`:''}</div>`;
 }
 const tecsSel=d=>(d.tecPrefs||[]).map(id=>byId(S.tec,id)).filter(Boolean);
 const TRANSP=[['Técnico','Transporte sob responsabilidade do técnico (a)','Carro próprio ou outro meio, por conta do técnico'],['Comercial','Transporte sob responsabilidade da equipe comercial','O regional ou o distrital busca o técnico'],['Aéreo','Aéreo','Voo até o aeroporto mais próximo']];
@@ -4742,7 +4778,7 @@ function resumoNova(d){
     ${lin('Temas',temas.map(esc).join('<br>'))}${lin('Demanda',(d.demandas||[]).map(x=>esc(demandaTxt(x))).join('<br>'))}
     ${lin(tl.length>1?'Técnicos':'Técnico',tl.map(t=>esc(t.nome)).join('<br>'))}${lin('Período',per)}${lin('Deslocamento',rota)}${lin('Hospedagem',on?'':hot)}</dl>
     ${al.length?`<div class="rs-a"><b>Atenção</b><ul>${al.map(x=>`<li>${x}</li>`).join('')}</ul></div>`:''}
-    ${total?`<div class="rs-f"><b>${total===1?'Falta 1 item':`Faltam ${total} itens`}</b><ul>${fal.slice(0,6).map(([,t])=>`<li>${esc(t)}</li>`).join('')}${total>6?`<li>e mais ${total-6}</li>`:''}</ul></div>`:'<div class="rs-ok">Tudo preenchido. Revise e envie.</div>'}
+    ${rsFaltas(fal)}
     <button class="btn primary rs-b" type="submit" id="nsend">Enviar solicitação</button>
     <p class="ferr" id="nerr" hidden></p>
   </div></aside>`;
@@ -4758,13 +4794,17 @@ function nova(){
   const fal=faltasNova(d),ok1=etapaOk(fal,'quem'),ok2=ok1&&etapaOk(fal,'dem');S._etapas=etapasNova(d);
   const rr=()=>{const y=window.scrollY;render();window.scrollTo(0,y)};
   /* 1 · quem */
-  let quem=grupo('Você é',true,`<div class="chs chs-3">${SOL_TIPOS.map(([k,l])=>chx('radio','solTipo',k,l,st===k)).join('')}</div>`);
+  const fixo=!S.gestor&&!!p.regional&&papelPlat()!=='tecnico',minhasR=fixo?minhasRegionais():[];
+  if(fixo&&st!=='reg'){d.solTipo='reg'}
+  let quem=fixo?`<input type="hidden" name="solTipo" value="reg">`:grupo('Você é',true,`<div class="chs chs-3">${SOL_TIPOS.map(([k,l])=>chx('radio','solTipo',k,l,st===k)).join('')}</div>`);
   if(st){
     const nomeCb=st==='gp'?cb('cbNGp',{kind:'gp',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const g=(S.gp||[]).find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:g.email||'',gerenteTelefone:g.telefone||''};rr()}})
       :st==='tec'?cb('cbNTec',{kind:'tecSol',name:'gerenteNome',value:d.gerenteNome,placeholder:'Digite para procurar…',onPick:nm=>{const t=S.tec.find(x=>x.nome===nm)||{};S.draft={...lerNova($('#fnova')),gerenteNome:nm,gerenteEmail:t.email||'',gerenteTelefone:t.telefone||''};rr()}})
       :inp('gerenteNome',d.gerenteNome);
-    const regCb=cb('cbNReg',{kind:'reg',name:'regional',value:d.regional,placeholder:'Digite a regional ou o representante…',onPick:rg=>{const r=regInfo(rg)||{};const x={...lerNova($('#fnova')),regional:rg,distrital:r.distrital||''};if(st==='reg'){x.gerenteNome=r.representante||'';x.gerenteEmail=r.email||'';x.gerenteTelefone=r.telefone||''}S.draft=x;rr()}});
-    const regFd=fd('cbNReg','Regional',true,regCb,st==='reg'?'':'Para qual regional é o atendimento.');
+    const regCb=fixo?(minhasR.length<=1?`<div class="field ro-f">${esc(d.regional||p.regional)}</div><input type="hidden" name="regional" value="${esc(d.regional||p.regional)}">`
+      :cb('cbNReg',{kind:'lista',lista:minhasR,name:'regional',value:d.regional,placeholder:'Escolha a regional…',onPick:rg=>{const r=regInfo(rg)||{};S.draft={...lerNova($('#fnova')),regional:rg,distrital:r.distrital||d.distrital};rr()}}))
+     :cb('cbNReg',{kind:'reg',name:'regional',value:d.regional,placeholder:'Digite a regional ou o representante…',onPick:rg=>{const r=regInfo(rg)||{};const x={...lerNova($('#fnova')),regional:rg,distrital:r.distrital||''};if(st==='reg'){x.gerenteNome=r.representante||'';x.gerenteEmail=r.email||'';x.gerenteTelefone=r.telefone||''}S.draft=x;rr()}});
+    const regFd=fd('cbNReg','Regional',true,regCb,fixo&&minhasR.length>1?'Escolha uma das suas regionais.':st==='reg'?'':'Para qual regional é o atendimento.');
     const nomeFd=fd(st==='reg'?'n_gerenteNome':st==='gp'?'cbNGp':'cbNTec','Seu nome',true,nomeCb);
     const contato=`<div class="row2">${fd('n_gerenteEmail','E-mail',true,inp('gerenteEmail',d.gerenteEmail,'type="email" placeholder="nome@altagenetics.com"'))}${fd('n_gerenteTelefone','Telefone',true,inp('gerenteTelefone',d.gerenteTelefone,'type="tel" placeholder="(00) 00000-0000"'))}</div>`;
     quem+=st==='reg'?`${regFd}${d.regional?`<div class="row2">${nomeFd}</div>${contato}`:''}`:`<div class="row2">${nomeFd}</div>${d.gerenteNome?contato:''}${regFd}`;
@@ -5282,7 +5322,7 @@ function resumoRel(d,s){
   return `<aside class="rs" aria-label="Resumo do relatório"><div class="rs-in"><p class="rs-k">Resumo do relatório</p>
    <dl>${lin('Período',d.inicio&&d.fim&&d.fim>=d.inicio?`${fmtD(d.inicio)}${d.fim!==d.inicio?' a '+fmtD(d.fim):''}<small>${dias.length} dia${dias.length>1?'s':''}, ${ok} preenchido${ok===1?'':'s'}</small>`:'')}
    ${lin('Atividades',Object.entries(cont).map(([k,n])=>`${n}× ${esc(REL_ROT[k])}`).join('<br>'))}${lin('Clientes e prospectos',cli?String(cli):'')}${lin('Pessoas treinadas e ouvintes',pes?String(pes):'')}${lin('Custos da viagem',tc?fmtBRL(tc):'')}</dl>
-   ${fal.length?`<div class="rs-f"><b>${fal.length===1?'Falta 1 item':`Faltam ${fal.length} itens`}</b><ul>${fal.slice(0,6).map(x=>`<li>${esc(x[1])}</li>`).join('')}${fal.length>6?`<li>e mais ${fal.length-6}</li>`:''}</ul></div>`:'<div class="rs-ok">Tudo preenchido. Revise e envie.</div>'}
+   ${rsFaltas(fal)}
    <button class="btn primary rs-b" type="submit" id="rsend2">${s.relatorio?.enviadoEm?'Atualizar relatório':'Enviar relatório e concluir'}</button>
    <button class="btn rs-b2" type="button" data-act="fechar">Continuar depois</button>
    <p class="ferr" id="rerr2" hidden></p></div></aside>`;
@@ -5600,7 +5640,7 @@ function resDistTela(){
   let d=P.d||{};if(rsel){d={...((P.r||{})[rsel]||{})};const RR=S.resR?.[rsel];if(RR===undefined){resRegCarregar(rsel)}else{const pd=RR?.per?.[k]?.d?.pd;if(pd)d.pd=pd;else d._semPd=1}}
   const selReg=regsDist.length>1?cb('cbRDReg',{kind:'lista',lista:regsDist,value:rsel,allLabel:`Todas as regionais (${regsDist.length})`,placeholder:'Regionais · procurar…',onPick:v=>{S.f.rdreg=v;render()}}):'';
   const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
-    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${selReg}${btnAt}</div>`;
+    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}${selReg}<button class="btn small" type="button" data-respdf>⬇ Baixar em PDF</button>${btnAt}</div>`;
   const sb='Aparece quando a base de vendas for carregada.';
   const vD=resV(d),cD=resConv(d),aD=resAmp(d),kD=resCart(d),nD=resNota(d);
   const cards=`<div class="kpis res-kpis">
@@ -5655,7 +5695,7 @@ function resRegTela(){
   S.f.resi=Math.min(S.f.resi||0,Math.max(0,ksx.length-1));const k=ksx[S.f.resi],R=iRange(S.f.resp,k.split(':')[1]);
   const d=(D.per[k]||{}).d||{},e=(E?.per||{})[k]||null;
   const fil=`<div class="filters rv-f"><div class="seg seg-tr" role="group" aria-label="Período">${IPER.filter(([p])=>Object.keys(D.per).some(x=>x.startsWith(p+':'))).map(([p,t])=>`<button type="button" data-resp="${p}" aria-pressed="${S.f.resp===p}">${t}</button>`).join('')}</div>
-    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}</div>`;
+    <div class="ip-n"><button type="button" class="btn small" data-resi="1" ${S.f.resi>=ksx.length-1?'disabled':''} aria-label="Período anterior">‹</button><b>${R.rot}</b><button type="button" class="btn small" data-resi="-1" ${S.f.resi<=0?'disabled':''} aria-label="Próximo período">›</button></div>${sel}<button class="btn small" type="button" data-respdf style="margin-left:auto">⬇ Baixar em PDF</button></div>`;
   const sb='Aparece quando a base de vendas for carregada.';
   const vD=resV(d),cD=resConv(d),aD=resAmp(d),kD=resCart(d),nD=resNota(d);
   const ult=S.sol.filter(s=>s.regional===reg&&realizado(s)).map(s=>fimAg(s.agendamento)).filter(Boolean).sort().pop();
@@ -5736,7 +5776,7 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
     ${S.area==='gest'?cbFiltroReg('cbCReg','creg'):''}
     ${S.tec.length&&S.area!=='tec'?cbTecF('cbCTec','ctec'):''}
     <div class="cc-busca">${ICO_BUSCA}<input class="field" id="ccBusca" type="search" aria-label="Procurar cliente ou cidade" placeholder="Cliente ou cidade · procurar…" value="${esc(S.f.cq||'')}"></div>
-    ${vis.length?`<button class="btn small f-exp" type="button" data-act="exportar">Exportar planilha</button>`:''}
+    ${vis.length?`<button class="btn small f-exp" type="button" data-act="exportar">⬇ Exportar para Excel</button>`:''}
   </div>
   ${!vis.length?`<div class="empty"><b>${S.f.cq?'Nenhum atendimento encontrado':'Nenhum atendimento concluído neste período'}</b><p>${S.f.cq?'Confira a grafia ou limpe a busca para ver todos os atendimentos.':'Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes visitados, as áreas de foco e o faturamento.'}</p></div>`:`
   <div class="kpis">
@@ -5841,13 +5881,13 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
   const fReg=mostraReg?cb('cbCRegs',{kind:'rregs',value:(S.gestor?S.f.creg:S.f.rreg)||'',allLabel:S.gestor?'Todas as regionais':`Todas as regionais (${rs.length})`,placeholder:'Regionais · procurar…',onPick:v=>{if(S.gestor)S.f.creg=v;else S.f.rreg=v;S.f.cmax=20;render()}}):'';
   const fTec=S.tec.length&&S.area!=='tec'?cb('cbCTec',{kind:'tec',value:S.f.ctec?tecNome(S.f.ctec):'',allLabel:'Todos os técnicos',placeholder:'Técnicos · procurar…',onPick:v=>{S.f.ctec=(S.tec.find(t=>t.nome===v)||{}).id||'';S.f.cmax=20;render()}}):'';
   const fTema=cb('cbCTema',{kind:'tema',value:S.f.ctema||'',allLabel:'Todos os temas',placeholder:'Temas · procurar…',onPick:v=>{S.f.ctema=v;S.f.cmax=20;render()}});
-  const per=[['tudo','Todo o período'],['mes','Este mês'],['tri','Trimestre'],['ano','Este ano']];
+  const per=PER_LISTA;
   const temFiltro=!!(S.f.cq||S.f.ctema||S.f.ctec||(S.gestor?S.f.creg:S.f.rreg));
   const filtros=`<section class="tb" aria-label="Filtros dos atendimentos">
    <div class="tb-f">${fReg}${fTec}${fTema}</div>
    <div class="tb-b"><div class="tb-per"><span class="tb-l" id="ccPer">Concluídos em</span><div class="seg seg-tr" role="group" aria-labelledby="ccPer">${per.map(([k,t])=>`<button type="button" data-cper="${k}" aria-pressed="${(S.f.cper||'tudo')===k}">${t}</button>`).join('')}</div></div>
     <div class="cc-busca">${ICO_BUSCA}<input class="field" id="ccBusca" type="search" aria-label="Procurar cliente ou cidade" placeholder="Cliente ou cidade · procurar…" value="${esc(S.f.cq||'')}"></div></div>
-   <div class="tb-c"><span class="tb-n"><b class="num">${vis.length}</b> ${vis.length===1?'atendimento':'atendimentos'}</span>${temFiltro?'<button type="button" class="btn small" data-cclimpar="1">✕ Limpar filtros</button>':''}<button class="btn small tb-x" type="button" data-act="exportar" ${vis.length?'':'disabled'}>Exportar planilha</button></div>
+   <div class="tb-c"><span class="tb-n"><b class="num">${vis.length}</b> ${vis.length===1?'atendimento':'atendimentos'}</span>${temFiltro?'<button type="button" class="btn small" data-cclimpar="1">✕ Limpar filtros</button>':''}<button class="btn small tb-x" type="button" data-act="exportar" ${vis.length?'':'disabled'}>⬇ Exportar para Excel</button></div>
   </section>`;
   return `${pgTit(titulo)}${cabecalhoExtra}${filtros}
   ${!vis.length?`<div class="empty"><b>${temFiltro?'Nenhum atendimento com esses filtros':'Nenhum atendimento concluído neste período'}</b><p>${temFiltro?'Confira a grafia ou limpe os filtros para ver todos os atendimentos.':'Um atendimento aparece aqui quando o técnico envia o relatório, com os clientes atendidos, as áreas de foco e o faturamento.'}</p></div>`:`
@@ -5856,6 +5896,7 @@ function telaConcluidas(base,titulo,cabecalhoExtra=''){
     <div class="kpi" style="--k:var(--accent)"><div class="lbl">Clientes atendidos</div><div class="val num">${uni.length}</div><div class="sub">${uni.length-pr} clientes e ${pr} prospectos, sem repetir</div></div>
     ${comV?`<div class="kpi" style="--k:#bf9a2f"><div class="lbl">Faturamento dos atendidos</div><div class="val num">${brlK(fat)}</div><div class="sub">${S.vendas?'nos 12 meses antes do atendimento, pela base de vendas':'anual, conforme informado no relatório'}</div></div>`:`<div class="kpi" style="--k:#bf9a2f"><div class="lbl">Regionais atendidas</div><div class="val num">${nReg}${totReg>1?`<small> de ${totReg}</small>`:''}</div><div class="sub">${totReg>1?'regionais com pelo menos um atendimento':'com pelo menos um atendimento no período'}</div></div>`}
     <div class="kpi" style="--k:#5bbde8"><div class="lbl">Organização das agendas</div><div class="val num">${nota}${notas.length?'<small> de 10</small>':''}</div><div class="sub">${notas.length?'média das notas dadas pelos técnicos':'nenhuma nota no período'}</div></div>
+    ${(()=>{const av=vis.map(v=>v.s?.avaliacaoReg?.nota).filter(n=>n!=null);const m=av.length?av.reduce((a,b)=>a+b,0)/av.length:null;return `<div class="kpi" style="--k:#17305C"><div class="lbl">Avaliação dos atendimentos</div><div class="val num">${m==null?'—':m.toLocaleString('pt-BR',{maximumFractionDigits:1})}${m==null?'':'<small> de 10</small>'}</div><div class="sub">${m==null?'nenhuma avaliação ainda: avalie ao abrir um atendimento':`média de ${av.length} ${av.length===1?'avaliação':'avaliações'} dos regionais`}</div></div>`})()}
   </div>
   ${comV?concBarra(uni):concFoco(vis)}
   <div class="cc-vh"><h3>${vista==='at'?'Atendimentos':'Clientes atendidos'}</h3>
@@ -5888,7 +5929,7 @@ function resMapa(regs,dist,E,k){
      ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(p.n)}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
   const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(x.n)}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
   return `<section class="panel rm"><div class="rm-h"><div><h3>Carteira de regionais atendidas</h3><p class="muted">Último atendimento realizado em cada regional do distrito, até hoje.</p></div>
-    <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos 360 dias${pD!=null?` (${rvP(pD)})`:''}</span>${pEmp!=null?`<span class="res-cmp">Na empresa, no período: ${rvP(pEmp)} das regionais tiveram atendimento</span>`:''}</div></div>
+    <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos 360 dias${pD!=null?` (${rvP(pD)})`:''}</span>${(()=>{const [pp,rf]=(k||'').split(':');if(!rf)return'';const IR=iRange(pp,rf);const set=new Set(S.sol.filter(s=>realizado(s)&&regs.includes(s.regional)&&(fimAg(s.agendamento)||'')>=IR.ini&&fimAg(s.agendamento)<=IR.fim).map(s=>s.regional));const pc=L.length?set.size/L.length*100:null;return `<span class="res-cmp">No período (${IR.rot}): <span class="rm-pb">${set.size} de ${L.length}</span> regionais do distrito tiveram atendimento${pc!=null?` (${rvP(pc)})`:''}${pEmp!=null?` · empresa ${rvP(pEmp)}`:''}</span>`})()}</div></div>
    <div class="rm-g"><div class="rm-m">${mapa}<ul class="rm-leg">${['ok','ant','nun'].map(s=>`<li><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${cnt(s)}</b></li>`).join('')}</ul></div>
    <div class="rm-l">${lista('ok')}${lista('ant')}${lista('nun')}</div></div></section>`;
 }
@@ -5963,12 +6004,63 @@ async function txExportar(t,bt){
     await dl.save({filename:`${slug}-${hoje()}.xlsx`,data:new Blob([X.write(wb,{bookType:'xlsx',type:'array',cellDates:true})],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'})});
     toast('Planilha pronta')}catch(x){toast('Não foi possível gerar a planilha.')}finally{bt.disabled=false;bt.textContent=ot}}
 function txDecorar(root){root.querySelectorAll('table').forEach(t=>{if(t.dataset.tx||t.closest('#fmapa'))return;t.dataset.tx=1;
+  if(!t.matches('.agmat,.disp,.ag4,.res-plac')){t.classList.add('mc');const hr=t.tHead?[...t.tHead.rows].pop():null;if(hr){const hs=[...hr.cells].map(c=>c.textContent.replace(/[↕↑↓]/g,'').trim());[...t.tBodies].forEach(b=>[...b.rows].forEach(r=>{if(r.classList.contains('cc-x'))return;[...r.cells].forEach((c,i)=>{if(!c.dataset.l&&hs[i]&&c.colSpan<=1)c.dataset.l=hs[i]})}))}}
   const alvo=t.closest('.tablewrap')||t,bar=document.createElement('div');bar.className='tx-bar';
   bar.innerHTML='<button class="btn small tx-btn" type="button" title="Baixar esta tabela como planilha do Excel">⬇ Exportar para Excel</button>';
   bar.firstChild.addEventListener('click',e=>{e.stopPropagation();txExportar(t,e.currentTarget)});alvo.parentNode.insertBefore(bar,alvo)})}
 {const ob=new MutationObserver(()=>{['#app','#sheetRoot'].forEach(q=>{const r=document.querySelector(q);if(r)txDecorar(r)})});
  const go=()=>['#app','#sheetRoot'].forEach(q=>{const r=document.querySelector(q);if(r){ob.observe(r,{childList:true,subtree:true});txDecorar(r)}});
  document.readyState==='loading'?document.addEventListener('DOMContentLoaded',go):go()}
+
+/* ===== Auditoria D&R (29/12) ===== */
+function rsFaltas(fal){if(!fal.length)return '<div class="rs-ok">Tudo preenchido. Revise e envie.</div>';
+  const et=fal[0][0],cur=fal.filter(x=>x[0]===et),resto=fal.length-cur.length,NE={quem:'Quem está solicitando',dem:'A demanda',qd:'Quando e onde'};
+  return `<div class="rs-f"><b>${NE[et]?`Para concluir “${NE[et]}”`:'Para concluir esta etapa'}</b><ul>${cur.slice(0,6).map(x=>`<li>${esc(x[1])}</li>`).join('')}${cur.length>6?`<li>e mais ${cur.length-6}</li>`:''}</ul>${resto?`<small class="rs-r">Depois: mais ${resto} ${resto===1?'item':'itens'} nas próximas etapas.</small>`:''}</div>`}
+
+/* ===== Oportunidades D&R (29/12): avaliação do regional, solicitar de novo, PDF e novidades ===== */
+const tsMs=x=>typeof x==='number'?x:x&&x.seconds?x.seconds*1000:(Date.parse(x)||0);
+let _svId=null;
+document.addEventListener('click',e=>{const v=e.target.closest?.('[data-act="ver"][data-id]');if(v)_svId=v.dataset.id},true);
+function svExtra(s){const e=etapa(s),av=s.avaliacaoReg;let h='';
+  if(e==='Concluída'){
+    if(av)h+=`<h3>Avaliação do atendimento pelo regional</h3><div class="av-r"><b class="num">${av.nota}<small> de 10</small></b><div>${av.coment?`<p>${esc(av.coment)}</p>`:''}<small class="muted">${esc(av.nome||'')}${av.em?' · '+fmtTs(av.em):''}</small></div></div>`;
+    else if(S.area==='rep'&&S.canWrite&&!S.gestor)h+=`<h3>Como foi este atendimento?</h3><p class="muted av-d">Dê uma nota de 0 a 10. Ela ajuda a gestão a melhorar o serviço da equipe técnica e não aparece para o técnico.</p>
+      <div class="av-n" role="radiogroup" aria-label="Nota do atendimento">${Array.from({length:11},(_,i)=>`<button type="button" role="radio" aria-checked="false" data-avn="${i}">${i}</button>`).join('')}</div>
+      <label class="av-l">Comentário <span class="muted">(opcional)</span><textarea class="field" id="av_c" rows="2" placeholder="O que foi muito bom ou o que pode melhorar"></textarea></label>
+      <div class="av-b"><button class="btn primary" type="button" data-avsalvar="${s.id}" disabled>Enviar avaliação</button></div>`}
+  if(S.area==='rep'&&S.canWrite)h+=`<div class="sv-a"><button class="btn" type="button" data-denovo="${s.id}">↻ Solicitar de novo</button><span class="muted">Abre um novo pedido já preenchido com os dados deste. Você só escolhe as datas.</span></div>`;
+  return h?`<section class="sv-x">${h}</section>`:''}
+new MutationObserver(()=>{const sh=document.querySelector('#sheetRoot .sheet');if(!sh||sh.dataset.svx||!_svId)return;const s=S.sol.find(x=>x.id===_svId);if(!s)return;
+  if(!sh.querySelector('[data-act="ver"]')&&!sh.textContent.includes(s.regional||'§'))return;
+  sh.dataset.svx=1;const h=svExtra(s);if(h)sh.insertAdjacentHTML('beforeend',h)}).observe(document.getElementById('sheetRoot')||document.body,{childList:true,subtree:true});
+document.addEventListener('click',async e=>{
+  const n=e.target.closest?.('[data-avn]');if(n){const g=n.parentElement;g.querySelectorAll('[data-avn]').forEach(b=>b.setAttribute('aria-checked',b===n?'true':'false'));g.dataset.v=n.dataset.avn;const b=document.querySelector('[data-avsalvar]');if(b)b.disabled=false;return}
+  const sv=e.target.closest?.('[data-avsalvar]');if(sv){const s=S.sol.find(x=>x.id===sv.dataset.avsalvar),g=document.querySelector('.av-n');if(!s||!g?.dataset.v)return;
+    const av={nota:+g.dataset.v,coment:(document.getElementById('av_c')?.value||'').trim(),nome:S.perfil?.nome||'',por:S.uid||null,em:Date.now()};
+    sv.disabled=true;sv.textContent='Enviando…';
+    try{await S.db.doc('solicitacoes/'+s.id).update({avaliacaoReg:av,atualizadoEm:Date.now()});s.avaliacaoReg=av;const x=sv.closest('.sv-x');if(x)x.outerHTML=svExtra(s);toast('Avaliação enviada. Obrigado!')}
+    catch(_){sv.disabled=false;sv.textContent='Enviar avaliação';toast('Não foi possível enviar. Verifique a conexão.')}return}
+  const dn=e.target.closest?.('[data-denovo]');if(dn){const s=S.sol.find(x=>x.id===dn.dataset.denovo);if(!s)return;const p=S.perfil?.papel==='rep'?S.perfil:{};const temas=s.temas||[];
+    const tl=TEMAS_LEITE.filter(x=>x.radio?temas.some(t=>/^Genética - Leite/.test(t)):x.chk?temas.some(t=>t.startsWith('Softwares - ')):temas.includes(x.v)).map(x=>x.k);
+    const tc=TEMAS_CORTE.filter(x=>temas.includes(x.v)).map(x=>x.k);
+    const dr={solTipo:s.solTipo||'reg',regional:s.regional||'',distrital:s.distrital||'',gerenteNome:p.nome||s.gerenteNome||'',gerenteEmail:p.email||s.gerenteEmail||'',gerenteTelefone:p.telefone||s.gerenteTelefone||'',
+      perfis:s.perfis?.length?s.perfis:['Leite'],demandas:JSON.parse(JSON.stringify(s.demandas||[])),tl,tc,genOpc:s.genOpc||'',swOpc:s.swOpc||[],objetivo:s.objetivo||'',clientesPrev:s.clientesPrev||'',tecPrefs:s.tecPrefs||(s.tecPref?[s.tecPref]:[]),
+      transporte:s.transporte||'',cidadeChegada:s.cidadeChegada||'',obsTrajeto:s.obsTrajeto||'',aeroporto:s.aeroporto||'',trechoFinal:s.trechoFinal||'',buscaNome:s.buscaNome||'',localEncontro:s.localEncontro||'',horaSaida:s.horaSaida||'',horaChegada:s.horaChegada||'',horaBusca:s.horaBusca||'',
+      cidadesHosp:s.cidadesHospedagem||[],hospResp:s.hospResp||'',semHosp:!!s.semHospedagem,hoteis:(s.hoteis&&s.hoteis.length?s.hoteis:[{},{},{}])};
+    closeSheet();const b=document.createElement('button');b.type='button';b.dataset.tab='nova';b.hidden=true;document.body.appendChild(b);b.click();b.remove();
+    S.draft=dr;S.enviado=null;render();scrollTo(0,0);toast('Pedido preenchido com os dados do anterior. Confira e escolha as datas.');return}
+  if(e.target.closest?.('[data-respdf]')){const t0=document.title,R=document.querySelector('.ip-n b')?.textContent||'',q=document.querySelector('.res-nota b')?.textContent||'';
+    document.title=`Resultados ${q} ${R}`.replace(/\s+/g,' ').trim();document.body.classList.add('pr-res');
+    const fim=()=>{document.body.classList.remove('pr-res');document.title=t0;removeEventListener('afterprint',fim)};addEventListener('afterprint',fim);setTimeout(()=>print(),50);return}
+});
+/* novidades desde a última visita */
+function novidades(){const key='cat-ultvis-'+(S.uid||S.perfil?.email||'');
+  if(S._ultVis===undefined){try{S._ultVis=+localStorage.getItem(key)||0;localStorage.setItem(key,String(Date.now()))}catch(_){S._ultVis=0}}
+  const t=S._ultVis;if(!t)return'';const l=minhas();
+  const ag=l.filter(s=>tsMs(s.agendamento?.agendadoEm)>t).length,rel=l.filter(s=>tsMs(s.relatorio?.enviadoEm)>t).length,nao=l.filter(s=>['Cancelada','Não agendada'].includes(etapa(s))&&tsMs(s.atualizadoEm)>t).length;
+  const it=[ag&&`<button type="button" class="nov-i" data-tab="rlista"><b>${ag}</b> ${ag===1?'atendimento agendado':'atendimentos agendados'}</button>`,rel&&`<button type="button" class="nov-i" data-tab="rconc"><b>${rel}</b> ${rel===1?'relatório novo':'relatórios novos'}</button>`,nao&&`<button type="button" class="nov-i" data-tab="rlista"><b>${nao}</b> ${nao===1?'pedido cancelado ou não agendado':'pedidos cancelados ou não agendados'}</button>`].filter(Boolean);
+  const qd=new Date(t).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às');
+  return it.length?`<div class="nov"><span class="nov-t">Desde a sua última visita (${qd}):</span>${it.join('')}</div>`:`<div class="nov nov-0"><span class="nov-t">Nada mudou desde a sua última visita (${qd}).</span></div>`}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

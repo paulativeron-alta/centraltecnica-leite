@@ -1445,6 +1445,26 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .av-tc{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:.84rem;font-weight:600}.av-tc .lb-av{width:26px;height:26px;font-size:.68rem}
 .av-hj{background:#dff3e7;color:#1f7a4a}
 @media (max-width:760px){.av-c{flex-wrap:wrap}.av-st{margin-left:0;width:100%}}
+.fer-ph{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;margin-bottom:12px;flex-wrap:wrap}.fer-ph h3{margin:0 0 4px}.fer-ph p{margin:0;font-size:.84rem;max-width:80ch}
+.fer-pl{display:grid;gap:10px}.fer-pc{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}
+.fer-pm{display:grid;gap:3px;font-size:.88rem}.fer-pa{display:flex;gap:6px;flex-wrap:wrap}
+.fer-av{margin:6px 0 0;padding:8px 10px 8px 26px;border-radius:8px;background:#fbf2d9;color:#6b5208;font-size:.82rem}.fer-ok{color:#1f7a4a;font-size:.84rem;font-weight:600;margin:4px 0 0}
+.fer-al{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fer-al li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 12px;border-radius:10px;background:var(--sunk);font-size:.86rem}
+.fer-tg{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:12px}
+.fer-tc{display:grid;gap:10px;padding:14px;border:1px solid var(--line);border-radius:14px;background:var(--surface)}.fer-tc0{opacity:.8;background:var(--sunk);grid-template-columns:1fr auto;align-items:center}
+.fer-th{display:flex;align-items:center;gap:10px}.fer-th>div{display:grid;min-width:0;flex:1}.fer-th small{font-size:.74rem}
+.fer-n{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;text-align:center}.fer-n b{font-size:1.35rem;color:var(--alta);display:block}.fer-n small{font-size:.72rem;color:var(--muted)}.fer-n div:first-child b{color:#bf9a2f}
+.fer-bar{height:8px;border-radius:4px;background:var(--sunk);overflow:hidden}.fer-bar i{display:block;height:100%;background:#295097;border-radius:4px}.fer-tc .lb-s{justify-self:start}
+.fm{display:grid;gap:4px}.fm-r{display:grid;grid-template-columns:190px 1fr;align-items:center;gap:10px;min-height:28px}.fm-n{font-size:.84rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.fm-t{position:relative;height:22px;border-radius:6px;background:repeating-linear-gradient(90deg,var(--sunk) 0 calc(100%/12 - 1px),var(--line) calc(100%/12 - 1px) calc(100%/12))}
+.fm-m{background:none;height:18px}.fm-m span{position:absolute;top:0;font-size:.72rem;color:var(--muted);text-transform:capitalize;padding-left:4px}
+.fm-b{position:absolute;top:3px;bottom:3px;border-radius:4px;background:#bf9a2f;display:block}.fm-p{background:#e3d2a0}.fm-q{background:repeating-linear-gradient(135deg,#bf9a2f 0 4px,#f1e3b5 4px 8px)}
+.fm-h{position:absolute;top:-2px;bottom:-2px;width:2px;background:var(--alta);border-radius:2px}
+.fm-leg{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:.8rem;color:var(--muted)}.fm-leg span{display:inline-flex;align-items:center;gap:6px}.fm-leg i{position:static;display:inline-block;width:18px;height:10px}
+.fer-ml{list-style:none;margin:0;padding:0;display:grid;gap:6px}.fer-ml li{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:8px 12px;border-radius:10px;background:var(--sunk);font-size:.86rem}
+.fer-res{padding:10px 12px;border-radius:10px;background:var(--soft);font-size:.88rem}.fer-x{color:#a1271f}.fer-opts{display:grid;gap:6px}
+@media (max-width:760px){.fer-pc{grid-template-columns:auto 1fr}.fer-pa{grid-column:1/-1}.fm-r{grid-template-columns:96px 1fr}}
+.fer-vd{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.fer-vc{display:flex;gap:8px;align-items:center;font-weight:600}.fer-vn{display:grid;gap:4px;max-width:320px}.fer-vt{font-size:.76rem}
 </style>
 </head>
 <body>
@@ -3231,14 +3251,15 @@ function agEquipe(){
    <div class="agleg">${AG_PRIO.filter(k=>k!=='aniversario').map(k=>`<span><i style="background:${AG_CAT[k][1]}"></i>${AG_CAT[k][0]}</span>`).join('')}</div></section>`;
 }
 function gagt(){
-  const sub=['cal','equipe','visitas','banco'].includes(S.sub.gagt)?S.sub.gagt:'cal';
+  const sub=['cal','equipe','visitas','banco','ferias'].includes(S.sub.gagt)?S.sub.gagt:'cal';
   let corpo='';
   if(sub==='cal')corpo=agPedidosPainel()+agControles('cal')+(agPessoaPadrao()?agCalendario(agPessoaPadrao()):`<div class="panel ag-vazio"><h3>Escolha um técnico</h3><p class="muted">Digite o nome na busca acima para ver e lançar a agenda dele.</p></div>`);
   if(sub==='equipe')corpo=agPedidosPainel();
   if(sub==='equipe')corpo+=agControles('equipe')+agEquipe();
   if(sub==='visitas')corpo=agVisitasTela();
   if(sub==='banco')corpo=gBanco();
-  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. Os atendimentos agendados na Central entram sozinhos.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Atendimentos agendados'],['banco','Banco de horas']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
+  if(sub==='ferias')corpo=ferTela();
+  return titulo(2,'Agenda Técnica','Calendário de cada técnico e da equipe. Os atendimentos agendados na Central entram sozinhos.')+subnav('gagt',[['cal','Calendário'],['equipe','Visão da equipe'],['visitas','Atendimentos agendados'],['banco','Banco de horas'],['ferias','Férias']])+(S.ag.carregada?'':'<p class="mini-empty">Carregando a agenda…</p>')+corpo;
 }
 /* Equipe técnica: minha agenda em calendário + visitas */
 function tagendaCal(){
@@ -6248,6 +6269,156 @@ function agVisitasTela(){
   return `${filtrosGest(false)}${kpis}<div class="av-h"><h3>${({prox:'Próximos atendimentos',pend:'Aguardando relatório do técnico',todos:'Todos os atendimentos em aberto'})[v]}</h3>${seg}</div>${corpo}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-avis]');if(!b)return;S.f.avis=b.dataset.avis;render()});
+
+/* ===== Controle de férias (29/12) ===== */
+const FER_CLT=30,FER_DESDE='2026-01-01';
+const anoMais=(iso,n)=>{const[y,m,d]=iso.split('-').map(Number);const x=new Date(y+n,m-1,d,12);if(x.getMonth()!==m-1)x.setDate(0);return x.toISOString().slice(0,10)};
+const diasCorr=(a,b)=>difDias(a,b)+1;
+const ferTec=id=>S.tec.find(t=>t.id===id)||{};
+const FER_SUG={'alexandre':['anual',10],'fabio':['anual',10],'alice':['clt'],'bianca':['clt'],'itamar':['clt'],'paula':['clt'],'rafael':['clt'],'rayce':['clt'],'reginaldo':['clt']};
+function ferRegime(t){if(t.ferRegime)return{r:t.ferRegime,dias:+t.ferDias||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:true};const k=norm(t.nome||'').split(' ')[0];const s=FER_SUG[k];return{r:s?s[0]:'',dias:s&&s[1]||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:false}}
+/* períodos de férias já na agenda (dias com "Férias"), juntando fins de semana e feriados no meio */
+function ferPeriodos(p){const ds=[];Object.entries(S.ag.docs||{}).forEach(([id,doc])=>{if(!id.startsWith(p+'__'))return;const ano=id.split('__')[1];Object.entries(doc).forEach(([k,l])=>{if(k[0]==='_'||!Array.isArray(l))return;if(l.some(s=>agParse(s).cat==='ferias'))ds.push(ano+'-'+k)})});
+  ds.sort();const out=[];ds.forEach(d=>{const b=out[out.length-1];if(b){let ok=true;for(let x=addDias(b.fim,1);x<d;x=addDias(x,1)){const w=new Date(x+'T12:00').getDay();if(!(w===0||w===6||(agFeriados(+x.slice(0,4))||{})[x])){ok=false;break}}if(ok){b.fim=d;return}}out.push({ini:d,fim:d})});
+  out.forEach(b=>b.dias=diasCorr(b.ini,b.fim));return out}
+function ferPedidos(p){const out=[];Object.entries(S.ag.docs||{}).forEach(([id,doc])=>{if(!id.startsWith(p+'__'))return;(doc._fer||[]).forEach(x=>out.push({...x,p,ano:id.split('__')[1]}))});return out.sort((a,b)=>a.ini<b.ini?-1:1)}
+function ferPedidosTodos(){return S.tec.flatMap(t=>ferPedidos(t.id))}
+/* saldo de um técnico */
+function ferSaldo(t){const R=ferRegime(t),h=hoje(),per=ferPeriodos(t.id);
+  if(R.r==='anual'){const a=h.slice(0,4),usa=per.filter(x=>x.ini.slice(0,4)===a);const tir=usa.filter(x=>x.ini<=h).reduce((s,x)=>s+x.dias,0),ag=usa.filter(x=>x.ini>h).reduce((s,x)=>s+x.dias,0);
+    return{R,direito:R.dias,tirados:tir,agend:ag,saldo:Math.max(0,R.dias-tir-ag),vence:a+'-12-31',ref:`ano de ${a}`,per,aq:[]}}
+  if(R.r!=='clt'||!R.adm)return{R,per,aq:[],saldo:null};
+  const aq=[];for(let k=0;k<60;k++){const ini=anoMais(R.adm,k),fim=addDias(anoMais(R.adm,k+1),-1);if(ini>h)break;const conc=addDias(anoMais(R.adm,k+2),-1);if(conc<h)continue;aq.push({ini,fim,conc,comp:fim<h,usados:0,ps:[]})}
+  const cmp=aq.filter(a=>a.comp);if(cmp[0])cmp[0].usados=Math.min(FER_CLT,R.aj);cmp.forEach(a=>{a.vend=0;a.gozo=0});
+  ferPedidos(t.id).filter(x=>x.status==='aprovado'&&+x.venda>0).forEach(x=>{const a=cmp.find(z=>z.ini===x.aq)||cmp.find(z=>z.usados<FER_CLT)||cmp[0];if(a){const v=Math.min(+x.venda,FER_CLT-a.usados);a.usados+=v;a.vend+=v}});
+  per.forEach(p=>{let rest=p.dias;for(const a of cmp){if(p.ini<=a.fim)continue;const liv=FER_CLT-a.usados;if(liv<=0)continue;const u=Math.min(liv,rest);a.usados+=u;a.gozo+=u;a.ps.push({...p,u});rest-=u;if(!rest)break}});
+  const saldo=cmp.reduce((s,a)=>s+Math.max(0,FER_CLT-a.usados),0),ab=cmp.find(a=>a.usados<FER_CLT),atual=aq[aq.length-1];
+  const tir=cmp.reduce((s2,a)=>s2+a.ps.filter(x=>x.ini<=h).reduce((q,x)=>q+x.u,0),0)+(cmp[0]?Math.min(FER_CLT,R.aj):0),ag=per.filter(x=>x.ini>h).reduce((s2,x)=>s2+x.dias,0);
+  return{R,direito:cmp.length*FER_CLT,tirados:tir,agend:ag,saldo,vence:ab?ab.conc:'',ref:ab?`período ${fmtD(ab.ini)} a ${fmtD(ab.fim)}`:'',per,aq,atual,ab,vend:cmp.reduce((q,a)=>q+a.vend,0)}}
+/* avisos */
+function ferAvisos(){const h=hoje(),out=[],C=cfg(),lim=+C.ferLimite||3,fim12=addDias(h,365);
+  const tecs=sortN(S.tec);
+  tecs.forEach(t=>{const s=ferSaldo(t);if(s.saldo&&s.vence){const d=difDias(h,s.vence);if(d<=120)out.push({k:'venc',g:d<0?3:d<=60?2:1,t:`<b>${esc(t.nome)}</b>: ${s.saldo} ${s.saldo===1?'dia':'dias'} de férias ${d<0?`venceram em ${fmtD(s.vence)}`:`vencem em ${fmtD(s.vence)} (${d} dias)`}.`})}
+    if(s.R.r==='clt')s.aq.filter(a=>a.comp&&a.ps.length).forEach(a=>{const ps=a.ps;if(ps.length>3)out.push({k:'clt',g:2,t:`<b>${esc(t.nome)}</b>: férias do período ${fmtD(a.ini)} a ${fmtD(a.fim)} divididas em ${ps.length} partes (o máximo pela CLT são 3).`});
+      ps.filter(p=>p.dias<5).forEach(p=>out.push({k:'clt',g:2,t:`<b>${esc(t.nome)}</b>: período de ${p.dias} ${p.dias===1?'dia':'dias'} (${fmtD(p.ini)}) é menor que 5 dias.`}));
+      if(a.gozo>=(FER_CLT-a.vend)-13&&!ps.some(p=>p.dias>=14)&&!(a===s.aq[0]&&s.R.aj))out.push({k:'clt',g:1,t:`<b>${esc(t.nome)}</b>: nenhum período de 14 dias ou mais no período ${fmtD(a.ini)} a ${fmtD(a.fim)}.`})});
+    const fut=[...s.per.filter(p=>p.fim>=h).map(p=>({...p,st:'agendadas'})),...ferPedidos(t.id).filter(x=>x.status==='pendente'&&x.fim>=h).map(x=>({ini:x.ini,fim:x.fim,st:'pedidas'}))];
+    fut.forEach(p=>S.sol.filter(x=>x.agendamento?.tecnicoId===t.id&&['Agendada'].includes(x.status)&&x.agendamento.inicio<=p.fim&&(x.agendamento.fim||x.agendamento.inicio)>=p.ini).forEach(x=>out.push({k:'choq',g:3,id:x.id,t:`<b>${esc(t.nome)}</b>: férias ${p.st} de ${fmtD(p.ini)} a ${fmtD(p.fim)} batem com o atendimento em <b>${esc(x.regional||'')}</b> (${fmtD(x.agendamento.inicio)}).`})))});
+  const cnt={};tecs.forEach(t=>{const ps=[...ferPeriodos(t.id),...ferPedidos(t.id).filter(x=>x.status==='pendente')];ps.forEach(p=>{for(let d=p.ini<h?h:p.ini;d<=p.fim&&d<=fim12;d=addDias(d,1)){(cnt[d]=cnt[d]||new Set()).add(t.nome)}})});
+  const dias=Object.keys(cnt).filter(d=>cnt[d].size>lim).sort();let r=null;const rs=[];dias.forEach(d=>{if(r&&addDias(r.fim,1)===d){r.fim=d;r.max=Math.max(r.max,cnt[d].size);cnt[d].forEach(n=>r.n.add(n))}else{r={ini:d,fim:d,max:cnt[d].size,n:new Set(cnt[d])};rs.push(r)}});
+  rs.forEach(r=>out.push({k:'junt',g:2,t:`De ${fmtD(r.ini)} a ${fmtD(r.fim)}: até <b>${r.max} técnicos</b> de férias ao mesmo tempo (limite: ${lim}). ${esc([...r.n].join(', '))}.`}));
+  return out.sort((a,b)=>b.g-a.g)}
+const FER_AV={venc:'Saldo vencendo',choq:'Choque com atendimento',junt:'Muitos de férias juntos',clt:'Divisão fora da regra da CLT'};
+/* validação de um pedido */
+function ferChecar(p,ini,fim,venda){const t=ferTec(p),s=ferSaldo(t),av=[];venda=+venda||0;if(venda){if(s.R.r!=='clt')av.push('A venda de férias (abono pecuniário) vale só para técnicos CLT.');else if(s.ab){const ja=s.ab.vend||0;if(ja+venda>10)av.push(`Pela CLT, dá para vender no máximo 10 dias por período aquisitivo${ja?` (já ${ja===1?'foi vendido 1 dia':'foram vendidos '+ja+' dias'} neste período)`:''}.`);const lim=addDias(s.ab.fim,-15);if(hoje()>lim)av.push(`O prazo legal para pedir a venda deste período terminou em ${fmtD(lim)} (15 dias antes do fim do período aquisitivo). Fora do prazo, a venda depende de acordo com a empresa.`)}}
+  if(!ini||!fim||fim<ini)return av;const n=diasCorr(ini,fim);
+  if(s.R.r==='clt'&&n<5)av.push('Pela CLT, cada período de férias precisa ter pelo menos 5 dias.');
+  if(s.saldo!=null&&n+venda>s.saldo)av.push(`O saldo disponível é de ${s.saldo} ${s.saldo===1?'dia':'dias'}${venda?` (o pedido usa ${n+venda}: ${n} de descanso + ${venda} vendidos)`:''}.`);
+  if(s.R.r==='clt'&&s.ab&&s.ab.ps.length>=2&&!s.ab.ps.some(x=>x.dias>=14)&&n<14)av.push('Ainda falta um período de pelo menos 14 dias neste período aquisitivo.');
+  if(s.R.r==='clt'&&s.ab&&s.ab.ps.length>=3)av.push('Este período aquisitivo já tem 3 partes de férias (máximo pela CLT).');
+  S.sol.filter(x=>x.agendamento?.tecnicoId===p&&x.status==='Agendada'&&x.agendamento.inicio<=fim&&(x.agendamento.fim||x.agendamento.inicio)>=ini).forEach(x=>av.push(`Bate com o atendimento agendado em ${x.regional||''} (${fmtD(x.agendamento.inicio)}).`));
+  return av}
+async function ferPedSalvar(p,ano,fn){const id=agDocId(p,ano),l=(agDoc(p,ano)._fer||[]).map(x=>({...x}));fn(l);await S.db.collection(P_AG).doc(id).update({_pessoa:p,_ano:+ano,_fer:l});Object.assign(S.ag.docs[id]=S.ag.docs[id]||{},{_pessoa:p,_ano:+ano,_fer:l})}
+async function ferLancarAgenda(p,ini,fim,tirar){const muda={};for(let d=ini;d<=fim;d=addDias(d,1)){const ano=d.slice(0,4),id=agDocId(p,ano),k=d.slice(5),cur=((muda[id]||{})[k])||(agDoc(p,ano)[k]||[]).slice();
+    const tem=cur.some(s=>agParse(s).cat==='ferias');let nv=cur;if(tirar)nv=cur.filter(s=>agParse(s).cat!=='ferias');else if(!tem)nv=['ferias|Férias',...cur.filter(s=>!['homeoffice','livre','outros'].includes(agParse(s).cat))];
+    (muda[id]=muda[id]||{_pessoa:p,_ano:+ano})[k]=nv}
+  for(const id of Object.keys(muda)){await S.db.collection(P_AG).doc(id).update(muda[id]);Object.assign(S.ag.docs[id]=S.ag.docs[id]||{},muda[id])}}
+/* ---------- formulário de pedido / lançamento ---------- */
+function ferAbrir(p,modo){const g=modo==='gest';const tecs=sortN(S.tec);
+  sheet(`<div class="shead"><h2>${g?'Lançar férias':'Pedir férias'}</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
+   <form class="f fer-f" id="ffer" data-modo="${g?'gest':'tec'}" novalidate>
+    ${g?`<label class="full">Técnico<select class="field" id="fer_p" name="p">${tecs.map(t=>`<option value="${t.id}" ${t.id===p?'selected':''}>${esc(t.nome)}</option>`).join('')}</select></label>`:`<input type="hidden" id="fer_p" name="p" value="${esc(p)}">`}
+    <label>Primeiro dia de férias<input class="field" type="date" id="fer_i" name="ini" required></label>
+    <label>Último dia de férias<input class="field" type="date" id="fer_f" name="fim" required></label>
+    <div class="full fer-vd"><label class="fer-vc"><input type="checkbox" id="fer_v" name="vender"> Vender dias de férias (abono pecuniário)</label><label class="fer-vn" hidden>Quantos dias vender<input class="field" type="number" id="fer_vn" name="venda" min="1" max="10" value="10"><small class="muted">Pela CLT, até 10 dias (1/3 das férias) por período aquisitivo. Vale só para CLT.</small></label></div>
+    <label class="full">Observação <span class="muted">(opcional)</span><textarea class="field" id="fer_o" name="obs" rows="2" placeholder="${g?'Ex.: combinado com o técnico em reunião':'Ex.: viagem em família; posso ajustar a data se precisar'}"></textarea></label>
+    <div class="full fer-res" id="fer_res"><span class="muted">Escolha as datas para ver o total de dias e o saldo.</span></div>
+    <p class="ferr full" id="fer_err" hidden></p>
+    <div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">${g?'Lançar na agenda':'Enviar pedido'}</button></div></div>
+   </form>`);ferResumo()}
+function ferResumo(){const r=$('#fer_res');if(!r)return;const p=$('#fer_p').value,i=$('#fer_i').value,f=$('#fer_f').value,s=ferSaldo(ferTec(p));const vOn=$('#fer_v')?.checked,vn=$('.fer-vn');if(vn)vn.hidden=!vOn;const venda=vOn?Math.max(0,Math.min(10,+($('#fer_vn')?.value||0))):0;
+  if(!i||!f){r.innerHTML=`<span class="muted">Escolha as datas para ver o total de dias.</span>${s.saldo!=null?` <b>Saldo atual: ${s.saldo} ${s.saldo===1?'dia':'dias'}</b>${s.vence?` (vence em ${fmtD(s.vence)})`:''}.`:' <span class="muted">Regime de férias ainda não configurado para este técnico.</span>'}`;return}
+  if(f<i){r.innerHTML='<span class="fer-x">O último dia precisa ser depois do primeiro.</span>';return}
+  const n=diasCorr(i,f),av=ferChecar(p,i,f,venda),dep=s.saldo!=null?Math.max(0,s.saldo-n-venda):null;r.innerHTML=`<b>${n} ${n===1?'dia corrido':'dias corridos'} de descanso</b>${venda?` + <b>${venda} ${venda===1?'dia vendido':'dias vendidos'}</b>`:''}${dep!=null?` · saldo depois: <b>${dep} ${dep===1?'dia':'dias'}</b>`:''}${av.length?`<ul class="fer-av">${av.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'<p class="fer-ok">✓ Sem conflitos com atendimentos e dentro das regras.</p>'}`}
+document.addEventListener('input',e=>{if(e.target.closest?.('#ffer'))ferResumo()});document.addEventListener('change',e=>{if(e.target.closest?.('#ffer'))ferResumo()});
+document.addEventListener('submit',async e=>{const f=e.target;if(f.id!=='ffer')return;e.preventDefault();e.stopImmediatePropagation();
+  const p=$('#fer_p').value,ini=$('#fer_i').value,fim=$('#fer_f').value,obs=($('#fer_o').value||'').trim(),err=$('#fer_err'),bt=f.querySelector('[type=submit]');
+  if(!ini||!fim)return erro(err,'Escolha o primeiro e o último dia.');if(fim<ini)return erro(err,'O último dia precisa ser depois do primeiro.');
+  bt.disabled=true;const g=f.dataset.modo==='gest';
+  const vend=$('#fer_v')?.checked?Math.max(0,Math.min(10,+($('#fer_vn')?.value||0))):0,s0=ferSaldo(ferTec(p));
+  try{const reg={id:Date.now().toString(36),ini,fim,dias:diasCorr(ini,fim),obs,em:Date.now(),por:agNome(),status:g?'aprovado':'pendente',...(vend&&s0.R.r==='clt'?{venda:vend,aq:s0.ab?.ini||''}:{}),...(g?{fimG:Date.now(),porG:agNome(),direto:true}:{})};
+    await ferPedSalvar(p,ini.slice(0,4),l=>l.push(reg));if(g)await ferLancarAgenda(p,ini,fim);
+    closeSheet();render();toast(g?'Férias lançadas na agenda':'Pedido de férias enviado à gestão')}catch(_){bt.disabled=false;erro(err,'Não foi possível salvar. Verifique a conexão.')}},true);
+document.addEventListener('click',async e=>{
+  const ab=e.target.closest?.('[data-ferabre]');if(ab){ferAbrir(ab.dataset.ferabre,ab.dataset.modo);return}
+  const ok=e.target.closest?.('[data-ferok]');if(ok){const[p,ano,id]=ok.dataset.ferok.split('|');const x=(agDoc(p,ano)._fer||[]).find(z=>z.id===id);if(!x)return;ok.disabled=true;
+    try{await ferPedSalvar(p,ano,l=>{const y=l.find(z=>z.id===id);if(y){y.status='aprovado';y.fimG=Date.now();y.porG=agNome()}});await ferLancarAgenda(p,x.ini,x.fim);render();toast('Férias aprovadas e lançadas na agenda')}catch(_){ok.disabled=false;toast('Não foi possível salvar.')}return}
+  const rc=e.target.closest?.('[data-ferrec]');if(rc){const[p,ano,id]=rc.dataset.ferrec.split('|');const x=(agDoc(p,ano)._fer||[]).find(z=>z.id===id);if(!x)return;
+    sheet(`<div class="shead"><h2>Recusar pedido de férias</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div><form class="f" id="fferrec" data-k="${esc(rc.dataset.ferrec)}" novalidate><p class="full"><b>${esc(tecNome(p))}</b> · ${fmtD(x.ini)} a ${fmtD(x.fim)} (${x.dias} dias)</p><label class="full">Motivo para o técnico<textarea class="field" id="ferr_t" rows="3" placeholder="Ex.: período de muitos atendimentos; sugerimos a segunda quinzena de março."></textarea></label><p class="ferr full" id="ferr_e" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">Recusar</button></div></div></form>`);return}
+  const cc=e.target.closest?.('[data-fercanc]');if(cc){const[p,ano,id]=cc.dataset.fercanc.split('|');const x=(agDoc(p,ano)._fer||[]).find(z=>z.id===id);if(!x)return;cc.disabled=true;
+    try{await ferPedSalvar(p,ano,l=>{const y=l.find(z=>z.id===id);if(y){y.status='cancelado';y.fimG=Date.now();y.porG=agNome()}});await ferLancarAgenda(p,x.ini,x.fim,true);render();toast('Férias canceladas e retiradas da agenda')}catch(_){cc.disabled=false;toast('Não foi possível salvar.')}return}
+  const cf=e.target.closest?.('[data-fercfg]');if(cf){ferCfgAbrir(cf.dataset.fercfg);return}
+  const fa=e.target.closest?.('[data-ferano]');if(fa){const b=S.f.ferIni||hoje().slice(0,8)+'01';S.f.ferIni=anoMais(b,+fa.dataset.ferano);render();return}
+});
+document.addEventListener('submit',async e=>{const f=e.target;
+  if(f.id==='fferrec'){e.preventDefault();e.stopImmediatePropagation();const t=($('#ferr_t').value||'').trim();if(!t)return erro($('#ferr_e'),'Escreva o motivo para o técnico.');const[p,ano,id]=f.dataset.k.split('|');
+    try{await ferPedSalvar(p,ano,l=>{const y=l.find(z=>z.id===id);if(y){y.status='recusado';y.resp=t;y.fimG=Date.now();y.porG=agNome()}});closeSheet();render();toast('Pedido recusado')}catch(_){erro($('#ferr_e'),'Não foi possível salvar.')}return}
+  if(f.id==='ffercfg'){e.preventDefault();e.stopImmediatePropagation();const id=f.dataset.id,r=f.elements.reg.value,d={ferRegime:r,admissao:f.elements.adm?.value||'',ferDias:+(f.elements.dias?.value||0),ferAjuste:+(f.elements.aj?.value||0)};
+    if(r==='clt'&&!d.admissao)return erro($('#ferc_e'),'Informe a data de admissão.');
+    try{await S.db.collection(P_TEC).doc(id).update(d);Object.assign(ferTec(id),d);closeSheet();render();toast('Regime de férias salvo')}catch(_){erro($('#ferc_e'),'Não foi possível salvar.')}return}
+  if(f.id==='fferlim'){e.preventDefault();e.stopImmediatePropagation();const n=Math.max(1,+f.elements.lim.value||3);try{await S.db.doc(P_CFG).set({...(S.cfg||{}),ferLimite:n});S.cfg={...(S.cfg||{}),ferLimite:n};closeSheet();render();toast('Limite salvo')}catch(_){erro($('#ferl_e'),'Não foi possível salvar.')}}
+},true);
+function ferCfgAbrir(id){const t=ferTec(id),R=ferRegime(t);
+  sheet(`<div class="shead"><h2>Férias de ${esc(t.nome||'')}</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div>
+   <form class="f" id="ffercfg" data-id="${esc(id)}" novalidate>
+    <fieldset class="full"><legend>Regime de férias</legend><div class="opts fer-opts">
+     <label><input type="radio" name="reg" value="clt" ${R.r==='clt'?'checked':''}> <b>CLT</b> · 30 dias por período aquisitivo, contados da admissão</label>
+     <label><input type="radio" name="reg" value="anual" ${R.r==='anual'?'checked':''}> <b>Dias por ano</b> · um número fixo de dias por ano (jan a dez)</label>
+     <label><input type="radio" name="reg" value="nao" ${R.r==='nao'?'checked':''}> <b>Sem controle</b> · não aparece no controle de férias</label></div></fieldset>
+    <label>Data de admissão<input class="field" type="date" name="adm" value="${esc(R.adm)}"><small class="muted">Usada no regime CLT.</small></label>
+    <label>Dias de férias por ano<input class="field" type="number" min="0" max="60" name="dias" value="${R.dias||''}"><small class="muted">Usado em "Dias por ano".</small></label>
+    <label class="full">Dias já tirados no período em aberto, antes de 2026<input class="field" type="number" min="0" max="30" name="aj" value="${R.aj||0}"><small class="muted">A agenda da Central começa em 2026. Use este campo se o técnico tirou férias antes, no período aquisitivo que ainda está em aberto.</small></label>
+    ${!R.def&&R.r?`<p class="hint-box full" style="margin:0">Sugestão pelo que você me passou: ${R.r==='clt'?'CLT':R.dias+' dias por ano'}. Confira e salve.</p>`:''}
+    <p class="ferr full" id="ferc_e" hidden></p>
+    <div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></div></form>`)}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ferlimabre]');if(!b)return;
+  sheet(`<div class="shead"><h2>Limite de técnicos de férias juntos</h2><button class="btn small" type="button" data-act="fechar">Fechar</button></div><form class="f" id="fferlim" novalidate><label class="full">Avisar quando mais de<input class="field" type="number" min="1" max="20" name="lim" value="${+cfg().ferLimite||3}"><small class="muted">técnicos estiverem de férias no mesmo dia.</small></label><p class="ferr full" id="ferl_e" hidden></p><div class="actions"><div class="right"><button class="btn" type="button" data-act="fechar">Cancelar</button><button class="btn primary" type="submit">Salvar</button></div></div></form>`)});
+/* ---------- mapa do ano ---------- */
+function ferMapa(){const h=hoje(),ini=S.f.ferIni||h.slice(0,8)+'01',fimR=addDias(anoMais(ini,1),-1),nd=diasCorr(ini,fimR),pos=d=>difDias(ini,d)/nd*100,tecs=sortN(S.tec).filter(t=>ferRegime(t).r!=='nao');
+  const ms=[];for(let k=0;k<12;k++){const x=new Date(ini+'T12:00');x.setMonth(x.getMonth()+k);ms.push(x.toISOString().slice(0,7)+'-01')}
+  const meses=ms.map(m=>`<span style="left:${pos(m)}%">${MESES[+m.slice(5,7)-1].slice(0,3)}${m.slice(5,7)==='01'||m===ms[0]?' '+m.slice(2,4):''}</span>`).join('');
+  const rows=tecs.map(t=>{const ps=ferPeriodos(t.id).filter(p=>p.fim>=ini&&p.ini<=fimR),pd=ferPedidos(t.id).filter(x=>x.status==='pendente'&&x.fim>=ini&&x.ini<=fimR);
+    const bar=(a,b,c,tt)=>{const s2=a<ini?ini:a,e=b>fimR?fimR:b;return `<i class="${c}" style="left:${pos(s2)}%;width:${Math.max(.6,(difDias(s2,e)+1)/nd*100)}%" title="${esc(tt)}"></i>`};
+    return `<div class="fm-r"><span class="fm-n">${esc(t.nome)}</span><span class="fm-t">${ps.map(p=>bar(p.ini,p.fim,'fm-b'+(p.fim<h?' fm-p':''),`${t.nome}: férias de ${fmtD(p.ini)} a ${fmtD(p.fim)} (${p.dias} dias)`)).join('')}${pd.map(p=>bar(p.ini,p.fim,'fm-b fm-q',`${t.nome}: pedido de ${fmtD(p.ini)} a ${fmtD(p.fim)}, aguardando aprovação`)).join('')}${h>=ini&&h<=fimR?`<b class="fm-h" style="left:${pos(h)}%"></b>`:''}</span></div>`}).join('');
+  const rot=`${MESES[+ini.slice(5,7)-1].slice(0,3).toLowerCase()}/${ini.slice(2,4)} a ${MESES[+fimR.slice(5,7)-1].slice(0,3).toLowerCase()}/${fimR.slice(2,4)}`;
+  return `<section class="panel"><div class="fer-ph"><div><h3>Mapa de férias · próximos 12 meses</h3><p class="muted">Cada barra é um período de férias. Em tracejado, os pedidos que aguardam aprovação. A linha azul é hoje.</p></div><div class="ip-n"><button type="button" class="btn small" data-ferano="-1" aria-label="12 meses antes">‹</button><b>${rot}</b><button type="button" class="btn small" data-ferano="1" aria-label="12 meses depois">›</button></div></div>
+   <div class="fm"><div class="fm-r fm-hd"><span class="fm-n"></span><span class="fm-t fm-m">${meses}</span></div>${rows||'<p class="muted">Nenhum técnico com controle de férias.</p>'}</div>
+   <div class="fm-leg"><span><i class="fm-b"></i>Férias agendadas</span><span><i class="fm-b fm-p"></i>Já tiradas</span><span><i class="fm-b fm-q"></i>Pedido aguardando aprovação</span></div></section>`}
+/* ---------- tela da gestão ---------- */
+function ferTela(){if(!S.ag?.carregada)return '<p class="mini-empty">Carregando a agenda…</p>';const h=hoje();
+  const tecs=sortN(S.tec),ped=ferPedidosTodos().filter(x=>x.status==='pendente').sort((a,b)=>a.em-b.em),av=ferAvisos();
+  const hojeF=tecs.filter(t=>ferPeriodos(t.id).some(p=>p.ini<=h&&p.fim>=h));const venc=av.filter(a=>a.k==='venc').length;
+  const kp=(l,n,sub,k)=>`<div class="kpi" style="--k:${k}"><div class="lbl">${l}</div><div class="val num">${n}</div><div class="sub">${sub}</div></div>`;
+  const kpis=`<div class="kpis av-ks">${kp('Pedidos aguardando',ped.length,ped.length?'esperando a sua aprovação':'nenhum pedido em aberto','#bf9a2f')}${kp('De férias hoje',hojeF.length,hojeF.length?esc(hojeF.map(t=>t.nome.split(' ')[0]).join(', ')):'ninguém hoje','#295097')}${kp('Saldos vencendo',venc,'nos próximos 120 dias','#a1271f')}${kp('Avisos',av.length,av.length?'veja a lista abaixo':'tudo certo','#17305C')}</div>`;
+  const peds=ped.length?`<section class="panel"><div class="fer-ph"><h3>Pedidos de férias aguardando aprovação</h3></div><div class="fer-pl">${ped.map(x=>{const ch=ferChecar(x.p,x.ini,x.fim,x.venda),s=ferSaldo(ferTec(x.p));return `<article class="fer-pc"><span class="lb-av">${esc(iniciais(tecNome(x.p)))}</span><div class="fer-pm"><b>${esc(tecNome(x.p))}</b><span><b>${fmtD(x.ini)} a ${fmtD(x.fim)}</b> · ${x.dias} dias corridos${+x.venda?` · <b>vender ${x.venda} ${+x.venda===1?'dia':'dias'}</b>`:''}${s.saldo!=null?` · saldo atual ${s.saldo} dias`:''}</span>${x.obs?`<span class="muted">“${esc(x.obs)}”</span>`:''}<small class="muted">pedido em ${fmtTs(x.em)}</small>${ch.length?`<ul class="fer-av">${ch.map(c=>`<li>${esc(c)}</li>`).join('')}</ul>`:'<span class="fer-ok">✓ Sem conflitos e dentro das regras</span>'}</div><div class="fer-pa"><button class="btn small primary" type="button" data-ferok="${x.p}|${x.ano}|${x.id}">Aprovar</button><button class="btn small" type="button" data-ferrec="${x.p}|${x.ano}|${x.id}">Recusar</button></div></article>`}).join('')}</div></section>`:'';
+  const avs=`<section class="panel"><div class="fer-ph"><div><h3>Avisos</h3><p class="muted">Saldo vencendo, choque com atendimento, muitos técnicos de férias juntos e divisão fora da regra da CLT.</p></div><button class="linkbtn" type="button" data-ferlimabre>Limite de férias juntos: ${+cfg().ferLimite||3}</button></div>${av.length?`<ul class="fer-al">${av.map(a=>`<li class="fer-g${a.g}"><span class="lb-s ${a.g>=3?'lb-rd':a.g==2?'lb-a':'lb-o'}">${FER_AV[a.k]}</span><span>${a.t}</span>${a.id?`<button class="linkish" type="button" data-act="ver" data-id="${a.id}">ver atendimento</button>`:''}</li>`).join('')}</ul>`:'<div class="lb-vz"><b>Nenhum aviso</b><span>Saldos em dia, sem choques e dentro das regras.</span></div>'}</section>`;
+  const card=t=>{const s=ferSaldo(t),R=s.R;const rot=R.r==='clt'?'CLT':R.r==='anual'?`${R.dias} dias por ano`:'';
+    if(!R.r||R.r==='nao'||(R.r==='clt'&&!R.adm))return `<article class="fer-tc fer-tc0"><div class="fer-th"><span class="lb-av">${esc(iniciais(t.nome))}</span><div><b>${esc(t.nome)}</b><small class="muted">${R.r==='nao'?'sem controle de férias':R.r==='clt'?'CLT · falta a data de admissão':'regime de férias não configurado'}</small></div></div><button class="btn small" type="button" data-fercfg="${t.id}">${R.r==='nao'?'Alterar':'Configurar'}</button></article>`;
+    const pct=s.direito?Math.min(100,Math.round((s.direito-s.saldo)/s.direito*100)):0,d=s.vence?difDias(h,s.vence):null;
+    return `<article class="fer-tc"><div class="fer-th"><span class="lb-av">${esc(iniciais(t.nome))}</span><div><b>${esc(t.nome)}</b><small class="muted">${rot}${s.ref?' · '+esc(s.ref):''}${!R.def?' · <i>sugestão, confirme</i>':''}</small></div><button class="linkbtn" type="button" data-fercfg="${t.id}">Ajustar</button></div>
+     <div class="fer-n"><div><b class="num">${s.saldo}</b><small>saldo</small></div><div><b class="num">${s.tirados}</b><small>tirados</small></div><div><b class="num">${s.agend}</b><small>agendados</small></div><div><b class="num">${s.direito}</b><small>direito</small></div></div>
+     ${s.vend?`<small class="muted fer-vt">Inclui ${s.vend} ${s.vend===1?'dia vendido':'dias vendidos'} (abono pecuniário) no período em aberto.</small>`:''}<span class="fer-bar"><i style="width:${pct}%"></i></span>
+     ${s.saldo&&s.vence?`<span class="lb-s ${d<0?'lb-rd':d<=60?'lb-rd':d<=120?'lb-a':'lb-o'}">${d<0?'venceu em ':'vence em '}${fmtD(s.vence)}</span>`:s.R.r==='clt'&&s.atual&&!s.atual.comp?`<span class="lb-s lb-o">próximo direito em ${fmtD(addDias(s.atual.fim,1))}</span>`:'<span class="lb-s lb-o">em dia</span>'}</article>`};
+  return `${kpis}${peds}${avs}
+   <section class="panel"><div class="fer-ph"><div><h3>Saldo de cada técnico</h3><p class="muted">A Central conta os dias marcados como "Férias" na agenda (dias corridos). Clique em "Ajustar" para mudar o regime, a data de admissão ou os dias por ano.</p></div><button class="btn small primary" type="button" data-ferabre="" data-modo="gest">+ Lançar férias</button></div><div class="fer-tg">${tecs.map(card).join('')}</div></section>
+   ${ferMapa()}`}
+/* ---------- painel do técnico (Minha agenda) ---------- */
+function ferPainelTec(){const id=meuTecId();if(!id||!S.ag?.carregada)return'';const t=ferTec(id),s=ferSaldo(t),ps=ferPedidos(id).slice(-6).reverse();const R=s.R;if(R.r==='nao')return'';
+  const ST={pendente:['Aguardando a gestão','lb-a'],aprovado:['Aprovado','av-hj'],recusado:['Recusado','lb-rd'],cancelado:['Cancelado','lb-o']};
+  return `<section class="panel fer-me"><div class="fer-ph"><div><h3>Minhas férias</h3><p class="muted">${s.saldo!=null?`Saldo de <b>${s.saldo} ${s.saldo===1?'dia':'dias'}</b>${s.vence&&s.saldo?`, que vence em <b>${fmtD(s.vence)}</b>`:''}. Você pede as férias aqui e a gestão aprova.${R.r==='clt'&&s.atual&&!s.atual.comp?` Para vender dias (abono) do período que termina em ${fmtD(s.atual.fim)}, peça até <b>${fmtD(addDias(s.atual.fim,-15))}</b>.`:''}`:'A gestão ainda não configurou o seu regime de férias. Mesmo assim, você já pode enviar o pedido.'}</p></div><button class="btn primary small" type="button" data-ferabre="${esc(id)}" data-modo="tec">Pedir férias</button></div>
+   ${ps.length?`<ul class="fer-ml">${ps.map(x=>`<li><b>${fmtD(x.ini)} a ${fmtD(x.fim)}</b><span class="muted">${x.dias} dias corridos${+x.venda?` + ${x.venda} vendidos`:''}</span><span class="lb-s ${ST[x.status]?.[1]||'lb-o'}">${ST[x.status]?.[0]||x.status}</span>${x.resp?`<small class="muted">Resposta: ${esc(x.resp)}</small>`:''}</li>`).join('')}</ul>`:''}</section>`}
+
+{const _tagFer=tagenda;tagenda=function(){const h=_tagFer.apply(this,arguments);const p=ferPainelTec();if(!p)return h;const i=h.indexOf('<section');return i>=0?h.slice(0,i)+p+h.slice(i):h+p}}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

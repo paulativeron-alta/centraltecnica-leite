@@ -1345,6 +1345,7 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .cs-b{display:inline-grid;place-items:center;width:28px;height:28px;border-radius:8px;font-weight:700}.cs-t{height:12px;border-radius:6px;background:var(--sunk);overflow:hidden}.cs-t i{display:block;height:100%;border-radius:6px}
 .cs-up{color:#1f8a4c;font-weight:700}.cs-dn{color:#c0392b;font-weight:700}
 .pp-t th,.pp-t td{text-align:center!important}.pp-t td.pp-n{font-weight:600}.pp-d{margin:0 0 10px}
+.cc-sol{display:block;color:var(--muted);font-size:.76rem;margin-top:2px}
 </style>
 </head>
 <body>
@@ -5803,13 +5804,13 @@ function concClientes(uni){const comV=!!S.gestor;window.__ccDet={};window.__ccVi
   const linhas=l.map(u=>{const v=comV?concVar(u):null,tecs=topDe(u.tecs),temas=topDe(u.temas),focos=topDe(u.focos);
     window.__ccVis[u.k]={nome:tCase(u.c.nome),vis:u.vis};
     window.__ccDet[u.k]=`<tr class="cc-x"><td colspan="${nc}"><div class="cc-xd2">
-      <table class="cc-xt"><thead><tr><th>Data</th><th>Técnico</th><th>Tema do atendimento</th><th>Área de foco do cliente</th><th>Regional</th></tr></thead><tbody>
-      ${u.vis.map(v=>{const r=v.s.relatorio||{},i=r.inicio||v.s.agendamento?.inicio,f=r.fim;return `<tr><td class="num">${fmtD(i)}${f&&f!==i?' a '+fmtD(f):''}</td><td>${esc(tecNome(v.s.agendamento?.tecnicoId)||'—')}</td><td>${(v.s.temas||[]).length?v.s.temas.map(esc).join('<br>'):'—'}</td><td>${esc(v.c.foco||'—')}</td><td>${esc(v.s.regional||'—')}</td></tr>`}).join('')}
+      <table class="cc-xt"><thead><tr><th>Data</th><th>Técnico</th><th>Área de foco</th><th>Regional</th></tr></thead><tbody>
+      ${u.vis.map(v=>{const r=v.s.relatorio||{},i=r.inicio||v.s.agendamento?.inicio,f=r.fim;return `<tr><td class="num">${fmtD(i)}${f&&f!==i?' a '+fmtD(f):''}</td><td>${esc(tecNome(v.s.agendamento?.tecnicoId)||'—')}</td><td>${focoCel(v)}</td><td>${esc(v.s.regional||'—')}</td></tr>`}).join('')}
       </tbody></table>
       <div class="cc-xa"><button class="btn small" type="button" data-ccvis="${esc(u.k)}">Ver atendimentos (${u.vis.length})</button></div></div></td></tr>`;
     return `<tr class="cc-r" data-ccx="${esc(u.k)}" tabindex="0" aria-expanded="false"><td><span class="cc-car" aria-hidden="true">›</span><b>${esc(tCase(u.c.nome))}</b>${u.pr?' <span class="cc-pr" title="Prospecto">P</span>':''}</td><td>${esc(u.s.regional||'—')}</td>${comV?`<td>${u.pr?'<span class="muted">—</span>':segBadge(u.f)}</td><td class="r num">${u.f?brl(u.f):'—'}</td>`:`<td>${esc(focos[0]||'—')}</td>`}<td class="r num">${u.n}</td><td class="num">${fmtD(u.s.relatorio?.fim)}</td>${comV?`<td class="r num cc-v${v?.up?' up':v?.dn?' dn':''}">${v?(v.up&&v.p!=null?'▲ ':v.dn?'▼ ':'')+esc(v.t):'—'}</td>`:''}</tr>`}).join('');
   return `<div class="tablewrap"><table class="cc-tab"><thead><tr><th>Cliente</th><th>Regional</th>${comV?'<th>Seg.</th><th class="r">Faturamento 12 meses antes</th>':'<th>Área de foco</th>'}<th class="r">Atendimentos no período</th><th>Último atendimento</th>${comV?'<th class="r">Faturamento após o atendimento</th>':''}</tr></thead><tbody>${linhas}</tbody></table></div>
-  <p class="cc-dica">Clique no cliente para ver cada atendimento: data, técnico, tema e área de foco.${comV?' Faturamento após o atendimento: mesmo número de meses antes e depois do primeiro atendimento no período.':''}</p>`;
+  <p class="cc-dica">Clique no cliente para ver cada atendimento: data, técnico e área de foco.${comV?' Faturamento após o atendimento: mesmo número de meses antes e depois do primeiro atendimento no período.':''}</p>`;
 }
 document.addEventListener('click',e=>{const th=e.target.closest?.('table.cc-tab thead th');if(th){document.querySelectorAll('table.cc-tab tr.cc-x').forEach(r=>r.remove());document.querySelectorAll('table.cc-tab tr.cc-r[aria-expanded=true]').forEach(r=>r.setAttribute('aria-expanded','false'))}},true);
 function ccToggle(tr){const nx=tr.nextElementSibling;if(nx&&nx.classList.contains('cc-x')){nx.remove();tr.setAttribute('aria-expanded','false');return}
@@ -5892,7 +5893,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-ccvis]')
    <p class="muted">${v.length} atendimento${v.length===1?'':'s'} no período escolhido. Abra um deles para ver o relatório completo.</p>
    <div class="cc-vl">${v.map(x=>{const s=x.s,r=s.relatorio||{},i=r.inicio||s.agendamento?.inicio,f=r.fim,cl=rvCli(s);return `<article class="cc-vi">
      <div class="cc-vih"><b>${fmtD(i)}${f&&f!==i?' a '+fmtD(f):''}</b><span>${esc(s.regional||'—')}</span></div>
-     <dl><dt>Técnico</dt><dd>${esc(tecNome(s.agendamento?.tecnicoId)||'—')}</dd><dt>Tipo</dt><dd>${esc(s.tipo||'—')}</dd><dt>Tema</dt><dd>${(s.temas||[]).map(esc).join(', ')||'—'}</dd><dt>Área de foco do cliente</dt><dd>${esc(x.c.foco||'—')}</dd><dt>Clientes no atendimento</dt><dd>${cl.length}</dd></dl>
+     <dl><dt>Técnico</dt><dd>${esc(tecNome(s.agendamento?.tecnicoId)||'—')}</dd><dt>Tipo</dt><dd>${esc(s.tipo||'—')}</dd><dt>Área de foco</dt><dd>${focoCel(x)}</dd><dt>Clientes no atendimento</dt><dd>${cl.length}</dd></dl>
      <button class="btn small" type="button" data-act="ver" data-id="${s.id}">Abrir relatório</button></article>`}).join('')}</div>`)},true);
 
 /* Carteira de clientes atendidos + análise por produto */
@@ -5920,6 +5921,10 @@ function resExtras(D,d,e,R){
     prod=`<h3 class="rv-sec">Análise por produto<span>${R.rot}</span></h3><section class="panel"><p class="muted pp-d">Clientes atendidos no período, comparando o mesmo número de meses antes e depois do atendimento.</p>
      ${ks.length?`<div class="tablewrap res-tw"><table class="it pp-t"><thead><tr><th>Produto</th><th>Clientes que compravam antes</th><th>Clientes que compraram depois</th><th>Começaram a comprar após o atendimento</th><th>Faturamento após o atendimento</th><th>Média da empresa</th></tr></thead><tbody>${rows}</tbody></table></div>`:'<p class="muted">Ainda sem compras para comparar nos atendimentos do período.</p>'}</section>`}
   return cart+prod}
+
+function focoCel(v){const fs=(v.c.focos&&v.c.focos.length?v.c.focos:[v.c.foco]).filter(Boolean),ts=(v.s.temas||[]).filter(Boolean);
+  const f=fs.length?fs:ts;if(!f.length)return'—';const dif=ts.filter(t=>!f.includes(t));
+  return f.map(esc).join('<br>')+(fs.length&&dif.length?`<small class="cc-sol">solicitado: ${dif.map(esc).join(', ')}</small>`:'')}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

@@ -417,9 +417,9 @@ h4.subsec{font-size:.78rem;text-transform:uppercase;letter-spacing:.08em;color:v
 .mapa{display:grid;grid-template-columns:repeat(auto-fill,minmax(128px,1fr));gap:4px}
 .mp{border-radius:6px;padding:5px 7px;font-size:.74rem;line-height:1.25;min-height:38px;overflow:hidden}
 .mp b{display:block;font-size:.7rem;letter-spacing:.06em;opacity:.8}
-.mp-ok,.stacklg i.mp-ok{background:var(--s-ok-bg);color:var(--s-ok)}
+.mp-ok,.stacklg i.mp-ok{background:#dde6f5;color:#17305C}
 .mp-med,.stacklg i.mp-med{background:var(--s-sol-bg);color:var(--s-sol)}
-.mp-old,.stacklg i.mp-old{background:var(--bad-bg);color:var(--bad)}
+.mp-old,.stacklg i.mp-old{background:#f5ecd4;color:#7a5f14}
 .mp-nunca,.stacklg i.mp-nunca{background:var(--sunk);color:var(--muted);outline:1px dashed var(--line);outline-offset:-1px}
 .pcrow{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1.3fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 0;border-top:1px solid var(--line)}
 .pcrow:first-child{border-top:0}
@@ -2201,8 +2201,8 @@ function gpainel(){
   /* cobertura */
   const ultimo={};S.sol.filter(realizado).forEach(s=>{const d=fimAg(s.agendamento);if(!ultimo[s.regional]||d>ultimo[s.regional])ultimo[s.regional]=d});
   const regsMapa=sortN(S.reg).filter(r=>!S.f.dist||r.distrital===S.f.dist);
-  const cls=r=>{const d=ultimo[r.nome];if(!d)return['nunca','Nunca atendida'];const k=difDias(d,h);return k<=90?['ok','Até 90 dias']:k<=180?['med','91 a 180 dias']:['old','Mais de 180 dias']};
-  const cont={ok:0,med:0,old:0,nunca:0};regsMapa.forEach(r=>cont[cls(r)[0]]++);
+  const cls=r=>{const d=ultimo[r.nome];if(!d)return['nunca','Nunca atendida'];const k=difDias(d,h);return k<=360?['ok','Últimos 360 dias']:['old','Mais de 360 dias']};
+  const cont={ok:0,old:0,nunca:0};regsMapa.forEach(r=>cont[cls(r)[0]]++);
   const porReg={};ativos.forEach(s=>porReg[s.regional]=(porReg[s.regional]||0)+1);
   const rk=Object.entries(porReg).sort((a,b)=>b[1]-a[1]);const top20=Math.max(1,Math.ceil(rk.length*.2));
   const parTop=pctN(rk.slice(0,top20).reduce((a,b)=>a+b[1],0),tot);
@@ -2332,7 +2332,7 @@ function gpainel(){
 
   ${secao('cobertura','Cobertura da carteira',S.f.dist?'Distrital '+esc(S.f.dist):'todas as distritais')}
   <section class="panel" style="margin-bottom:14px"><h3>Último atendimento por regional<span class="hint">${regsMapa.length} regionais</span></h3>
-   <div class="stacklg" style="margin:0 0 10px">${[['ok','Até 90 dias'],['med','91 a 180 dias'],['old','Mais de 180 dias'],['nunca','Nunca atendida']].map(([k,l])=>`<span><i class="mp-${k}"></i>${l} <b class="num">${cont[k]}</b></span>`).join('')}</div>
+   <div class="stacklg" style="margin:0 0 10px">${[['ok','Atendida nos últimos 360 dias'],['old','Atendida há mais de 360 dias'],['nunca','Nunca atendida']].map(([k,l])=>`<span><i class="mp-${k}"></i>${l} <b class="num">${cont[k]}</b></span>`).join('')}</div>
    <div class="mapa">${regsMapa.map(r=>{const[k,l]=cls(r);return `<div class="mp mp-${k}" title="${esc(r.nome)} · ${l}${ultimo[r.nome]?' · último em '+fmtD(ultimo[r.nome]):''}">${/^[A-Z]{2} /.test(r.nome)?`<b>${esc(r.nome.slice(0,2))}</b>${esc(r.nome.slice(3))}`:`<b>&nbsp;</b>${esc(r.nome)}`}</div>`}).join('')}</div></section>
   <div style="margin-bottom:14px">
    <section class="panel"><h3>Concentração da demanda<span class="hint">período</span></h3>
@@ -4174,7 +4174,7 @@ function rvCob(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r),h=hoje();
   /* regionais sem atendimento */
   const ult={};S.sol.filter(realizado).forEach(s=>{const d=fimAg(s.agendamento);if(!ult[s.regional]||d>ult[s.regional])ult[s.regional]=d});
   const regs=sortN(S.reg).filter(x=>(!S.f.dist||x.distrital===S.f.dist)&&(!S.f.reg||x.nome===S.f.reg));
-  const sem=regs.map(x=>({n:x.nome,d:ult[x.nome]?difDias(ult[x.nome],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
+  const sem=regs.map(x=>({n:x.nome,d:ult[x.nome]?difDias(ult[x.nome],h):null})).filter(x=>x.d==null||x.d>360).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
   /* programas */
   const pg={};cl.forEach(({s,c})=>{const p=programaDe(c,dataVisita(s));pg[p]=(pg[p]||0)+1});
   const pgRows=PROGRAMAS.filter(p=>pg[p]).map(p=>[p,rvPct(pg[p],cl.length),pg[p]+' clientes']);
@@ -4198,13 +4198,11 @@ function rvCob(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r),h=hoje();
   return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
    ${rvCard('Carteira visitada',kCart,S.vendas?kCartS:'aguardando a base de vendas')}
    ${rvCard('Clientes A visitados',kA,S.vendas?kAS:'aguardando a base de vendas')}
-   ${rvCard('Regionais sem atendimento',sem.length,'há mais de 180 dias ou nunca atendidas',sem.length?['al','Ver lista abaixo']:['ok','Todas atendidas'])}
+   ${rvCard('Regionais sem atendimento',sem.length,'há mais de 360 dias ou nunca atendidas',sem.length?['al','Ver mapa abaixo']:['ok','Todas atendidas'])}
    ${rvCard('Prospectos atendidos',rvP(rvPct(prosp,cl.length)),`${prosp} de ${cl.length} clientes atendidos`)}</div>
-   <div class="rv-g2">${rvPanel('Tempo dos técnicos × faturamento, por segmento','o esforço acompanha quem mais compra?',seg)}${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',porReg)}</div>
-   <div class="rv-g2">${rvPanel('Regionais sem atendimento há mais de 180 dias',sem.length+' regionais',sem.length?(()=>{const ja=sem.filter(x=>x.d!=null).sort((a,b)=>b.d-a.d),nu=sem.filter(x=>x.d==null);
-     return `${ja.length?`<p class="rv-sub">Atendidas há mais de 180 dias (${ja.length})</p><div class="rv-chips">${ja.map(x=>`<span class="rv-chip"><b>${esc(x.n)}</b> ${x.d} dias</span>`).join('')}</div>`:''}
-     ${nu.length?`<details class="rv-det"><summary>Nunca atendidas pela Central (${nu.length})</summary><div class="rv-chips">${nu.map(x=>`<span class="rv-chip rv-chip-n">${esc(x.n)}</span>`).join('')}</div></details>`:''}`})():rvVazio('Todas as regionais tiveram atendimento nos últimos 180 dias.'))}
-   ${rvPanel('Atendimentos por programa','% dos clientes atendidos no período',rvHbars(pgRows,{max:100}))}</div>`}
+   ${(()=>{const D=cobDistrib(B,r);return `${D.l1}<div class="rv-g2">${D.pC}${rvPanel('Atendimentos por programa','% dos clientes atendidos no período',rvHbars(pgRows,{max:100}))}</div>`})()}
+   <div class="rv-g2">${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',porReg)}${rvPanel('Tempo dos técnicos × faturamento, por segmento','o esforço acompanha quem mais compra?',seg)}</div>
+   ${resMapa(regs.map(x=>x.nome),'',null,'',{lim:360,tit:'Carteira de regionais atendidas',sub:`Último atendimento realizado em cada regional${S.f.dist?' do distrito '+esc(S.f.dist):''}, até hoje. Passe o mouse sobre um ponto para ver os detalhes.`})}`}
 
 function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
   const cus=co.filter(s=>s.relatorio?.custos?.total>0),cT=cus.reduce((t,s)=>t+s.relatorio?.custos.total,0),cMed=cus.length?cT/cus.length:null;
@@ -5746,7 +5744,7 @@ function resDistTela(){
   const cRows=regs.map(([n,o])=>[n,resCart(o),`${o.cv||0} de ${o.ct||0} clientes`]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const h=hoje(),ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!ult[s.regional]||f>ult[s.regional])ult[s.regional]=f});
   const minhas=S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais();
-  const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>180).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
+  const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>360).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
   const tab=`<section class="panel"><div class="tablewrap res-tw"><table class="it res-plac"><thead><tr><th>Regional</th><th class="r">Atendimentos</th><th class="r">Dias de técnico</th><th class="r">Carteira atendida</th><th class="r">Faturamento após o atendimento</th><th class="r">Conversão de prospectos</th><th class="r">Organização da agenda</th></tr></thead><tbody>${regs.length?regs.sort((a,b)=>(b[1].at||0)-(a[1].at||0)).map(([n,o])=>`<tr${n===rsel?' class="res-sel"':''}><td class="res-rn"><b>${esc(n)}</b></td><td data-l="Atendimentos" class="r num">${o.at||0}</td><td data-l="Dias de técnico" class="r num">${o.dias||0}</td>${resCel(D.temCarteira?resCart(o):null,resCart(e),rvP,'Carteira atendida')}${resCel(D.temBase?resV(o):null,resV(e),rvSig,'Faturamento após o atendimento')}${resCel(D.temBase?resConv(o):null,resConv(e),rvP,'Conversão de prospectos')}${resCel(resNota(o),resNota(e),rvN,'Organização da agenda')}</tr>`).join(''):`<tr><td colspan="7">Nenhum atendimento nas regionais do distrito neste período.</td></tr>`}</tbody></table></div>
    <p class="res-leg"><span class="up">▲ verde</span>: acima da média da empresa. <span class="dn">▼ vermelho</span>: abaixo da média.</p></section>`;
   return `${fil}<p class="res-nota">${rsel?`Resultados da regional <b>${esc(rsel)}</b> (distrito ${esc(dist)})`:`Resultados das regionais do distrito <b>${esc(dist)}</b>`}, comparados com a média de toda a empresa. Números atualizados em ${new Date(D.atualizadoEm).toLocaleString('pt-BR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit'}).replace(',',' às')}.</p>
@@ -5802,7 +5800,7 @@ function resRegTela(){
     ${resKpi('Carteira atendida',!D.temCarteira||kD==null?'—':rvP(kD),!D.temCarteira?'Aparece quando a base de vendas tiver a coluna Regional.':`${d.cv||0} de ${d.ct||0} clientes ativos; clientes A: ${rvP(resCartA(d))}`,D.temCarteira&&kD!=null?resCmp(kD,resCart(e),rvP):'','#295097')}
     ${resKpi('Organização das agendas',nD==null?'—':`${rvN(nD)}<small> de 10</small>`,nD==null?'Nenhuma nota no período.':'nota dada pelos técnicos à preparação feita pela regional',nD!=null?resCmp(nD,resNota(e),v=>rvN(v)+' de 10'):'','#5bbde8')}
    </div>
-   ${dU==null?`<p class="res-aviso">A regional ainda não teve atendimento registrado na Central.</p>`:dU>180?`<p class="res-aviso">O último atendimento na regional foi há ${dU} dias. Que tal solicitar uma nova agenda técnica? <button class="btn small" type="button" data-tab="nova">+ Solicitar agenda</button></p>`:`<p class="res-ok"><span aria-hidden="true">✓</span> Último atendimento na regional: ${fmtD(ult)} (há ${dU} dia${dU===1?'':'s'}).</p>`}
+   ${dU==null?`<p class="res-aviso">A regional ainda não teve atendimento registrado na Central.</p>`:dU>360?`<p class="res-aviso">O último atendimento na regional foi há ${dU} dias. Que tal solicitar uma nova agenda técnica? <button class="btn small" type="button" data-tab="nova">+ Solicitar agenda</button></p>`:`<p class="res-ok"><span aria-hidden="true">✓</span> Último atendimento na regional: ${fmtD(ult)} (há ${dU} dia${dU===1?'':'s'}).</p>`}
    ${resExtras(D,d,e,R)}`;
 }
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rreg2]');if(b){S.f.rreg2=b.dataset.rreg2;S.f.resi=0;render()}});
@@ -6004,10 +6002,10 @@ function geoPos(rg){if(!_geo||_geo.erro)return null;const nm=String(rg||'').trim
   const ps=nm.split(/\s+/),uf=(ps[0]||'').toUpperCase(),cs=_geo.cid[uf];if(!cs)return null;const w=normKey(ps.slice(1).join(' ')).split(' ');
   for(let n=w.length;n>0;n--){const k=w.slice(0,n).join(' ');if(cs[k])return{p:cs[k],ap:n<w.length}}
   return _geo.cen[uf]?{p:_geo.cen[uf],ap:1}:null}
-function resMapa(regs,dist,E,k){
-  const ult={},ultS={},n360={},h=hoje();S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!f)return;if(!ult[s.regional]||f>ult[s.regional]){ult[s.regional]=f;ultS[s.regional]=s}if(difDias(f,h)<=360)n360[s.regional]=(n360[s.regional]||0)+1});
-  const L=regs.map(n=>{const d=ult[n]?difDias(ult[n],h):null;return{n,d,st:d==null?'nun':d<=360?'ok':'ant',u:ult[n]||'',t:ultS[n]?tecNome(ultS[n].agendamento?.tecnicoId):'',q:n360[n]||0}});
-  const cnt=s=>L.filter(x=>x.st===s).length,COR={ok:'#295097',ant:'#bf9a2f',nun:'#9aa6b8'},ROT={ok:'Atendidas nos últimos 360 dias',ant:'Atendidas há mais de 360 dias',nun:'Nunca atendidas pela Central'};
+function resMapa(regs,dist,E,k,O={}){const LIM=O.lim||360;
+  const ult={},ultS={},n360={},h=hoje();S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!f)return;if(!ult[s.regional]||f>ult[s.regional]){ult[s.regional]=f;ultS[s.regional]=s}if(difDias(f,h)<=LIM)n360[s.regional]=(n360[s.regional]||0)+1});
+  const L=regs.map(n=>{const d=ult[n]?difDias(ult[n],h):null;return{n,d,st:d==null?'nun':d<=LIM?'ok':'ant',u:ult[n]||'',t:ultS[n]?tecNome(ultS[n].agendamento?.tecnicoId):'',q:n360[n]||0}});
+  const cnt=s=>L.filter(x=>x.st===s).length,COR={ok:'#295097',ant:'#bf9a2f',nun:'#9aa6b8'},ROT={ok:`Atendidas nos últimos ${LIM} dias`,ant:`Atendidas há mais de ${LIM} dias`,nun:'Nunca atendidas pela Central'};
   const R=E?.per?.[k];const pEmp=R&&R.rt?R.ra/R.rt*100:null,pD=L.length?cnt('ok')/L.length*100:null;
   let mapa='';
   if(!_geo){geoCarregar();mapa='<div class="rm-load">Carregando o mapa…</div>'}
@@ -6017,11 +6015,11 @@ function resMapa(regs,dist,E,k){
     if(!pts.length){x0=0;y0=0;x1=_geo.w;y1=_geo.h}
     const pad=Math.max(60,Math.max(x1-x0,y1-y0)*.25);let vx=x0-pad,vy=y0-pad,vw=(x1-x0)+2*pad,vh=(y1-y0)+2*pad;const mn=260;if(vw<mn){vx-=(mn-vw)/2;vw=mn}if(vh<mn*.75){vy-=(mn*.75-vh)/2;vh=mn*.75}
     const r=Math.max(3.2,vw/90);
-    mapa=`<svg class="rm-svg" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais do distrito por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
-     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(p.n)}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
+    mapa=`<svg class="rm-svg" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
+     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(p.n)}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-lim="${LIM}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
   const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(x.n)}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
-  return `<section class="panel rm"><div class="rm-h"><div><h3>Carteira de regionais atendidas</h3><p class="muted">Último atendimento realizado em cada regional do distrito, até hoje.</p></div>
-    <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos 360 dias${pD!=null?` (${rvP(pD)})`:''}</span>${(()=>{const [pp,rf]=(k||'').split(':');if(!rf)return'';const IR=iRange(pp,rf);const set=new Set(S.sol.filter(s=>realizado(s)&&regs.includes(s.regional)&&(fimAg(s.agendamento)||'')>=IR.ini&&fimAg(s.agendamento)<=IR.fim).map(s=>s.regional));const pc=L.length?set.size/L.length*100:null;return `<span class="res-cmp">No período (${IR.rot}): <span class="rm-pb">${set.size} de ${L.length}</span> regionais do distrito tiveram atendimento${pc!=null?` (${rvP(pc)})`:''}${pEmp!=null?` · empresa ${rvP(pEmp)}`:''}</span>`})()}</div></div>
+  return `<section class="panel rm"><div class="rm-h"><div><h3>${O.tit||'Carteira de regionais atendidas'}</h3><p class="muted">${O.sub||'Último atendimento realizado em cada regional do distrito, até hoje.'}</p></div>
+    <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos ${LIM} dias${pD!=null?` (${rvP(pD)})`:''}</span>${(()=>{const [pp,rf]=(k||'').split(':');if(!rf)return'';const IR=iRange(pp,rf);const set=new Set(S.sol.filter(s=>realizado(s)&&regs.includes(s.regional)&&(fimAg(s.agendamento)||'')>=IR.ini&&fimAg(s.agendamento)<=IR.fim).map(s=>s.regional));const pc=L.length?set.size/L.length*100:null;return `<span class="res-cmp">No período (${IR.rot}): <span class="rm-pb">${set.size} de ${L.length}</span> regionais do distrito tiveram atendimento${pc!=null?` (${rvP(pc)})`:''}${pEmp!=null?` · empresa ${rvP(pEmp)}`:''}</span>`})()}</div></div>
    <div class="rm-g"><div class="rm-m">${mapa}<ul class="rm-leg">${['ok','ant','nun'].map(s=>`<li><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${cnt(s)}</b></li>`).join('')}</ul></div>
    <div class="rm-l">${lista('ok')}${lista('ant')}${lista('nun')}</div></div></section>`;
 }
@@ -6498,11 +6496,27 @@ function rvProdExtra(){const B=rvBase(),r=B.r,C=cfg(),{out:A,ate}=ptAgenda(r),pz
   const p5=rvPanel('Deslocamento por dia de atendimento','dias de deslocamento ÷ dias de atendimento, pela agenda',ds.length?rvHbars(ds.map(x=>[x.o.t.nome,x.r,`${x.o.c.deslocamento||0} dias de deslocamento para ${x.o.c.atendimento} dias de atendimento`]),{fmt:v=>rvN(v),lw:230})+`<p class="rv-ins">Exemplo: 0,5 quer dizer 1 dia de deslocamento a cada 2 dias de atendimento. Números altos indicam viagens longas ou atendimentos curtos e espalhados; agrupar atendimentos da mesma região ajuda a baixar.</p>`:rvVazio('Nenhum dia de atendimento lançado na agenda no período.'));
   return `<h3 class="rv-sec">Por técnico<span>${r.rot}</span></h3><div class="pt-g">${p1}</div><div class="rv-g2">${p2}${p5}</div><div class="rv-g2">${p3}${p4}</div>`}
 {const _rvProd=rvProd;rvProd=function(){return _rvProd.apply(this,arguments)+rvProdExtra()}}
+
+/* Cobertura: % dos atendimentos por distrital, regional e cliente (30/12) */
+function cobDistrib(B,r){const re=B.real(r),n=re.length;if(!n){const v=rvVazio('Nenhum atendimento realizado no período.');return{l1:`<div class="rv-g2">${rvPanel('Atendimentos por distrital','% dos atendimentos realizados no período',v)}${rvPanel('Atendimentos por regional','% dos atendimentos realizados no período',v)}</div>`,pC:rvPanel('Atendimentos por segmento','% das visitas a clientes nos relatórios entregues',v)}}
+  const conta=f=>{const g={};re.forEach(s=>{const k=f(s)||'Não informado';g[k]=(g[k]||0)+1});return Object.entries(g).sort((a,b)=>b[1]-a[1])};
+  const bars=(l,tot,un)=>rvHbars(l.slice(0,12).map(([k,v])=>[k,rvPct(v,tot),`${v} ${v===1?un[0]:un[1]} de ${tot}`]),{lw:230});
+  const tab=(cab,l,tot,extra)=>`<div class="tablewrap"><table class="it pt-t"><thead><tr>${cab.map(c=>`<th>${c}</th>`).join('')}</tr></thead><tbody>${l.map((x,i)=>`<tr><td>${esc(x[0])}</td>${extra?extra(x):''}<td class="num">${x[1]}</td><td class="num">${rvP(rvPct(x[1],tot))}</td></tr>`).join('')}</tbody></table></div>`;
+  const dOf=s=>{const q=(S.reg||[]).find(q=>normKey(q.nome)===normKey(s.regional||''));return (q&&q.distrital)||s.distrital||''};const dl=conta(dOf),rl=conta(s=>s.regional);
+  const mais=(l)=>l.length>12?`<p class="it-top">As 12 com mais atendimentos. As outras ${l.length-12} estão no detalhamento.</p>`:'';
+  const pD=rvPanel('Atendimentos por distrital',`% dos ${n} atendimentos realizados no período`,bars(dl,n,['atendimento','atendimentos'])+mais(dl)+ptDet('cobd',tab(['Distrital','Atendimentos','% do total'],dl,n)));
+  const pR=rvPanel('Atendimentos por regional',`% dos ${n} atendimentos realizados no período`,bars(rl,n,['atendimento','atendimentos'])+mais(rl)+ptDet('cobr',tab(['Regional','Distrital','Atendimentos','% do total'],rl.map(([k,v])=>{const d=dOf(re.find(s=>s.regional===k)||{})||'—';return[k,v,d]}),n,x=>`<td>${esc(x[2])}</td>`)));
+  /* clientes: dos relatórios entregues */
+  const co=B.conc(r),g={};let tv=0;co.forEach(s=>{const vis=new Set();rvCli(s).forEach(c=>{const k=c.codigo?normCod(c.codigo):normKey(c.nomeFaturamento||c.nome||'');if(!k||vis.has(k))return;vis.add(k);tv++;const o=g[k]||(g[k]={nome:tCase(c.nomeFaturamento||c.nome||'—'),reg:s.regional||'—',n:0,seg:''});o.n++;const sg=segCli(c,s);if(sg&&!o.seg)o.seg=sg})});
+  const SG=[['A','Segmento A'],['B','Segmento B'],['C','Segmento C'],['','Prospectos']],sc={};Object.values(g).forEach(o=>{sc[o.seg]=(sc[o.seg]||0)+o.n});
+  const sl=SG.map(([k,l])=>[l,sc[k]||0]);
+  const pC=rvPanel('Atendimentos por segmento',`% das ${tv} visitas a clientes nos relatórios entregues`,tv?rvHbars(sl.map(([l,v])=>[l,rvPct(v,tv),`${v} ${v===1?'visita':'visitas'} de ${tv}`]),{lw:230})+ptDet('cobs',tab(['Segmento','Visitas','% do total'],sl,tv)):rvVazio('Nenhum relatório entregue no período.'));
+  return{l1:`<div class="rv-g2">${pD}${pR}</div>`,pC}}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}
-  const d=c.dataset,ST={ok:'Atendida nos últimos 360 dias',ant:'Atendida há mais de 360 dias',nun:'Nunca atendida pela Central'};
-  _rmTip.innerHTML=`<b>${esc(d.n)}</b><span class="rm-ts rm-${d.st}">${ST[d.st]||''}</span>${d.u?`<span>Último atendimento: <b>${fmtD(d.u)}</b> (há ${d.d} dias)</span>`:''}${d.t?`<span>Técnico: ${esc(d.t)}</span>`:''}<span>Atendimentos nos últimos 360 dias: <b>${d.q||0}</b></span>${d.ap?'<small>Posição aproximada no mapa</small>':''}`;
+  const d=c.dataset,L=d.lim||360,ST={ok:`Atendida nos últimos ${L} dias`,ant:`Atendida há mais de ${L} dias`,nun:'Nunca atendida pela Central'};
+  _rmTip.innerHTML=`<b>${esc(d.n)}</b><span class="rm-ts rm-${d.st}">${ST[d.st]||''}</span>${d.u?`<span>Último atendimento: <b>${fmtD(d.u)}</b> (há ${d.d} dias)</span>`:''}${d.t?`<span>Técnico: ${esc(d.t)}</span>`:''}<span>Atendimentos nos últimos ${L} dias: <b>${d.q||0}</b></span>${d.ap?'<small>Posição aproximada no mapa</small>':''}`;
   const r=c.getBoundingClientRect();_rmTip.style.display='flex';const w=_rmTip.offsetWidth,h=_rmTip.offsetHeight;let x=r.left+r.width/2-w/2,y=r.top-h-10;if(y<8)y=r.bottom+10;x=Math.max(8,Math.min(innerWidth-w-8,x));_rmTip.style.left=x+'px';_rmTip.style.top=y+'px'}
 const rmEsconde=()=>{if(_rmTip)_rmTip.style.display='none'};
 document.addEventListener('mouseover',e=>{const c=e.target.closest?.('circle.rm-pt');if(c)rmTip(c);else if(!e.target.closest?.('.rm-tip'))rmEsconde()});

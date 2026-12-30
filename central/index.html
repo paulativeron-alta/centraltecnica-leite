@@ -1476,6 +1476,10 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 @media (max-width:760px){.pt-r,.pt-h{grid-template-columns:110px 1fr 36px;gap:8px}}
 .pt-uh{font-size:.7rem;line-height:1.1;white-space:nowrap}
 .pt-n small{white-space:normal;line-height:1.2}
+.rm-zw{position:relative}.rm-svg.rm-zoom{touch-action:none;cursor:grab}.rm-svg.rm-arr{cursor:grabbing}
+.rm-zb{position:absolute;top:10px;right:10px;display:flex;flex-direction:column;gap:4px}.rm-zb button{width:32px;height:32px;border:1px solid var(--line);border-radius:8px;background:#fff;color:#17305C;font-size:1.05rem;font-weight:700;line-height:1;cursor:pointer;box-shadow:0 1px 2px rgba(23,48,92,.12)}.rm-zb button:hover{background:#eef3fb}.rm-zb button:focus-visible{outline:2px solid #295097;outline-offset:2px}
+.rm-zh{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
+@media (hover:none){.rm-zh{display:none}}
 </style>
 </head>
 <body>
@@ -6015,8 +6019,8 @@ function resMapa(regs,dist,E,k,O={}){const LIM=O.lim||360;
     if(!pts.length){x0=0;y0=0;x1=_geo.w;y1=_geo.h}
     const pad=Math.max(60,Math.max(x1-x0,y1-y0)*.25);let vx=x0-pad,vy=y0-pad,vw=(x1-x0)+2*pad,vh=(y1-y0)+2*pad;const mn=260;if(vw<mn){vx-=(mn-vw)/2;vw=mn}if(vh<mn*.75){vy-=(mn*.75-vh)/2;vh=mn*.75}
     const r=Math.max(3.2,vw/90);
-    mapa=`<svg class="rm-svg" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
-     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(regNome(p.n))}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-lim="${LIM}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(regNome(p.n))}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
+    mapa=`<div class="rm-zw"><svg class="rm-svg" data-vb0="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
+     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(regNome(p.n))}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-lim="${LIM}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" data-r0="${r.toFixed(2)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(regNome(p.n))}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg><div class="rm-zb" role="group" aria-label="Zoom do mapa"><button type="button" data-rmz="in" aria-label="Aproximar" title="Aproximar">+</button><button type="button" data-rmz="out" aria-label="Afastar" title="Afastar">−</button><button type="button" data-rmz="0" aria-label="Ver o mapa inteiro" title="Ver o mapa inteiro">⤢</button></div></div><p class="rm-zh">Role o mouse sobre o mapa para aproximar e clique e arraste para mover.</p>`}
   const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(regNome(x.n))}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
   return `<section class="panel rm"><div class="rm-h"><div><h3>${O.tit||'Carteira de regionais atendidas'}</h3><p class="muted">${O.sub||'Último atendimento realizado em cada regional do distrito, até hoje.'}</p></div>
     <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos ${LIM} dias${pD!=null?` (${rvP(pD)})`:''}</span>${(()=>{const [pp,rf]=(k||'').split(':');if(!rf)return'';const IR=iRange(pp,rf);const set=new Set(S.sol.filter(s=>realizado(s)&&regs.includes(s.regional)&&(fimAg(s.agendamento)||'')>=IR.ini&&fimAg(s.agendamento)<=IR.fim).map(s=>s.regional));const pc=L.length?set.size/L.length*100:null;return `<span class="res-cmp">No período (${IR.rot}): <span class="rm-pb">${set.size} de ${L.length}</span> regionais do distrito tiveram atendimento${pc!=null?` (${rvP(pc)})`:''}${pEmp!=null?` · empresa ${rvP(pEmp)}`:''}</span>`})()}</div></div>
@@ -6163,7 +6167,7 @@ function pngTitulo(p){const h=p.querySelector('h3,h4');let t=h?(h.childNodes[0]?
   if(!t){let n=p.previousElementSibling;while(n&&!t){if(n.matches?.('h3,h2'))t=(n.childNodes[0]?.textContent||n.textContent).trim();n=n.previousElementSibling}}
   return t||'Gráfico'}
 function pngPeriodo(){const b=document.querySelector('.ip-n b,.ip b');return b?b.textContent.trim():''}
-const PNG_FORA=['png-bar','png-btn','it-det','it-dt','tx-bar','rm-tip'];
+const PNG_FORA=['png-bar','png-btn','it-det','it-dt','tx-bar','rm-tip','rm-zb','rm-zh'];
 async function pngBaixar(p,bt){
   const dl=await window.claude?.use?.('downloads');if(!dl)return toast('O download não está disponível nesta visualização');
   const tit=pngTitulo(p),per=pngPeriodo(),ot=bt.textContent;bt.disabled=true;bt.textContent='Gerando imagem…';
@@ -6514,6 +6518,22 @@ function cobDistrib(B,r){const re=B.real(r),n=re.length;if(!n){const v=rvVazio('
   return{l1:`<div class="rv-g2">${pD}${pR}</div>`,pC}}
 /* nome da regional para exibição: UF em maiúsculas + nome com iniciais maiúsculas (30/12) */
 function regNome(n){n=String(n||'').trim();const m=n.match(/^([A-Za-z]{2})\s+(.+)$/);return m&&/^[A-Z]{2}$/.test(m[1])?m[1].toUpperCase()+' '+tCase(m[2]):tCase(n)}
+
+/* zoom e arraste no mapa de regionais (30/12) */
+new MutationObserver(()=>{const M=window.__rmVB;if(!M)return;document.querySelectorAll('svg.rm-svg[data-vb0]:not([data-rmok])').forEach(sv=>{sv.dataset.rmok=1;const v=M[sv.dataset.vb0];if(v)rmSet(sv,v.slice())})}).observe(document.documentElement,{childList:true,subtree:true});
+function rmVB(sv){return sv.getAttribute('viewBox').split(' ').map(Number)}
+function rmSet(sv,v){const b=sv.dataset.vb0.split(' ').map(Number);v[2]=Math.min(b[2],Math.max(b[2]/16,v[2]));v[3]=v[2]*b[3]/b[2];
+  v[0]=Math.min(b[0]+b[2]-v[2],Math.max(b[0],v[0]));v[1]=Math.min(b[1]+b[3]-v[3],Math.max(b[1],v[1]));sv.setAttribute('viewBox',v.map(x=>x.toFixed(2)).join(' '));(window.__rmVB=window.__rmVB||{})[sv.dataset.vb0]=v[2]>=b[2]-.01?null:v.slice();sv.classList.toggle('rm-zoom',v[2]<b[2]-.01);
+  const k=v[2]/b[2],kr=Math.max(k,.35);sv.querySelectorAll('circle.rm-pt').forEach(c=>{const r0=+c.dataset.r0;c.setAttribute('r',(r0*kr).toFixed(2));c.setAttribute('stroke-width',(r0*kr/3).toFixed(2))});
+  rmEsconde()}
+function rmZoom(sv,f,cx,cy){const v=rmVB(sv),b=sv.dataset.vb0.split(' ').map(Number);if(f>1&&v[2]>=b[2]-.01)return false;if(f<1&&v[2]<=b[2]/16+.01)return true;
+  if(cx==null){cx=v[0]+v[2]/2;cy=v[1]+v[3]/2}const nw=v[2]*f,nh=v[3]*f;rmSet(sv,[cx-(cx-v[0])*nw/v[2],cy-(cy-v[1])*nh/v[3],nw,nh]);return true}
+function rmPt(sv,e){const m=sv.getScreenCTM();if(!m)return null;const p=sv.createSVGPoint();p.x=e.clientX;p.y=e.clientY;return p.matrixTransform(m.inverse())}
+document.addEventListener('wheel',e=>{const sv=e.target.closest?.('svg.rm-svg[data-vb0]');if(!sv)return;const p=rmPt(sv,e);if(!p)return;if(rmZoom(sv,e.deltaY<0?.8:1.25,p.x,p.y))e.preventDefault()},{passive:false});
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rmz]');if(!b)return;const sv=b.closest('.rm-zw')?.querySelector('svg.rm-svg');if(!sv)return;const z=b.dataset.rmz;if(z==='0')rmSet(sv,sv.dataset.vb0.split(' ').map(Number));else rmZoom(sv,z==='in'?.6:1/.6)});
+{let arr=null;document.addEventListener('pointerdown',e=>{const sv=e.target.closest?.('svg.rm-svg[data-vb0]');if(!sv||e.button>0)return;const v=rmVB(sv),b=sv.dataset.vb0.split(' ').map(Number);if(v[2]>=b[2]-.01)return;const m=sv.getScreenCTM();if(!m)return;arr={sv,x:e.clientX,y:e.clientY,v,k:1/m.a,mov:false};sv.setPointerCapture?.(e.pointerId)});
+ document.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(!arr.mov&&Math.hypot(dx,dy)<3)return;arr.mov=true;arr.sv.classList.add('rm-arr');rmSet(arr.sv,[arr.v[0]-dx*arr.k,arr.v[1]-dy*arr.k,arr.v[2],arr.v[3]])});
+ const fim=()=>{if(arr){arr.sv.classList.remove('rm-arr');arr=null}};document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim)}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

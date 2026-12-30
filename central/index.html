@@ -4093,6 +4093,7 @@ const rvFaixa=(v,min,max)=>v==null?null:v>=min&&v<=max?['ok','Na faixa ideal ('+
 const rvMeta=(v,m,menor)=>v==null?null:(menor?v<=m:v>=m)?['ok','Dentro da meta ('+(menor?'até ':'')+m+'%)']:['al','Fora da meta ('+(menor?'até ':'')+m+'%)'];
 /* ---- gráficos (SVG simples, valores sempre escritos) ---- */
 function rvHbars(rows,{max,band,fmt=rvP,w=560,color=RC.a,lw=190}={}){if(!rows.length)return rvVazio('Nada no período.');
+  {const ml=Math.max(...rows.map(r=>Math.min(40,String(r[0]).length)));lw=Math.min(Math.round(w*.5),Math.max(lw,Math.round(ml*7.4+18)))}
   max=max||Math.max(1,...rows.map(r=>r[1]))*1.12;const rh=26,pw=w-lw-60,H=rows.length*rh+(band?24:8),x=v=>lw+Math.max(0,v)/max*pw;let s=`<svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
   if(band&&band[1]<=max)s+=`<rect x="${x(band[0])}" y="0" width="${x(band[1])-x(band[0])}" height="${H-20}" fill="#e4f3fb"/><text x="${(x(band[0])+x(band[1]))/2}" y="${H-6}" text-anchor="middle" class="rv-ax">faixa ideal ${band[0]}–${band[1]}%</text>`;
   rows.forEach(([n,v,tt],i)=>{const y=i*rh+4;s+=`<g><title>${esc(n)}: ${fmt(v)}${tt?' · '+tt:''}</title><text x="${lw-10}" y="${y+14}" text-anchor="end" class="rv-lb">${esc(n.length>40?n.slice(0,39)+'…':n)}</text><rect x="${lw}" y="${y+3}" width="${Math.max(2,x(v)-lw)}" height="15" rx="4" fill="${color}"/><text x="${x(v)+6}" y="${y+15}" class="rv-vl">${fmt(v)}</text></g>`});

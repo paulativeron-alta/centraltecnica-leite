@@ -1466,6 +1466,7 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 @media (max-width:760px){.fer-pc{grid-template-columns:auto 1fr}.fer-pa{grid-column:1/-1}.fm-r{grid-template-columns:96px 1fr}}
 .fer-vd{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.fer-vc{display:flex;gap:8px;align-items:center;font-weight:600}.fer-vn{display:grid;gap:4px;max-width:320px}.fer-vt{font-size:.76rem}
 .ag-sel{align-items:flex-end;gap:12px}.ag-f{display:grid;gap:4px;min-width:150px}.ag-f>span{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em}.ag-ft{flex:1;min-width:240px;max-width:380px}.ag-hj{align-self:flex-end}@media (max-width:760px){.ag-f,.ag-ft{min-width:0;flex:1 1 45%}.ag-ft{flex-basis:100%;max-width:none}}
+.gst-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.gst-l{font-weight:700;font-size:.86rem;color:var(--alta)}.gst-n{font-size:.84rem;flex:1;min-width:200px}.gst-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.gst-o{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
 </style>
 </head>
 <body>
@@ -5610,7 +5611,7 @@ render();
     db.doc('bases/cria').onSnapshot(d=>{S.cria=d.exists?d.data():null;S.criaIx=S.cria?indexar(S.cria.lista):null;render()},()=>{});
     db.doc('bases/integra').onSnapshot(d=>{S.integra=d.exists?d.data():null;S.integraIx=S.integra?indexar(S.integra.lista):null;render()},()=>{});
   }
-  db.doc('cad/pessoas').onSnapshot(d=>{S.gp=(d.exists?d.data():{}).gestoresPasta||[];if(S.tab==='nova')render()},()=>{});
+  db.doc('cad/pessoas').onSnapshot(d=>{S.gp=(d.exists?d.data():{}).gestoresPasta||[];if(S.tab==='nova'||S.tab==='grel2')render()},()=>{});
   db.doc('cad/ocupacao').onSnapshot(d=>{S.ocup=d.exists?d.data():null;if(S.tab==='disp')render();else if(S.tab==='nova'&&document.getElementById('calNova')){const ae=document.activeElement;if(!ae||!ae.closest||!ae.closest('#fnova')||!/^(INPUT|TEXTAREA)$/.test(ae.tagName)||['checkbox','radio'].includes(ae.type)){const y=window.scrollY;render();window.scrollTo(0,y)}}},()=>{});
   db.doc(P_EST).onSnapshot(d=>{const x=d.exists?d.data():{};S.reg=x.regionais||[];S.dist=x.distritais||[];S.loaded.reg=1;onData()},()=>{S.loaded.reg=1;render();toast('Falha ao sincronizar. Recarregue a página.')});
   db.doc(P_CFG).onSnapshot(d=>{S.cfg=d.exists?d.data():{};S.loaded.cfg=1;render()},()=>{S.loaded.cfg=1;render()});
@@ -6277,7 +6278,7 @@ const anoMais=(iso,n)=>{const[y,m,d]=iso.split('-').map(Number);const x=new Date
 const diasCorr=(a,b)=>difDias(a,b)+1;
 const ferTec=id=>S.tec.find(t=>t.id===id)||{};
 const FER_SUG={'alexandre':['anual',10],'fabio':['anual',10],'alice':['clt'],'bianca':['clt'],'itamar':['clt'],'paula':['clt'],'rafael':['clt'],'rayce':['clt'],'reginaldo':['clt']};
-function ferRegime(t){if(t.ferRegime)return{r:t.ferRegime,dias:+t.ferDias||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:true};const k=norm(t.nome||'').split(' ')[0];const s=FER_SUG[k];return{r:s?s[0]:'',dias:s&&s[1]||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:false}}
+function ferRegime(t){if(t.ferRegime)return{r:t.ferRegime,dias:+t.ferDias||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:true};if(t.regime==='dias'&&+t.feriasAno)return{r:'anual',dias:+t.feriasAno,adm:t.admissao||'',aj:+t.ferAjuste||0,def:true};const k=norm(t.nome||'').split(' ')[0];const s=FER_SUG[k];return{r:s?s[0]:'',dias:s&&s[1]||0,adm:t.admissao||'',aj:+t.ferAjuste||0,def:false}}
 /* períodos de férias já na agenda (dias com "Férias"), juntando fins de semana e feriados no meio */
 function ferPeriodos(p){const ds=[];Object.entries(S.ag.docs||{}).forEach(([id,doc])=>{if(!id.startsWith(p+'__'))return;const ano=id.split('__')[1];Object.entries(doc).forEach(([k,l])=>{if(k[0]==='_'||!Array.isArray(l))return;if(l.some(s=>agParse(s).cat==='ferias'))ds.push(ano+'-'+k)})});
   ds.sort();const out=[];ds.forEach(d=>{const b=out[out.length-1];if(b){let ok=true;for(let x=addDias(b.fim,1);x<d;x=addDias(x,1)){const w=new Date(x+'T12:00').getDay();if(!(w===0||w===6||(agFeriados(+x.slice(0,4))||{})[x])){ok=false;break}}if(ok){b.fim=d;return}}out.push({ini:d,fim:d})});
@@ -6430,6 +6431,20 @@ function agControles(modo){const p=agPessoaPadrao(),imp=S.gestor&&NA_PLATAFORMA?
    <label class="ag-f ag-ft"><span>Técnico(a)</span>${cb('cbAgTec',{kind:'tec',value:p?tecNome(p):'',placeholder:'Técnico · procurar…',onPick:v=>{const t=S.tec.find(t=>t.nome===v);if(t){S.ag.pessoa=t.id;render()}}})}</label>
    <label class="ag-f"><span>Mês</span><select class="field" id="agmes" aria-label="Mês">${MESES.map((m,i)=>`<option value="${i+1}" ${S.ag.mes===i+1?'selected':''}>${m}</option>`).join('')}</select></label>
    ${S.ag.ano===+hoje().slice(0,4)&&S.ag.mes===+hoje().slice(5,7)?'':'<button type="button" class="btn small ag-hj" data-agmes="0">Voltar para hoje</button>'}${imp}</div>`}
+
+/* ===== Relatórios › Produtividade: incluir ou excluir os gestores (30/12) =====
+   Gestores = a lista "Gestor ou Assessor de Pasta" usada em Solicitar agenda (cad/pessoas) */
+const gstMesmo=(a,b)=>{const x=norm(a||'').split(/\s+/).filter(Boolean),y=norm(b||'').split(/\s+/).filter(Boolean);if(!x.length||!y.length)return false;return x.join(' ')===y.join(' ')||(x[0]===y[0]&&x[x.length-1]===y[y.length-1])};
+const gstIds=()=>{const gp=(S.gp||[]).map(g=>typeof g==='string'?g:g.nome);return S.tec.filter(t=>gp.some(n=>gstMesmo(n,t.nome))).map(t=>t.id)};
+{const _grel2=grel2;grel2=function(){
+  const sub=['prod','cob','ret'].includes(S.sub.grel2)?S.sub.grel2:'prod';if(sub!=='prod')return _grel2.apply(this,arguments);
+  const ids=gstIds(),fora=!!S.f.semGest&&ids.length,nomes=S.tec.filter(t=>ids.includes(t.id)).map(t=>t.nome);
+  const bar=`<div class="gst-bar"><span class="gst-l">Gestores nas análises</span><div class="seg" role="group" aria-label="Gestores nas análises"><button type="button" data-gst="1" aria-pressed="${!fora}">Incluir</button><button type="button" data-gst="0" aria-pressed="${!!fora}" ${ids.length?'':'disabled'}>Excluir</button></div>
+    <span class="gst-n muted">${ids.length?`${fora?'Fora das análises':'Gestores ou assessores de pasta'}: ${esc(nomes.join(', '))}. Mesma lista usada em Solicitar agenda.`:'Nenhum técnico da equipe está na lista de Gestores ou Assessores de Pasta.'}</span></div>`;
+  let h;if(fora){const T=S.tec,So=S.sol,set=new Set(ids);try{S.tec=T.filter(t=>!set.has(t.id));S.sol=So.filter(s=>!set.has(s.agendamento?.tecnicoId));h=_grel2.apply(this,arguments)}finally{S.tec=T;S.sol=So}}else h=_grel2.apply(this,arguments);
+  const j=h.indexOf('<div class="subnav"'),i=j>=0?h.indexOf('</div>',j):-1;return i>=0?h.slice(0,i+6)+bar+h.slice(i+6):bar+h}}
+document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gst]');if(!b)return;S.f.semGest=b.dataset.gst==='0';try{localStorage.setItem('cat-semgest',S.f.semGest?'1':'')}catch(_){}render()});
+try{S.f.semGest=localStorage.getItem('cat-semgest')==='1'}catch(_){}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

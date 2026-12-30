@@ -1481,6 +1481,8 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .rm-zh{margin:6px 0 0;font-size:.78rem;color:var(--muted)}
 @media (hover:none){.rm-zh{display:none}}
 .rv-solo svg{max-height:300px}
+.cb-d{font-weight:700}.cb-d.up{color:#17603a}.cb-d.dn{color:#a1271f}.cb-de{font-size:.95rem;font-weight:700;color:var(--muted)}
+.cb-solo{margin-bottom:16px}.cb-scroll{max-height:460px;overflow:auto;border-radius:10px}.cb-scroll thead th{position:sticky;top:0;z-index:1}
 </style>
 </head>
 <body>
@@ -4202,16 +4204,22 @@ function rvCob(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r),h=hoje();
       porDist=rvHbars(Object.entries(gd).filter(([k])=>!S.f.dist||k===S.f.dist).map(([k,y])=>[k,rvPct(y.v,y.n),`${y.v} de ${y.n} clientes · ${y.r} ${y.r===1?'regional':'regionais'}`]).sort((a,b)=>b[1]-a[1]),{max:100})}
     else{porReg=rvSemBase('Para ver a carteira por regional, envie de novo a base de vendas indicando as colunas Cidade, UF e Regional.');porDist=rvSemBase('Para ver a carteira por distrital, envie de novo a base de vendas indicando as colunas Cidade, UF e Regional.')}
   }else{seg=rvSemBase();porReg=rvSemBase();porDist=rvSemBase()}
-  return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
-   ${rvCard('Regionais sem atendimento',sem.length,'há mais de 360 dias ou nunca atendidas',sem.length?['al','Ver mapa abaixo']:['ok','Todas atendidas'])}
-   ${rvCard('Carteira visitada',kCart,S.vendas?kCartS:'aguardando a base de vendas')}
-   ${rvCard('Clientes A visitados',kA,S.vendas?kAS:'aguardando a base de vendas')}
-   ${rvCard('Prospectos atendidos',rvP(rvPct(prosp,cl.length)),`${prosp} de ${cl.length} clientes atendidos`)}</div>
+  const X=cobExtra({B,r,regs,sem,h});
+  return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg rv-kg3">
+   ${rvCard('Atendimentos realizados',X.nReal,X.dN||'no período')}
+   ${rvCard('Distritais com atendimento',`${X.dOk}<small class="cb-de"> de ${X.dTot}</small>`,'atendidos nos últimos 360 dias',X.dOk<X.dTot?['al',(X.dTot-X.dOk)+' sem atendimento']:['ok','Todos atendidos'])}
+   ${rvCard('Regionais com atendimento',`${X.rOk}<small class="cb-de"> de ${X.rTot}</small>`,`${sem.length} sem atendimento há mais de 360 dias ou nunca atendidas`,sem.length?['al','Ver mapa abaixo']:['ok','Todas atendidas'])}
+   ${rvCard('Carteira visitada',kCart,S.vendas?kCartS+(X.dCart?'<br>'+X.dCart:''):'aguardando a base de vendas')}
+   ${rvCard('Clientes A visitados',kA,S.vendas?kAS+(X.dA?'<br>'+X.dA:''):'aguardando a base de vendas',S.vendas&&X.nSemCli?['al',X.nSemCli+(X.nSemCli===1?' cliente A sem atendimento':' clientes A sem atendimento')]:null)}
+   ${rvCard('Prospectos atendidos',rvP(rvPct(prosp,cl.length)),`${prosp} de ${cl.length} clientes atendidos`+(X.dPr?'<br>'+X.dPr:''))}</div>
    ${(()=>{const D=cobDistrib(B,r);return `<h3 class="rv-sec">Distritais</h3><div class="rv-g2">${D.pD}${rvPanel('Carteira visitada por distrital','% dos clientes ativos com visita no período',porDist)}</div>
    <h3 class="rv-sec">Regionais</h3><div class="rv-g2">${D.pR}${rvPanel('Carteira visitada por regional','% dos clientes ativos com visita no período',porReg)}</div>
+   ${rvPanel('Atendimento × faturamento por regional','a equipe está onde está o faturamento?',X.atFat,'cb-solo')}
    ${resMapa(regs.map(x=>x.nome),'',null,'',{lim:360,tit:'Carteira de regionais atendidas',sub:`Último atendimento realizado em cada regional${S.f.dist?' do distrito '+esc(S.f.dist):''}, até hoje. Passe o mouse sobre um ponto para ver os detalhes.`})}
    <h3 class="rv-sec">Clientes</h3><div class="rv-g2">${D.pC}${rvPanel('Atendimentos por programa','% dos clientes atendidos no período',rvHbars(pgRows,{max:100}))}</div>
-   ${rvPanel('Tempo dos técnicos × faturamento, por segmento','o esforço acompanha quem mais compra?',seg,'rv-solo')}`})()}`}
+   <div class="rv-g2">${rvPanel('Frequência de atendimento por segmento','atendimentos por cliente atendido · últimos 360 dias',X.freq)}${rvPanel('Tempo dos técnicos × faturamento, por segmento','o esforço acompanha quem mais compra?',seg)}</div>
+   ${rvPanel('Evolução da cobertura mês a mês','últimos 12 meses até o fim do período',X.evo,'cb-solo')}
+   ${rvPanel('Clientes A sem atendimento há mais de 360 dias','do maior para o menor faturamento',X.semCli,'cb-solo')}`})()}`}
 
 function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
   const cus=co.filter(s=>s.relatorio?.custos?.total>0),cT=cus.reduce((t,s)=>t+s.relatorio?.custos.total,0),cMed=cus.length?cT/cus.length:null;
@@ -6539,6 +6547,54 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-rmz]');i
 {let arr=null;document.addEventListener('pointerdown',e=>{const sv=e.target.closest?.('svg.rm-svg[data-vb0]');if(!sv||e.button>0)return;const v=rmVB(sv),b=sv.dataset.vb0.split(' ').map(Number);if(v[2]>=b[2]-.01)return;const m=sv.getScreenCTM();if(!m)return;arr={sv,x:e.clientX,y:e.clientY,v,k:1/m.a,mov:false};sv.setPointerCapture?.(e.pointerId)});
  document.addEventListener('pointermove',e=>{if(!arr)return;const dx=e.clientX-arr.x,dy=e.clientY-arr.y;if(!arr.mov&&Math.hypot(dx,dy)<3)return;arr.mov=true;arr.sv.classList.add('rm-arr');rmSet(arr.sv,[arr.v[0]-dx*arr.k,arr.v[1]-dy*arr.k,arr.v[2],arr.v[3]])});
  const fim=()=>{if(arr){arr.sv.classList.remove('rm-arr');arr=null}};document.addEventListener('pointerup',fim);document.addEventListener('pointercancel',fim)}
+
+/* Cobertura da carteira: cards completos e novas análises (30/12) */
+function cobExtra({B,r,regs,sem,h}){const V=S.vendas,o={},W=1120;
+  const regSet=new Set(regs.map(g=>normKey(g.nome))),distDe=n=>{const q=(S.reg||[]).find(q=>normKey(q.nome)===normKey(n||''));return(q&&q.distrital)||''};
+  const at=V?(()=>{const u=V.ultimoMes,i12=ymAdd(u,-11);return(V.lista||[]).map(x=>{let t=0;Object.entries(x.m||{}).forEach(([ym,q])=>{if(ym>=i12&&ym<=u)t+=q.t||0});return{x,t,sg:segmento(t),k:x.c||x.n}}).filter(z=>z.t>0&&(!S.f.reg||normKey(z.x.rg||'')===normKey(S.f.reg))&&(!S.f.dist||!z.x.rg||regSet.has(normKey(z.x.rg))))})():[];
+  const chave=c=>{const v=V&&noIndice(V,c);return v?(v.c||v.n):null};
+  const calc=R=>{const cl=B.conc(R).flatMap(s=>rvCli(s)),vis=new Set(cl.map(chave).filter(Boolean)),A=at.filter(z=>z.sg==='A');
+    return{n:B.real(R).length,cart:V&&at.length?rvPct(at.filter(z=>vis.has(z.k)).length,at.length):null,A:V&&A.length?rvPct(A.filter(z=>vis.has(z.k)).length,A.length):null,pr:cl.length?rvPct(cl.filter(c=>c.tipo==='Prospecto').length,cl.length):null}};
+  const cu=calc(r),an=calc(B.ant),vs=`vs ${rvPer()} anterior`;
+  const dl=(a,b,pp)=>{if(a==null||b==null)return'';const d=Math.round((a-b)*10)/10;if(!d)return `<span class="cb-d">= igual ao ${rvPer()} anterior</span>`;const t=pp?String(Math.abs(d)).replace('.',',')+' p.p.':(b?String(Math.round(Math.abs(d)/b*1000)/10).replace('.',',')+'% ('+(d>0?'+':'−')+Math.abs(d)+')':(d>0?'+':'−')+Math.abs(d));return `<span class="cb-d ${d>0?'up':'dn'}">${d>0?'▲':'▼'} ${t}</span> ${vs}`};
+  o.dN=dl(cu.n,an.n,false);o.dCart=dl(cu.cart,an.cart,true);o.dA=dl(cu.A,an.A,true);o.dPr=dl(cu.pr,an.pr,true);o.nReal=cu.n;
+  /* distritais e regionais com atendimento (360 dias) */
+  const semSet=new Set(sem.map(x=>x.n)),ds={};regs.forEach(g=>{const d=g.distrital||'Sem distrital';ds[d]=ds[d]||false;if(!semSet.has(g.nome))ds[d]=true});
+  o.dTot=Object.keys(ds).length;o.dOk=Object.values(ds).filter(Boolean).length;o.rTot=regs.length;o.rOk=regs.length-sem.length;
+  /* último atendimento e frequência por cliente */
+  const lastV={},n360={};B.L.forEach(s=>{if(!s.relatorio)return;const f=rvFimRel(s);if(!f||f>h)return;rvCli(s).forEach(c=>{const k=chave(c);if(!k)return;if(!lastV[k]||f>lastV[k])lastV[k]=f;if(difDias(f,h)<=360)n360[k]=(n360[k]||0)+1})});
+  /* Clientes A e B sem atendimento */
+  if(!V){o.semCli=rvSemBase();}else{const l=at.filter(z=>z.sg==='A'&&(!lastV[z.k]||difDias(lastV[z.k],h)>360)).sort((a,b)=>b.t-a.t),fT=at.reduce((t,z)=>t+z.t,0),fS=l.reduce((t,z)=>t+z.t,0);
+    o.nSemCli=l.length;
+    o.semCli=l.length?`<p class="rv-ins">São <b>${l.length}</b> clientes A sem atendimento há mais de 360 dias. Juntos, somam ${rvMil(fS)} em 12 meses (${rvP(rvPct(fS,fT))} do faturamento da carteira ativa).</p><div class="cb-scroll"><div class="tablewrap"><table class="it pt-t"><thead><tr><th>Cliente</th><th>Regional</th><th>Distrital</th><th>Faturamento 12 meses</th><th>Último atendimento</th></tr></thead><tbody>${l.map(z=>`<tr><td>${esc(tCase(z.x.n||'—'))}</td><td>${esc(z.x.rg?regNome(z.x.rg):'—')}</td><td>${esc(distDe(z.x.rg)||'—')}</td><td class="num">${fmtBRL(z.t)}</td><td>${lastV[z.k]?fmtD(lastV[z.k])+' (há '+difDias(lastV[z.k],h)+' dias)':'Nunca atendido pela Central'}</td></tr>`).join('')}</tbody></table></div></div>`:rvVazio('Todos os clientes A tiveram atendimento nos últimos 360 dias.')}
+  /* Atendimento × faturamento por regional */
+  if(!V||!at.some(z=>z.x.rg))o.atFat=rvSemBase('Para comparar com o faturamento, envie de novo a base de vendas indicando as colunas Cidade, UF e Regional.');
+  else{const re=B.real(r),ga={},gf={};re.forEach(s=>{const k=normKey(s.regional||'');ga[k]=(ga[k]||0)+1});const nm={};at.forEach(z=>{const k=normKey(z.x.rg||'');if(!k)return;gf[k]=(gf[k]||0)+z.t;nm[k]=nm[k]||z.x.rg});
+    re.forEach(s=>{const k=normKey(s.regional||'');nm[k]=nm[k]||s.regional});const fT=Object.values(gf).reduce((a,b)=>a+b,0),nT=re.length;
+    const L=Object.keys(nm).filter(k=>k&&(gf[k]||ga[k])).map(k=>({n:regNome(nm[k]),d:distDe(nm[k]),a:ga[k]||0,f:gf[k]||0,pa:rvPct(ga[k]||0,nT)||0,pf:rvPct(gf[k]||0,fT)||0})).sort((a,b)=>b.f-a.f);
+    const top=L.slice(0,12),gap=L.filter(x=>x.pf>=2).sort((a,b)=>(b.pf-b.pa)-(a.pf-a.pa))[0];
+    o.atFat=cobPar(top,W)+(gap&&gap.pf-gap.pa>0?`<p class="rv-ins">Maior diferença: <b>${esc(gap.n)}</b> responde por ${rvP(gap.pf)} do faturamento e recebeu ${rvP(gap.pa)} dos atendimentos do período.</p>`:'')+(L.length>12?`<p class="it-top">As 12 regionais com maior faturamento. As outras ${L.length-12} estão no detalhamento.</p>`:'')
+      +ptDet('cobaf',`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Regional</th><th>Distrital</th><th>Atendimentos</th><th>% dos atendimentos</th><th>Faturamento 12 meses</th><th>% do faturamento</th><th>Diferença</th></tr></thead><tbody>${L.map(x=>`<tr><td>${esc(x.n)}</td><td>${esc(x.d||'—')}</td><td class="num">${x.a}</td><td class="num">${rvP(x.pa)}</td><td class="num">${fmtBRL(x.f)}</td><td class="num">${rvP(x.pf)}</td><td class="num">${(x.pa-x.pf>=0?'+':'−')+String(Math.abs(Math.round((x.pa-x.pf)*10)/10)).replace('.',',')} p.p.</td></tr>`).join('')}</tbody></table></div>`)}
+  /* Evolução mês a mês */
+  if(!V)o.evo=rvSemBase();else{const fimM=(r.fim<h?r.fim:h).slice(0,7),ms=[];for(let i=11;i>=0;i--)ms.push(ymAdd(fimM,-i));const A=at.filter(z=>z.sg==='A');
+    const pts=ms.map(ym=>{const R={ini:ym+'-01',fim:addDias(ymAdd(ym,1)+'-01',-1)};const vis=new Set(B.conc(R).flatMap(s=>rvCli(s)).map(chave).filter(Boolean));return{ym,c:rvPct(at.filter(z=>vis.has(z.k)).length,at.length)||0,a:rvPct(A.filter(z=>vis.has(z.k)).length,A.length)||0}});
+    o.evo=cobLinhas(ms.map(ym=>MESES[+ym.slice(5)-1].slice(0,3)+'/'+ym.slice(2,4)),[{n:'% da carteira ativa visitada no mês',c:RC.a,v:pts.map(p=>p.c)},{n:'% dos clientes A visitados no mês',c:RC.c,v:pts.map(p=>p.a)}],W)}
+  /* Frequência por segmento (360 dias) */
+  if(!V)o.freq=rvSemBase();else{const F=['A','B','C'].map(k=>{const a=at.filter(z=>z.sg===k),v=a.filter(z=>n360[z.k]),na=v.reduce((t,z)=>t+n360[z.k],0),dd=v.map(z=>difDias(lastV[z.k],h));return{k,n:a.length,v:v.length,p:rvPct(v.length,a.length),m:v.length?Math.round(na/v.length*10)/10:0,d:dd.length?Math.round(dd.reduce((x,y)=>x+y,0)/dd.length):null}});
+    const nf=v=>String(v).replace('.',',');const fa=F[0];
+    o.freq=rvHbars(F.map(x=>['Clientes '+x.k,x.m,`${x.v} clientes atendidos de ${x.n}`]),{fmt:nf})
+      +(fa.v?`<p class="rv-ins">Cada cliente A atendido recebeu em média ${nf(fa.m)} ${fa.m===1?'atendimento':'atendimentos'} nos últimos 360 dias. O último foi há ${fa.d} dias, em média.</p>`:'')
+      +ptDet('cobfq',`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Segmento</th><th>Clientes ativos</th><th>Atendidos em 360 dias</th><th>% atendidos</th><th>Atendimentos por cliente atendido</th><th>Dias desde o último atendimento (média)</th></tr></thead><tbody>${F.map(x=>`<tr><td><span class="seg${x.k}">${x.k}</span></td><td class="num">${x.n}</td><td class="num">${x.v}</td><td class="num">${rvP(x.p)}</td><td class="num">${nf(x.m)}</td><td class="num">${x.d??'—'}</td></tr>`).join('')}</tbody></table></div>`)}
+  return o}
+function cobPar(rows,w){if(!rows.length)return rvVazio('Nada no período.');const lw=230,rh=36,pw=w-lw-80,H=rows.length*rh+8,max=Math.max(1,...rows.flatMap(x=>[x.pa,x.pf]))*1.1,X=v=>Math.max(2,v/max*pw);
+  let g=`<div class="rv-leg"><span><i style="background:${RC.a}"></i>% dos atendimentos do período</span><span><i style="background:${RC.b}"></i>% do faturamento (12 meses)</span></div><svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
+  rows.forEach((x,i)=>{const y=i*rh+4;g+=`<g><title>${esc(x.n)}: ${rvP(x.pa)} dos atendimentos · ${rvP(x.pf)} do faturamento</title><text x="${lw-10}" y="${y+20}" text-anchor="end" class="rv-lb">${esc(x.n)}</text><rect x="${lw}" y="${y+3}" width="${X(x.pa)}" height="14" rx="4" fill="${RC.a}"/><text x="${lw+X(x.pa)+6}" y="${y+14}" class="rv-vl">${rvP(x.pa)}</text><rect x="${lw}" y="${y+19}" width="${X(x.pf)}" height="14" rx="4" fill="${RC.b}"/><text x="${lw+X(x.pf)+6}" y="${y+30}" class="rv-vl">${rvP(x.pf)}</text></g>`});
+  return g+'</svg>'}
+function cobLinhas(lbls,series,w){const h=260,pl=48,pr=20,pb=28,pt=18,n=lbls.length,mx=Math.max(1,...series.flatMap(x=>x.v))*1.15,x=i=>pl+i*(w-pl-pr)/(n-1),y=v=>pt+(1-v/mx)*(h-pt-pb);
+  let g=`<div class="rv-leg">${series.map(se=>`<span><i style="background:${se.c}"></i>${se.n}</span>`).join('')}</div><svg viewBox="0 0 ${w} ${h}" class="rv-svg" role="img">`;
+  [0,.5,1].forEach(f=>{const v=f*mx/1.15;g+=`<line x1="${pl}" x2="${w-pr}" y1="${y(v)}" y2="${y(v)}" stroke="${RC.gr}"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" class="rv-ax">${rvP(Math.round(v*10)/10)}</text>`});
+  series.forEach(se=>{g+=`<polyline fill="none" stroke="${se.c}" stroke-width="2.5" points="${se.v.map((v,i)=>x(i)+','+y(v)).join(' ')}"/>`;se.v.forEach((v,i)=>{g+=`<g><title>${lbls[i]} · ${se.n}: ${rvP(v)}</title><circle cx="${x(i)}" cy="${y(v)}" r="4.5" fill="${se.c}" stroke="#fff" stroke-width="2"/></g>`});const L=se.v.length-1;g+=`<text x="${x(L)-8}" y="${y(se.v[L])-10}" text-anchor="end" class="rv-vl">${rvP(se.v[L])}</text>`});
+  lbls.forEach((l,i)=>{g+=`<text x="${x(i)}" y="${h-8}" text-anchor="middle" class="rv-ax">${l}</text>`});return g+'</svg>'}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

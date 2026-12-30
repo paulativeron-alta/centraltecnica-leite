@@ -1484,6 +1484,21 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .cb-d{font-weight:700}.cb-d.up{color:#17603a}.cb-d.dn{color:#a1271f}.cb-de{font-size:.95rem;font-weight:700;color:var(--muted)}
 .cb-solo{margin-bottom:16px}.cb-scroll{max-height:460px;overflow:auto;border-radius:10px}.cb-scroll thead th{position:sticky;top:0;z-index:1}
 .rt-ad{font-size:1.55rem;white-space:nowrap}.rt-ad i{font-style:normal;color:var(--muted);font-weight:600;margin:0 2px}
+.rt-nav{position:sticky;top:calc(var(--rt-hh,64px) + 8px);z-index:4;display:flex;gap:6px;flex-wrap:wrap;margin:4px 0 18px;padding:8px;background:rgba(255,255,255,.92);backdrop-filter:blur(6px);border:1px solid var(--line);border-radius:14px;box-shadow:0 6px 16px -12px rgb(23 48 92 / .5)}
+.rt-nav button{display:inline-flex;align-items:center;gap:7px;border:1px solid transparent;background:none;border-radius:10px;padding:6px 10px;font-size:.84rem;font-weight:600;color:#33425a;cursor:pointer}
+.rt-nav button b{display:grid;place-items:center;width:20px;height:20px;border-radius:6px;background:#e7edf7;color:#17305C;font:800 .74rem/1 "Space Grotesk",sans-serif}
+.rt-nav button:hover{background:#f1f5fb;border-color:var(--line)}.rt-nav button:focus-visible{outline:2px solid #295097;outline-offset:2px}
+.rt-sh{display:flex;align-items:center;gap:12px;margin:30px 0 12px;padding-top:18px;border-top:1px solid var(--line);scroll-margin-top:150px}.rt-sh:first-child{border-top:0;padding-top:0;margin-top:6px}
+.rt-n{width:34px;height:34px;border-radius:10px;display:grid;place-items:center;font:800 1rem/1 "Space Grotesk",sans-serif;color:#fff;background:linear-gradient(135deg,#295097,#17305C);flex:none;box-shadow:0 6px 14px -8px rgb(23 48 92 / .8)}
+.rt-sh h3{margin:0;font:700 1.12rem/1.2 "Space Grotesk",sans-serif;color:#17305C}.rt-sh p{margin:2px 0 0;font-size:.84rem;color:var(--muted)}
+.rt .rv-g2{align-items:stretch}.rt .rv-g2>.rv-p{display:flex;flex-direction:column}.rt .rv-g2>.rv-p>.png-bar,.rt .rv-g2>.rv-p>.it-det{margin-top:auto;padding-top:12px}
+.rt-tabs{display:flex;gap:4px;flex-wrap:wrap;border-bottom:1px solid var(--line);margin:-4px 0 12px}
+.rt-tabs button{border:0;background:none;padding:9px 12px;font-weight:700;font-size:.9rem;color:var(--muted);border-bottom:3px solid transparent;margin-bottom:-1px;cursor:pointer;display:inline-flex;align-items:center;gap:7px}
+.rt-tabs button[aria-selected="true"]{color:#17305C;border-bottom-color:#295097}.rt-tabs button:hover{color:#17305C}
+.rt-c{font-size:.74rem;font-weight:800;background:#e7edf7;color:#17305C;border-radius:999px;padding:1px 8px}
+.rt-tsub{margin:0 0 8px;font-size:.82rem;color:var(--muted)}
+@media (max-width:760px){.rt-nav{position:static;overflow-x:auto;flex-wrap:nowrap}.rt-nav button{white-space:nowrap}}
+@media (prefers-color-scheme: dark){.rt-nav{background:rgba(20,33,47,.92)}.rt-sh h3{color:var(--ink)}}
 </style>
 </head>
 <body>
@@ -4252,24 +4267,23 @@ function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
   return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot} · relatórios entregues</span></h3><div class="rv-kg rv-kg3">
    ${rvCard('Faturamento antes × depois da visita',kF,kFS)}${rvCard('Conversão de prospectos',kC,kCS)}${rvCard('Ampliação de portfólio',kP,kPS)}
    ${rvCard('Retorno sobre o custo',kR,kRS)}${rvCard('Custo por atendimento',cMed==null?'—':fmtBRL(Math.round(cMed)),cus.length?`média de ${cus.length} relatórios com custos (passagem, aluguel e despesas)`:'nenhum relatório com custos no período')}${rvCard('Organização das agendas',nMed==null?'—':rvN(nMed)+' de 10','nota dada pelos técnicos à organização feita pelo solicitante')}</div>
-   ${(()=>{const E=rtExtra(co,B);return `<h3 class="rv-sec">1. O atendimento traz retorno?</h3>
+   ${(()=>{const E=rtExtra(co,B);return `<nav class="rt-nav" aria-label="Blocos da análise"><button type="button" data-rtgo="rt-s1"><b>1</b>Retorno</button><button type="button" data-rtgo="rt-s2"><b>2</b>Distritais e regionais</button><button type="button" data-rtgo="rt-s3"><b>3</b>Clientes</button><button type="button" data-rtgo="rt-s4"><b>4</b>Produtos</button><button type="button" data-rtgo="rt-s5"><b>5</b>Tipo de atendimento</button><button type="button" data-rtgo="rt-s6"><b>6</b>Custos</button><button type="button" data-rtgo="rt-s7"><b>7</b>Listas</button></nav><div class="rt"><div class="rt-sh" id="rt-s1"><span class="rt-n">1</span><div><h3>O atendimento traz retorno?</h3><p>Faturamento dos clientes antes e depois da visita, comparado com quem não foi visitado.</p></div></div>
    <div class="rv-g2">${rvPanel('Faturamento médio do cliente, antes e depois da visita','média por cliente visitado, por mês',linha)}${rvPanel('Clientes visitados × não visitados','crescimento do faturamento nos mesmos meses',E.ctl)}</div>
    <div class="rv-g2">${rvPanel('Clientes que cresceram, mantiveram ou caíram','depois da visita, em relação a antes',E.dist)}${rvPanel('Tempo até a primeira compra depois da visita','clientes visitados, em meses',E.tpc)}</div>
-   <h3 class="rv-sec">2. Onde: distritais e regionais</h3>
+   <div class="rt-sh" id="rt-s2"><span class="rt-n">2</span><div><h3>Onde: distritais e regionais</h3><p>Em que distritais e regionais o faturamento mais cresceu depois dos atendimentos.</p></div></div>
    <div class="rv-g2">${rvPanel('Faturamento antes × depois, por distrital','mesmo número de meses antes e depois',E.dst)}${rvPanel('Faturamento antes × depois, por regional',`${E.regN?(E.regN===1?'a regional':'as '+E.regN+' regionais')+' com maior faturamento depois da visita':'mesmo número de meses antes e depois'}`,E.reg)}</div>
-   <h3 class="rv-sec">3. Com quais clientes</h3>
+   <div class="rt-sh" id="rt-s3"><span class="rt-n">3</span><div><h3>Com quais clientes</h3><p>Retorno por segmento do cliente e por programa.</p></div></div>
    <div class="rv-g2">${rvPanel('Faturamento antes × depois, por segmento','segmento pelo faturamento dos 12 meses antes da visita',E.seg)}${rvPanel('Faturamento antes × depois, por programa','mesmo número de meses antes e depois',porProg)}</div>
-   <h3 class="rv-sec">4. Com quais produtos</h3>
+   <div class="rt-sh" id="rt-s4"><span class="rt-n">4</span><div><h3>Com quais produtos</h3><p>Faturamento antes × depois em cada produto e quantos produtos o cliente compra.</p></div></div>
    ${rtProdutos(co,rvPanel('Produtos diferentes por cliente','média de produtos comprados, antes × depois da visita',E.mix))}
-   <h3 class="rv-sec">5. Que atendimento funciona melhor</h3>
+   <div class="rt-sh" id="rt-s5"><span class="rt-n">5</span><div><h3>Que atendimento funciona melhor</h3><p>Retorno por tipo de demanda, área de foco, número de visitas e técnico.</p></div></div>
    <div class="rv-g2">${rvPanel('Faturamento antes × depois, por tipo de demanda','tipo de solicitação aberta pelo regional',E.tipo)}${rvPanel('Faturamento antes × depois, por área de foco','área de foco registrada para o cliente no relatório',E.foco)}</div>
    <div class="rv-g2">${rvPanel('Retorno por número de visitas','faturamento antes × depois, pelo número de visitas ao cliente',E.nvis)}${rvPanel('Faturamento antes × depois, por técnico','mesmo número de meses antes e depois',porTec)}</div>
-   <h3 class="rv-sec">6. Custos</h3>
+   <div class="rt-sh" id="rt-s6"><span class="rt-n">6</span><div><h3>Custos</h3><p>Quanto custam as viagens dos atendimentos.</p></div></div>
    ${rvPanel('Custo das viagens por mês','soma dos relatórios entregues · últimos 6 meses',custoG,'rv-solo cb-solo')}
-   <h3 class="rv-sec">7. Listas para ação</h3>
-   ${rvPanel('Prospectos convertidos','prospectos que compraram depois da visita',E.pro,'cb-solo')}
-   ${rvPanel('Clientes com maior queda depois da visita','do maior para o menor valor de queda · para o pós-venda',E.qd,'cb-solo')}
-   ${rvPanel('Clientes com maior crescimento depois da visita','casos de sucesso',E.cr,'cb-solo')}`})()}`}
+   <div class="rt-sh" id="rt-s7"><span class="rt-n">7</span><div><h3>Listas para ação</h3><p>Clientes para acompanhar no pós-venda e casos de sucesso.</p></div></div>
+   ${(()=>{const t=['qd','cr','pro'].includes(S._rtTab)?S._rtTab:'qd',T=[['qd','Maior queda depois da visita',E.nQd,'do maior para o menor valor de queda · para o pós-venda',E.qd],['cr','Maior crescimento depois da visita',E.nCr,'casos de sucesso',E.cr],['pro','Prospectos convertidos',E.nPro,'prospectos que compraram depois da visita',E.pro]];
+     return `<section class="panel rv-p rt-ls"><div class="rt-tabs" role="tablist">${T.map(([k,l,n])=>`<button type="button" role="tab" data-rttab="${k}" aria-selected="${t===k}">${l}${n!=null?` <span class="rt-c">${n}</span>`:''}</button>`).join('')}</div>${T.map(([k,l,n,sub,body])=>`<div class="rt-tp" data-rtp="${k}"${t===k?'':' hidden'}><p class="rt-tsub">${sub}</p>${body}</div>`).join('')}</section>`})()}</div>`})()}`}
 
 function grel2(){
   const sub=['prod','cob','ret'].includes(S.sub.grel2)?S.sub.grel2:'prod';
@@ -6683,12 +6697,20 @@ function rtExtra(co,B){const o={},vz=rvSemBase();if(!S.vendas){['ctl','dist','ds
   const cl=Object.values(ul).map(x=>({x,df:x.a.depoisN-x.a.antesN}));
   const lst=(l,vazio)=>l.length?`<div class="cb-scroll"><div class="tablewrap"><table class="it pt-t"><thead><tr><th>Cliente</th><th>Regional</th><th>Técnico</th><th>Data da visita</th><th>Faturamento antes</th><th>Faturamento depois</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${l.map(({x,df})=>`<tr><td>${esc(tCase(x.c.nomeFaturamento||x.c.nome||'—'))}</td><td>${esc(x.s.regional?regNome(x.s.regional):'—')}</td><td>${esc(tecNome(x.tec)||'—')}</td><td>${fmtD(x.dv)}</td><td class="num">${fmtBRL(x.a.antesN)}</td><td class="num">${fmtBRL(x.a.depoisN)}</td><td class="num"><span class="${df>=0?'cs-up':'cs-dn'}">${df>=0?'+':'−'}${fmtBRL(Math.abs(df))}</span></td><td class="num">${x.a.antesN?`<span class="${df>=0?'cs-up':'cs-dn'}">${rvSig(df/x.a.antesN*100)}</span>`:'novo'}</td></tr>`).join('')}</tbody></table></div></div>`:rvVazio(vazio);
   const qd=cl.filter(z=>z.df<0).sort((a,b)=>a.df-b.df),cr=cl.filter(z=>z.df>0).sort((a,b)=>b.df-a.df);
+  o.nQd=qd.length;o.nCr=cr.length;
   o.qd=(qd.length?`<p class="rv-ins" style="margin-top:0">${qd.length} ${qd.length===1?'cliente comprou':'clientes compraram'} menos depois da visita, somando ${rvMil(-qd.reduce((t,z)=>t+z.df,0))} a menos.</p>`:'')+lst(qd,'Nenhum cliente visitado comprou menos depois da visita.');
   o.cr=(cr.length?`<p class="rv-ins" style="margin-top:0">${cr.length} ${cr.length===1?'cliente comprou':'clientes compraram'} mais depois da visita, somando ${rvMil(cr.reduce((t,z)=>t+z.df,0))} a mais.</p>`:'')+lst(cr.slice(0,50),'Nenhum cliente visitado comprou mais depois da visita.')+(cr.length>50?`<p class="it-top">Mostrando os 50 maiores crescimentos de ${cr.length}.</p>`:'')}
   /* 6. prospectos convertidos */
   const pc=(()=>{const m={};all.filter(x=>x.a.sit==='Prospecto convertido').forEach(x=>{const r=noIndice(S.vendas,x.c),k=r?(r.c||r.n):normKey(x.c.nome||'');if(!m[k]||x.dv<m[k].dv)m[k]=x});return Object.values(m)})().sort((a,b)=>b.a.depoisN-a.a.depoisN),pr=(()=>{const m={};all.filter(x=>/^Prospecto/.test(x.a.sit)&&!/aguardando/.test(x.a.sit)).forEach(x=>{const r=noIndice(S.vendas,x.c),k=r?(r.c||r.n):normKey(x.c.nome||'');m[k]=1});return Object.keys(m)})();
+  o.nPro=pc.length;
   o.pro=pc.length?`<p class="rv-ins" style="margin-top:0"><b>${pc.length}</b> de ${pr.length} prospectos visitados compraram depois da visita, somando ${rvMil(pc.reduce((t,x)=>t+x.a.depoisN,0))}.</p><div class="cb-scroll"><div class="tablewrap"><table class="it pt-t"><thead><tr><th>Cliente</th><th>Regional</th><th>Técnico</th><th>Data da visita</th><th>Compras depois da visita</th><th>Produtos comprados</th></tr></thead><tbody>${pc.map(x=>`<tr><td>${esc(tCase(x.c.nomeFaturamento||x.c.nome||'—'))}</td><td>${esc(x.s.regional?regNome(x.s.regional):'—')}</td><td>${esc(tecNome(x.tec)||'—')}</td><td>${fmtD(x.dv)}</td><td class="num">${fmtBRL(x.a.depoisN)}</td><td>${esc((x.a.linhasDepois||[]).map(nomeLinha).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:rvVazio(pr.length?'Nenhum prospecto visitado comprou depois da visita até agora.':'Nenhum prospecto visitado com meses de vendas depois da visita.');
   return o}
+
+/* Retorno: navegação por blocos e abas das listas (30/12) */
+document.addEventListener('click',e=>{const g=e.target.closest?.('[data-rtgo]');if(g){document.getElementById(g.dataset.rtgo)?.scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth',block:'start'});return}
+  const t=e.target.closest?.('[data-rttab]');if(t){const k=t.dataset.rttab,box=t.closest('.rt-ls');S._rtTab=k;box.querySelectorAll('[data-rttab]').forEach(b=>b.setAttribute('aria-selected',b.dataset.rttab===k));box.querySelectorAll('[data-rtp]').forEach(p=>p.hidden=p.dataset.rtp!==k)}});
+
+{const hh=()=>{const h=document.querySelector('header.top');if(h)document.documentElement.style.setProperty('--rt-hh',h.offsetHeight+'px')};addEventListener('resize',hh);setTimeout(hh,500);new MutationObserver(()=>{if(document.querySelector('.rt-nav'))hh()}).observe(document.body,{childList:true})}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

@@ -1467,6 +1467,14 @@ circle.rm-pt{cursor:pointer;transition:r .12s}circle.rm-pt:hover,circle.rm-pt:fo
 .fer-vd{display:grid;gap:8px;padding:10px 12px;border:1px dashed var(--line);border-radius:10px}.fer-vc{display:flex;gap:8px;align-items:center;font-weight:600}.fer-vn{display:grid;gap:4px;max-width:320px}.fer-vt{font-size:.76rem}
 .ag-sel{align-items:flex-end;gap:12px}.ag-f{display:grid;gap:4px;min-width:150px}.ag-f>span{font-size:.72rem;font-weight:700;color:var(--muted);letter-spacing:.02em}.ag-ft{flex:1;min-width:240px;max-width:380px}.ag-hj{align-self:flex-end}@media (max-width:760px){.ag-f,.ag-ft{min-width:0;flex:1 1 45%}.ag-ft{flex-basis:100%;max-width:none}}
 .gst-bar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--surface)}.gst-l{font-weight:700;font-size:.86rem;color:var(--alta)}.gst-n{font-size:.84rem;flex:1;min-width:200px}.gst-l2{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:6px}.gst-o{display:flex;gap:8px;align-items:center;padding:8px 10px;border:1px solid var(--line);border-radius:10px;cursor:pointer}
+.pt-g{margin-bottom:14px}.pt-r,.pt-h{display:grid;grid-template-columns:220px 1fr 60px;gap:12px;align-items:center;padding:5px 0}.pt-h{padding:0;font-size:.72rem;color:var(--muted)}
+.pt-n{font-size:.86rem;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:right}.pt-n small{display:block;font-size:.7rem;font-weight:500;color:var(--muted)}
+.pt-st{display:flex;height:26px;border-radius:7px;overflow:hidden;border:1px solid var(--line);background:#fff}.pt-st i{display:flex;align-items:center;justify-content:center;font-style:normal;font-size:.72rem;font-weight:700;min-width:0;border-right:2px solid #fff}.pt-st i:last-child{border-right:0}
+.pt-vz{background:repeating-linear-gradient(135deg,#fff 0 5px,#e7ebf2 5px 7px)!important}.pt-u{text-align:center;font-size:.84rem;color:var(--muted)}
+.pt-leg{display:flex;flex-wrap:wrap;gap:6px 14px;margin:0 0 10px;font-size:.78rem;color:var(--muted)}.pt-leg span{display:inline-flex;align-items:center;gap:6px}.pt-leg i{width:12px;height:12px;border-radius:3px;box-shadow:inset 0 0 0 1px rgb(23 48 92 / .2);display:inline-block}
+.pt-dn{color:#a1271f}
+@media (max-width:760px){.pt-r,.pt-h{grid-template-columns:110px 1fr 36px;gap:8px}}
+.pt-uh{font-size:.7rem;line-height:1.1;white-space:nowrap}
 </style>
 </head>
 <body>
@@ -6151,7 +6159,7 @@ document.addEventListener('click',e=>{const b=e.target.closest?.('[data-itdet]')
 /* ===== Baixar gráficos em PNG (Gestão e Distritais e Regionais) ===== */
 let H2Ip=null;
 function carregarH2I(){if(window.htmlToImage)return Promise.resolve(window.htmlToImage);if(H2Ip)return H2Ip;H2Ip=new Promise((ok,er)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js';s.onload=()=>ok(window.htmlToImage);s.onerror=()=>{H2Ip=null;er(new Error('h2i'))};document.head.appendChild(s)});return H2Ip}
-const PNG_SEL='.ib,.hb,.iz,.ist,.cc-bar,.cs-l,.rm-svg,svg.rv-svg,svg[role="img"]';
+const PNG_SEL='.ib,.hb,.iz,.ist,.cc-bar,.cs-l,.pt-st,.rm-svg,svg.rv-svg,svg[role="img"]';
 function pngTitulo(p){const h=p.querySelector('h3,h4');let t=h?(h.childNodes[0]?.textContent||h.textContent).trim():'';
   if(!t){let n=p.previousElementSibling;while(n&&!t){if(n.matches?.('h3,h2'))t=(n.childNodes[0]?.textContent||n.textContent).trim();n=n.previousElementSibling}}
   return t||'Gráfico'}
@@ -6445,6 +6453,36 @@ const gstIds=()=>{const gp=(S.gp||[]).map(g=>typeof g==='string'?g:g.nome);retur
   const j=h.indexOf('<div class="subnav"'),i=j>=0?h.indexOf('</div>',j):-1;return i>=0?h.slice(0,i+6)+bar+h.slice(i+6):bar+h}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gst]');if(!b)return;S.f.semGest=b.dataset.gst==='0';try{localStorage.setItem('cat-semgest',S.f.semGest?'1':'')}catch(_){}render()});
 try{S.f.semGest=localStorage.getItem('cat-semgest')==='1'}catch(_){}
+
+/* ===== Produtividade da equipe: análises por técnico (30/12) ===== */
+const PT_CATS=['atendimento','deslocamento','treinamento','evento','reuniao','homeoffice','ferias','livre','particular','outros'];
+function ptAgenda(R){const ate=R.fim<hoje()?R.fim:hoje(),tecs=sortN(S.tec).filter(t=>!S.f.tec||t.id===S.f.tec),out=[];if(R.ini>ate)return{out,ate};
+  tecs.forEach(t=>{const c={},o={t,uteis:0,c,vazio:0};for(let d=R.ini;d<=ate;d=addDias(d,1)){if(fimSemana(d)||(agFeriados(+d.slice(0,4))||{})[d])continue;o.uteis++;const p=agPrincipal(t.id,d);if(!p||p==='feriado'){if(!p)o.vazio++;continue}const k=PT_CATS.includes(p)?p:'outros';c[k]=(c[k]||0)+1}out.push(o)});return{out,ate}}
+function rvProdExtra(){const B=rvBase(),r=B.r,C=cfg(),{out:A,ate}=ptAgenda(r),pz=C.prazoRel||7;
+  const tecsF=sortN(S.tec).filter(t=>!S.f.tec||t.id===S.f.tec),nm=id=>tecNome(id)||'—';
+  /* 1. onde vai o tempo */
+  const comD=A.filter(o=>o.uteis);
+  const linha=o=>{const seg=[...PT_CATS.filter(k=>o.c[k]).map(k=>[k,o.c[k]]),...(o.vazio?[['vazio',o.vazio]]:[])];return `<div class="pt-r"><span class="pt-n" title="${esc(o.t.nome)}">${esc(o.t.nome)}${o.t.regime==='dias'&&o.t.diasMes?`<small>${o.t.diasMes} dias/mês</small>`:''}</span><span class="pt-st" role="img" aria-label="${esc(o.t.nome)}: ${seg.map(([k,v])=>(k==='vazio'?'sem lançamento':AG_CAT[k][0])+' '+v+' dias').join(', ')}">${seg.map(([k,v])=>{const[bg,fg]=k==='vazio'?['#ffffff','#5b6b82']:(EQ_COR[k]||EQ_COR.outros);const w=v/o.uteis*100;return `<i style="width:${w}%;background:${bg};color:${fg}" class="${k==='vazio'?'pt-vz':''}" title="${k==='vazio'?'Sem lançamento':AG_CAT[k][0]}: ${v} ${v===1?'dia':'dias'} (${rvP(w)})">${w>=9?v:''}</i>`}).join('')}</span><span class="pt-u num">${o.uteis}</span></div>`};
+  const leg=`<div class="pt-leg">${PT_CATS.map(k=>`<span><i style="background:${(EQ_COR[k]||EQ_COR.outros)[0]}"></i>${AG_CAT[k][0]}</span>`).join('')}<span><i class="pt-vz"></i>Sem lançamento</span></div>`;
+  const p1=rvPanel('Onde vai o tempo de cada técnico',`dias úteis até ${fmtD(ate).slice(0,5)}, pela atividade principal da agenda`,comD.length?`${leg}<div class="pt-h"><span></span><span></span><span class="pt-u pt-uh">dias<br>úteis</span></div>${comD.map(linha).join('')}<p class="rv-ins">Cada barra soma 100% dos dias úteis do período (sem fins de semana e feriados). O número dentro da cor é a quantidade de dias. Técnicos com contrato de dias por mês aparecem com muitos dias sem lançamento nos dias fora do contrato.</p>`:rvVazio('Nada no período.'));
+  /* 2. agenda sem lançamento */
+  const vz=A.filter(o=>o.uteis&&o.vazio).sort((a,b)=>b.vazio-a.vazio);
+  const p2=rvPanel('Agenda sem lançamento por técnico','dias úteis sem nenhuma atividade lançada',vz.length?rvHbars(vz.map(o=>[o.t.nome+(o.t.regime==='dias'&&o.t.diasMes?` (${o.t.diasMes} dias/mês)`:''),o.vazio,`${o.vazio} de ${o.uteis} dias úteis sem lançamento (${rvP(o.vazio/o.uteis*100)})`]),{fmt:v=>v+' dias',lw:230,color:'#bf9a2f'})+`<p class="rv-ins">Dia em branco conta como disponível e puxa a ocupação para baixo. Vale pedir ao técnico que atualize a agenda.</p>`:'<div class="lb-vz"><b>Todas as agendas estão em dia</b><span>Nenhum dia útil sem lançamento no período.</span></div>');
+  /* 3. relatórios por técnico */
+  const re=B.real(r),porT={};re.forEach(s=>{const id=s.agendamento?.tecnicoId;if(!id)return;const o=porT[id]||(porT[id]={id,ok:0,fora:0,pend:0,atr:0,dias:[]});const f=fimAg(s.agendamento),env=s.relatorio?.enviadoEm;
+    if(env){const d=Math.max(0,difDias(f,tsDia(env)));o.dias.push(d);if(d<=pz)o.ok++;else o.fora++}else{o.pend++;if(hoje()>addDias(f,pz))o.atr++}});
+  const rl=Object.values(porT).filter(o=>tecsF.some(t=>t.id===o.id)).sort((a,b)=>(b.pend+b.fora)-(a.pend+a.fora));
+  const md=l=>l.length?Math.round(l.reduce((a,b)=>a+b,0)/l.length):null;
+  const p3=rvPanel('Relatórios por técnico',`atendimentos realizados no período · prazo de ${pz} dias`,rl.length?`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Técnico</th><th>Realizados</th><th>Entregues no prazo</th><th>Entregues fora do prazo</th><th>Pendentes</th><th>Tempo médio de entrega</th></tr></thead><tbody>${rl.map(o=>{const n=o.ok+o.fora+o.pend,p=o.ok+o.fora?rvPct(o.ok,o.ok+o.fora):null,m=md(o.dias);return `<tr><td>${esc(nm(o.id))}</td><td class="num">${n}</td><td class="num">${o.ok}${p!=null?` <small class="muted">(${rvP(p)})</small>`:''}</td><td class="num">${o.fora?`<b class="pt-dn">${o.fora}</b>`:'0'}</td><td class="num">${o.pend?`<b class="${o.atr?'pt-dn':''}">${o.pend}</b>${o.atr?` <small class="pt-dn">(${o.atr} em atraso)</small>`:''}`:'0'}</td><td class="num">${m==null?'—':`${m} ${m===1?'dia':'dias'}`}</td></tr>`}).join('')}</tbody></table></div>`:rvVazio('Nenhum atendimento realizado no período.'));
+  /* 4. volume por técnico */
+  const co=B.conc(r),vol={};re.forEach(s=>{const id=s.agendamento?.tecnicoId;if(id)(vol[id]=vol[id]||{id,at:0,cli:0,dias:0}).at++});co.forEach(s=>{const id=s.agendamento?.tecnicoId;if(!id)return;const o=vol[id]||(vol[id]={id,at:0,cli:0,dias:0});o.cli+=rvCli(s).length;o.dias+=rvDiasAt(s)});
+  const vl=Object.values(vol).filter(o=>tecsF.some(t=>t.id===o.id)).sort((a,b)=>b.at-a.at||b.cli-a.cli);
+  const p4=rvPanel('Volume por técnico','atendimentos realizados e clientes dos relatórios entregues no período',vl.length?`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Técnico</th><th>Atendimentos realizados</th><th>Dias de atendimento</th><th>Clientes atendidos</th><th>Clientes por dia</th></tr></thead><tbody>${vl.map(o=>`<tr><td>${esc(nm(o.id))}</td><td class="num">${o.at}</td><td class="num">${o.dias}</td><td class="num">${o.cli}</td><td class="num">${o.dias?rvN(o.cli/o.dias):'—'}</td></tr>`).join('')}</tbody></table></div><p class="rv-ins">Dias e clientes vêm dos relatórios já entregues. Atendimentos ainda sem relatório entram só na primeira coluna.</p>`:rvVazio('Nada no período.'));
+  /* 5. deslocamento por atendimento */
+  const ds=A.filter(o=>(o.c.atendimento||0)>0).map(o=>({o,r:(o.c.deslocamento||0)/o.c.atendimento})).sort((a,b)=>b.r-a.r);
+  const p5=rvPanel('Deslocamento por dia de atendimento','dias de deslocamento ÷ dias de atendimento, pela agenda',ds.length?rvHbars(ds.map(x=>[x.o.t.nome,x.r,`${x.o.c.deslocamento||0} dias de deslocamento para ${x.o.c.atendimento} dias de atendimento`]),{fmt:v=>rvN(v),lw:230,color:'#295097'})+`<p class="rv-ins">Exemplo: 0,5 quer dizer 1 dia de deslocamento a cada 2 dias de atendimento. Números altos indicam viagens longas ou atendimentos curtos e espalhados; agrupar atendimentos da mesma região ajuda a baixar.</p>`:rvVazio('Nenhum dia de atendimento lançado na agenda no período.'));
+  return `<h3 class="rv-sec">Por técnico<span>${r.rot}</span></h3><div class="pt-g">${p1}</div><div class="rv-g2">${p2}${p5}</div><div class="rv-g2">${p3}${p4}</div>`}
+{const _rvProd=rvProd;rvProd=function(){return _rvProd.apply(this,arguments)+rvProdExtra()}}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

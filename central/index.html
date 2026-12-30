@@ -4236,7 +4236,7 @@ function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
     kF=V.length?`<span class="rt-ad">${rvMil(ant)} <i>→</i> ${rvMil(dep)}</span>`:'—';kFS=V.length?`<span class="cb-d ${dep>=ant?'up':'dn'}">${dep>=ant?'▲':'▼'} ${rvSig(varP)} (${dep>=ant?'+':'−'}${rvMil(Math.abs(dep-ant))})</span> · ${V.length} clientes, mesmo número de meses antes e depois`:'ainda sem meses de vendas depois das visitas';rtX={ant,dep,V};
     const cV=new Set(V.map(o=>o.s.id)),cV2=cus.filter(s=>cV.has(s.id)).reduce((t,s)=>t+s.relatorio?.custos.total,0);
     if(cV2>0&&ant){const ret=(dep-ant)/cV2;kR=rvN(ret)+'×';kRS=`cada R$ 1 de viagem → ${fmtBRL(ret)} a mais em vendas`}else{kRS='precisa dos custos lançados nos relatórios (modelo novo)'}
-    const pr=rvVendas(co).filter(o=>/^Prospecto/.test(o.a.sit)&&!/aguardando/.test(o.a.sit)),pc=pr.filter(o=>o.a.sit==='Prospecto convertido').length;kC=rvP(rvPct(pc,pr.length));kCS=`${pc} de ${pr.length} prospectos compraram depois da visita`;
+    const pr=rvVendas(co).filter(o=>/^Prospecto/.test(o.a.sit)&&!/aguardando/.test(o.a.sit)),pc=pr.filter(o=>o.a.sit==='Prospecto convertido').length;kC=rvP(rvPct(pc,pr.length));{const vC=pr.filter(o=>o.a.sit==='Prospecto convertido').reduce((t,o)=>t+o.a.depoisN,0);kCS=`${pc} de ${pr.length} prospectos compraram depois da visita${pc?' · '+rvMil(vC)+' em compras':''}`}
     const cA=V.filter(o=>o.a.antes12>0),cN=cA.filter(o=>(o.a.novas||[]).length).length;kP=rvP(rvPct(cN,cA.length));kPS=`${cN} de ${cA.length} clientes passaram a comprar uma linha nova`;
     /* linha -6..+6 */
     const pts=[];for(let o=-6;o<=6;o++){let t=0,n=0;rvVendas(co).forEach(x=>{if(!x.a.achou)return;const rr=noIndice(S.vendas,x.c),ym=ymAdd(x.dv.slice(0,7),o);if(!rr||ym>S.vendas.ultimoMes)return;t+=(rr.m?.[ym]?.t)||0;n++});pts.push({o,v:n?t/n:null,n})}
@@ -4252,9 +4252,21 @@ function rvRet(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r);
   return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot} · relatórios entregues</span></h3><div class="rv-kg rv-kg3">
    ${rvCard('Faturamento antes × depois da visita',kF,kFS)}${rvCard('Retorno sobre o custo',kR,kRS)}${rvCard('Custo por atendimento',cMed==null?'—':fmtBRL(Math.round(cMed)),cus.length?`média de ${cus.length} relatórios com custos (passagem, aluguel e despesas)`:'nenhum relatório com custos no período')}
    ${rvCard('Conversão de prospectos',kC,kCS)}${rvCard('Ampliação de portfólio',kP,kPS)}${rvCard('Organização das agendas',nMed==null?'—':rvN(nMed)+' de 10','nota dada pelos técnicos à organização feita pelo solicitante')}</div>
-   <div class="rv-g2">${rvPanel('Faturamento médio do cliente, antes e depois da visita','média por cliente visitado, por mês',linha)}${rvPanel('Faturamento antes × depois, por programa','mesmo número de meses antes e depois',porProg)}</div>
+   ${(()=>{const E=rtExtra(co,B);return `<h3 class="rv-sec">Efeito do atendimento</h3>
+   <div class="rv-g2">${rvPanel('Faturamento médio do cliente, antes e depois da visita','média por cliente visitado, por mês',linha)}${rvPanel('Clientes visitados × não visitados','crescimento do faturamento nos mesmos meses',E.ctl)}</div>
+   <div class="rv-g2">${rvPanel('Clientes que cresceram, mantiveram ou caíram','depois da visita, em relação a antes',E.dist)}${rvPanel('Faturamento antes × depois, por programa','mesmo número de meses antes e depois',porProg)}</div>
+   <div class="rv-g2">${rvPanel('Retorno por número de visitas','faturamento antes × depois, pelo número de visitas ao cliente',E.nvis)}${rvPanel('Produtos diferentes por cliente','média de produtos comprados, antes × depois da visita',E.mix)}</div>
+   <h3 class="rv-sec">Distritais e regionais</h3>
+   <div class="rv-g2">${rvPanel('Faturamento antes × depois, por distrital','mesmo número de meses antes e depois',E.dst)}${rvPanel('Faturamento antes × depois, por regional','as 10 regionais com maior faturamento depois da visita',E.reg)}</div>
+   <h3 class="rv-sec">Clientes</h3>
+   <div class="rv-g2">${rvPanel('Faturamento antes × depois, por segmento','segmento pelo faturamento dos 12 meses antes da visita',E.seg)}${rvPanel('Faturamento antes × depois, por área de foco','área de foco registrada para o cliente no relatório',E.foco)}</div>
+   <div class="rv-g2">${rvPanel('Faturamento antes × depois, por tipo de demanda','tipo de solicitação aberta pelo regional',E.tipo)}${rvPanel('Tempo até a primeira compra depois da visita','clientes visitados, em meses',E.tpc)}</div>
+   ${rvPanel('Prospectos convertidos','prospectos que compraram depois da visita',E.pro,'cb-solo')}
+   ${rvPanel('Clientes com maior queda depois da visita','do maior para o menor valor de queda · para o pós-venda',E.qd,'cb-solo')}
+   ${rvPanel('Clientes com maior crescimento depois da visita','casos de sucesso',E.cr,'cb-solo')}
    ${rtProdutos(co)}
-   <div class="rv-g2">${rvPanel('Faturamento antes × depois, por técnico','mesmo número de meses antes e depois',porTec)}${rvPanel('Custo das viagens por mês','soma dos relatórios entregues · últimos 6 meses',custoG)}</div>`}
+   <h3 class="rv-sec">Técnicos e custos</h3>
+   <div class="rv-g2">${rvPanel('Faturamento antes × depois, por técnico','mesmo número de meses antes e depois',porTec)}${rvPanel('Custo das viagens por mês','soma dos relatórios entregues · últimos 6 meses',custoG)}</div>`})()}`}
 
 function grel2(){
   const sub=['prod','cob','ret'].includes(S.sub.grel2)?S.sub.grel2:'prod';
@@ -6600,13 +6612,13 @@ function cobLinhas(lbls,series,w){const h=260,pl=48,pr=20,pb=28,pt=18,n=lbls.len
 
 /* Retorno do atendimento: R$ antes × depois e análise por produto (30/12) */
 const RT_A='#9fb3da';
-function rtPar(rows,{w=560,lw=170}={}){if(!rows.length)return rvVazio('Ainda sem meses de vendas depois das visitas.');
+function rtPar(rows,{w=560,lw=170,fmt=rvMil,tf=fmtBRL,unA='Antes da visita',unD='Depois da visita'}={}){if(!rows.length)return rvVazio('Ainda sem meses de vendas depois das visitas.');
   {const ml=Math.max(...rows.map(r=>Math.min(40,String(r.n).length)));lw=Math.min(Math.round(w*.45),Math.max(lw,Math.round(ml*7.4+18)))}
   const rh=40,pw=w-lw-150,H=rows.length*rh+8,max=Math.max(1,...rows.flatMap(x=>[x.a,x.d]))*1.05,X=v=>Math.max(2,v/max*pw);
-  let g=`<div class="rv-leg"><span><i style="background:${RT_A}"></i>Antes da visita</span><span><i style="background:${RC.a}"></i>Depois da visita</span></div><svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
-  rows.forEach((x,i)=>{const y=i*rh+4,v=x.a?(x.d-x.a)/x.a*100:null,vt=v==null?(x.d>0?'novo':''):rvSig(v);g+=`<g><title>${esc(x.n)}: ${fmtBRL(x.a)} antes → ${fmtBRL(x.d)} depois${x.q?' · '+x.q+(x.q===1?' cliente':' clientes'):''}</title><text x="${lw-10}" y="${y+20}" text-anchor="end" class="rv-lb">${esc(x.n)}</text>
-    <rect x="${lw}" y="${y+3}" width="${X(x.a)}" height="14" rx="4" fill="${RT_A}"/><text x="${lw+X(x.a)+6}" y="${y+14}" class="rv-ax">${rvMil(x.a)}</text>
-    <rect x="${lw}" y="${y+19}" width="${X(x.d)}" height="14" rx="4" fill="${RC.a}"/><text x="${lw+X(x.d)+6}" y="${y+30}" class="rv-vl">${rvMil(x.d)}${vt?` <tspan fill="${v==null||v>=0?'#17603a':'#a1271f'}">(${vt})</tspan>`:''}</text></g>`});
+  let g=`<div class="rv-leg"><span><i style="background:${RT_A}"></i>${unA}</span><span><i style="background:${RC.a}"></i>${unD}</span></div><svg viewBox="0 0 ${w} ${H}" class="rv-svg" role="img">`;
+  rows.forEach((x,i)=>{const y=i*rh+4,v=x.a?(x.d-x.a)/x.a*100:null,vt=v==null?(x.d>0?'novo':''):rvSig(v);g+=`<g><title>${esc(x.n)}: ${tf(x.a)} antes → ${tf(x.d)} depois${x.q?' · '+x.q+(x.q===1?' cliente':' clientes'):''}</title><text x="${lw-10}" y="${y+20}" text-anchor="end" class="rv-lb">${esc(x.n)}</text>
+    <rect x="${lw}" y="${y+3}" width="${X(x.a)}" height="14" rx="4" fill="${RT_A}"/><text x="${lw+X(x.a)+6}" y="${y+14}" class="rv-ax">${fmt(x.a)}</text>
+    <rect x="${lw}" y="${y+19}" width="${X(x.d)}" height="14" rx="4" fill="${RC.a}"/><text x="${lw+X(x.d)+6}" y="${y+30}" class="rv-vl">${fmt(x.d)}${vt?` <tspan fill="${v==null||v>=0?'#17603a':'#a1271f'}">(${vt})</tspan>`:''}</text></g>`});
   return g+'</svg>'}
 function rtProdutos(co){if(!S.vendas)return rvPanel('Análise por produto','faturamento antes × depois da visita',rvSemBase(),'cb-solo');
   const pd={};let n=0;rvVendas(co).forEach(v=>{const a=v.a;if(a.achou&&a.n>0){resProd(pd,noIndice(S.vendas,v.c),v.dv,a.n);n++}});
@@ -6621,6 +6633,60 @@ function rtProdutos(co){if(!S.vendas)return rvPanel('Análise por produto','fatu
   return `<h3 class="rv-sec">Análise por produto<span>${n} clientes visitados · mesmo número de meses antes e depois</span></h3>
    <div class="rv-g2">${rvPanel('Genética: sêmen e embrião',sub(sg),rtPar(rg))}${rvPanel('Demais produtos',sub(so),rtPar(ro))}</div>
    ${rvPanel('Resumo por produto','clientes e faturamento antes × depois da visita',(ins?`<p class="rv-ins" style="margin-top:0">${ins}</p>`:'')+ptDet('rtprod',tab),'cb-solo')}`}
+
+/* Retorno do atendimento: análises complementares (30/12) */
+function rtExtra(co,B){const o={},vz=rvSemBase();if(!S.vendas){['ctl','dist','dst','reg','seg','foco','pro','qd','cr','tipo','nvis','tpc','mix'].forEach(k=>o[k]=vz);return o}
+  const all=rvVendas(co),V=all.filter(x=>x.a.achou&&x.a.n>0),h=hoje();
+  const distDe=n=>{const q=(S.reg||[]).find(q=>normKey(q.nome)===normKey(n||''));return(q&&q.distrital)||''};
+  const grp=(key,ord)=>{const m={};V.forEach(x=>{const k=key(x);if(!k)return;const z=m[k]||(m[k]={n:k,a:0,d:0,q:0});z.a+=x.a.antesN;z.d+=x.a.depoisN;z.q++});let l=Object.values(m).filter(z=>z.a>0||z.d>0);return ord?ord(l):l.sort((a,b)=>b.d-a.d)};
+  if(!V.length){['ctl','dist','dst','reg','seg','foco','qd','cr','tipo','nvis','tpc','mix'].forEach(k=>o[k]=rvVazio('Ainda sem meses de vendas depois das visitas.'))}
+  else{
+  /* 1. visitados × não visitados (mesmas janelas de meses) */
+  const vis=new Set();B.L.forEach(s=>{if(s.relatorio)rvCli(s).forEach(c=>{const r=noIndice(S.vendas,c);if(r)vis.add(r.c||r.n)})});
+  const T={};(S.vendas.lista||[]).forEach(x=>{if(vis.has(x.c||x.n))return;if(S.f.reg&&normKey(x.rg||'')!==normKey(S.f.reg))return;if(S.f.dist&&x.rg&&distDe(x.rg)!==S.f.dist)return;Object.entries(x.m||{}).forEach(([ym,q])=>{T[ym]=(T[ym]||0)+(q.t||0)})});
+  let va=0,vd=0,ca=0,cd=0;V.forEach(x=>{va+=x.a.antesN;vd+=x.a.depoisN;const vm=x.dv.slice(0,7),n=x.a.n;for(let i=1;i<=n;i++){ca+=T[ymAdd(vm,-i)]||0;cd+=T[ymAdd(vm,i)]||0}});
+  const gv=va?(vd-va)/va*100:null,gc=ca?(cd-ca)/ca*100:null;
+  o.ctl=gv==null||gc==null?rvVazio('Sem base suficiente para comparar.'):rvDbars([['Clientes visitados',gv],['Clientes não visitados',gc]])+`<p class="rv-ins">${Math.abs(gv-gc)<.05?'Os dois grupos cresceram no mesmo ritmo.':`Os clientes visitados ${gv>=gc?'cresceram':'cresceram menos:'} <b>${String(Math.abs(Math.round((gv-gc)*10)/10)).replace('.',',')} p.p. ${gv>=gc?'a mais':'a menos'}</b> que os não visitados, nos mesmos meses.`} Os não visitados mostram o que aconteceria sem o atendimento, como época do ano e mercado.</p>`;
+  /* 2. cresceram / mantiveram / caíram (±5%) */
+  let up=0,eq=0,dn=0;V.forEach(x=>{const a=x.a.antesN,d=x.a.depoisN;if(!a){if(d>0)up++;else eq++;return}const v=(d-a)/a;if(v>.05)up++;else if(v<-.05)dn++;else eq++});const nV=V.length;
+  o.dist=rvHbars([['Cresceram',rvPct(up,nV),up+' clientes'],['Mantiveram (até 5% de variação)',rvPct(eq,nV),eq+' clientes'],['Caíram',rvPct(dn,nV),dn+' clientes']],{max:100})+`<p class="rv-ins">De ${nV} clientes visitados, ${up} ${up===1?'cresceu':'cresceram'} e ${dn} ${dn===1?'caiu':'caíram'} depois da visita.</p>`;
+  /* 3. distrital e regional */
+  o.dst=rtPar(grp(x=>distDe(x.s.regional)||x.s.distrital||'Sem distrital'));
+  const rg=grp(x=>x.s.regional?regNome(x.s.regional):'Sem regional');o.reg=rtPar(rg.slice(0,10))+(rg.length>10?`<p class="it-top">As outras ${rg.length-10} regionais estão no detalhamento.</p>`:'')+ptDet('rtreg',`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Regional</th><th>Clientes</th><th>Faturamento antes</th><th>Faturamento depois</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${rg.map(z=>`<tr><td>${esc(z.n)}</td><td class="num">${z.q}</td><td class="num">${fmtBRL(z.a)}</td><td class="num">${fmtBRL(z.d)}</td><td class="num">${z.d>=z.a?'+':'−'}${fmtBRL(Math.abs(z.d-z.a))}</td><td class="num">${z.a?rvSig((z.d-z.a)/z.a*100):'novo'}</td></tr>`).join('')}</tbody></table></div>`);
+  /* 4. segmento e área de foco */
+  const SO=['Clientes A','Clientes B','Clientes C','Sem compra antes'];o.seg=rtPar(grp(x=>{const g=segmento(x.a.antes12);return g?'Clientes '+g:'Sem compra antes'},l=>l.sort((a,b)=>SO.indexOf(a.n)-SO.indexOf(b.n))));
+  o.foco=rtPar(grp(x=>x.c.foco||(x.s.temas||[])[0]||'Não informada'));
+  /* 7. tipo de demanda */
+  o.tipo=rtPar(grp(x=>x.s.tipo||'Não informado'));
+  /* 8. número de visitas (12 meses até o fim do período) */
+  {const fim=B.r.fim<h?B.r.fim:h,ini=addDias(fim,-365),nv={};B.L.forEach(s=>{if(!s.relatorio)return;const f=rvFimRel(s);if(!f||f<ini||f>fim)return;const vs=new Set();rvCli(s).forEach(c=>{const r=noIndice(S.vendas,c);const k=r?(r.c||r.n):normKey(c.nome||'');if(k&&!vs.has(k)){vs.add(k);nv[k]=(nv[k]||0)+1}})});
+   const uk2=x=>{const r=noIndice(S.vendas,x.c);return r?(r.c||r.n):normKey(x.c.nome||'')},u2={};V.forEach(x=>{const k=uk2(x);if(!u2[k]||x.dv>u2[k].dv)u2[k]=x});
+   const g={},ORD=['1 visita','2 visitas','3 ou mais visitas'];Object.entries(u2).forEach(([k,x])=>{const q=Math.max(1,nv[k]||1),lb=q===1?ORD[0]:q===2?ORD[1]:ORD[2];const z=g[lb]||(g[lb]={n:lb,a:0,d:0,q:0});z.a+=x.a.antesN;z.d+=x.a.depoisN;z.q++});
+   const l=ORD.filter(k=>g[k]).map(k=>g[k]);o.nvis=rtPar(l)+(l.length?`<p class="rv-ins">${l.map(z=>`${z.n}: <b>${z.q}</b> ${z.q===1?'cliente':'clientes'}${z.a?', '+rvSig((z.d-z.a)/z.a*100):''}`).join(' · ')}. Visitas contadas nos 12 meses até o fim do período.</p>`:'')}
+  /* 9. tempo até a primeira compra depois da visita (em meses) */
+  {const FX=['No mês seguinte','Em 2 meses','Em 3 meses','De 4 a 6 meses','Mais de 6 meses','Não comprou ainda'],cnt={},pp={};let nt=0;
+   V.forEach(x=>{const r=noIndice(S.vendas,x.c);if(!r)return;const vm=x.dv.slice(0,7);let pm=null;const fp={};for(let i=1;i<=x.a.n;i++){const q=r.m?.[ymAdd(vm,i)];if(q&&q.t>0){if(pm==null)pm=i;Object.entries(q.l||{}).forEach(([k,v])=>{if(v>0&&fp[k]==null)fp[k]=i})}}
+     const lb=pm==null?FX[5]:pm===1?FX[0]:pm===2?FX[1]:pm===3?FX[2]:pm<=6?FX[3]:FX[4];cnt[lb]=(cnt[lb]||0)+1;nt++;Object.entries(fp).forEach(([k,i])=>{const kk=LINHAS[k]?k:'OU';const z=pp[kk]||(pp[kk]={s:0,n:0,a3:0});z.s+=i;z.n++;if(i<=3)z.a3++})});
+   const med=Object.values(pp).reduce((t,z)=>t+z.s,0)/Math.max(1,Object.values(pp).reduce((t,z)=>t+z.n,0));
+   o.tpc=nt?rvHbars(FX.map(f=>[f,rvPct(cnt[f]||0,nt),(cnt[f]||0)+' clientes']),{max:100})+`<p class="rv-ins">${rvP(rvPct((cnt[FX[0]]||0)+(cnt[FX[1]]||0)+(cnt[FX[2]]||0),nt))} dos clientes visitados compraram em até 3 meses depois da visita. A base de vendas é mensal, então o tempo é contado em meses.</p>`
+     +ptDet('rttpc',`<div class="tablewrap"><table class="it pt-t"><thead><tr><th>Produto</th><th>Clientes que compraram depois</th><th>Meses até a primeira compra (média)</th><th>Compraram em até 3 meses</th></tr></thead><tbody>${Object.entries(pp).sort((a,b)=>b[1].n-a[1].n).map(([k,z])=>`<tr><td>${esc(nomeLinha(k))}</td><td class="num">${z.n}</td><td class="num">${String(Math.round(z.s/z.n*10)/10).replace('.',',')}</td><td class="num">${rvP(rvPct(z.a3,z.n))}</td></tr>`).join('')}</tbody></table></div>`):rvVazio('Ainda sem meses de vendas depois das visitas.')}
+  /* 10. mix: produtos por cliente antes × depois */
+  {const lin=(r,a,b)=>{const ls=new Set();for(let i=a;i<=b;i++){}return ls};const g={};const SO2=['Clientes A','Clientes B','Clientes C','Sem compra antes'];let ta=0,td=0,nn=0;
+   V.forEach(x=>{const r=noIndice(S.vendas,x.c);if(!r)return;const vm=x.dv.slice(0,7),n=x.a.n,A=new Set(),D=new Set();for(let i=1;i<=n;i++){Object.entries(r.m?.[ymAdd(vm,-i)]?.l||{}).forEach(([k,v])=>{if(v>0)A.add(k)});Object.entries(r.m?.[ymAdd(vm,i)]?.l||{}).forEach(([k,v])=>{if(v>0)D.add(k)})}
+     const sg=segmento(x.a.antes12),lb=sg?'Clientes '+sg:'Sem compra antes',z=g[lb]||(g[lb]={n:lb,a:0,d:0,q:0});z.a+=A.size;z.d+=D.size;z.q++;ta+=A.size;td+=D.size;nn++});
+   const nf=v=>String(Math.round(v*10)/10).replace('.',','),rows=[{n:'Todos os clientes visitados',a:nn?ta/nn:0,d:nn?td/nn:0,q:nn},...SO2.filter(k=>g[k]).map(k=>({n:k,a:g[k].a/g[k].q,d:g[k].d/g[k].q,q:g[k].q}))];
+   o.mix=nn?rtPar(rows,{fmt:v=>nf(v)+(Math.round(v*10)/10===1?' produto':' produtos'),tf:v=>nf(v)+' produtos'})+`<p class="rv-ins">Em média, cada cliente visitado comprava ${nf(ta/nn)} produtos diferentes antes da visita e ${nf(td/nn)} depois, no mesmo número de meses.</p>`:rvVazio('Ainda sem meses de vendas depois das visitas.')}
+  /* 5. listas de queda e crescimento */
+  const uk=x=>{const r=noIndice(S.vendas,x.c);return r?(r.c||r.n):normKey(x.c.nome||'')},ul={};V.forEach(x=>{const k=uk(x);if(!ul[k]||x.dv>ul[k].dv)ul[k]=x});
+  const cl=Object.values(ul).map(x=>({x,df:x.a.depoisN-x.a.antesN}));
+  const lst=(l,vazio)=>l.length?`<div class="cb-scroll"><div class="tablewrap"><table class="it pt-t"><thead><tr><th>Cliente</th><th>Regional</th><th>Técnico</th><th>Data da visita</th><th>Faturamento antes</th><th>Faturamento depois</th><th>Diferença</th><th>Variação</th></tr></thead><tbody>${l.map(({x,df})=>`<tr><td>${esc(tCase(x.c.nomeFaturamento||x.c.nome||'—'))}</td><td>${esc(x.s.regional?regNome(x.s.regional):'—')}</td><td>${esc(tecNome(x.tec)||'—')}</td><td>${fmtD(x.dv)}</td><td class="num">${fmtBRL(x.a.antesN)}</td><td class="num">${fmtBRL(x.a.depoisN)}</td><td class="num"><span class="${df>=0?'cs-up':'cs-dn'}">${df>=0?'+':'−'}${fmtBRL(Math.abs(df))}</span></td><td class="num">${x.a.antesN?`<span class="${df>=0?'cs-up':'cs-dn'}">${rvSig(df/x.a.antesN*100)}</span>`:'novo'}</td></tr>`).join('')}</tbody></table></div></div>`:rvVazio(vazio);
+  const qd=cl.filter(z=>z.df<0).sort((a,b)=>a.df-b.df),cr=cl.filter(z=>z.df>0).sort((a,b)=>b.df-a.df);
+  o.qd=(qd.length?`<p class="rv-ins" style="margin-top:0">${qd.length} ${qd.length===1?'cliente comprou':'clientes compraram'} menos depois da visita, somando ${rvMil(-qd.reduce((t,z)=>t+z.df,0))} a menos.</p>`:'')+lst(qd,'Nenhum cliente visitado comprou menos depois da visita.');
+  o.cr=(cr.length?`<p class="rv-ins" style="margin-top:0">${cr.length} ${cr.length===1?'cliente comprou':'clientes compraram'} mais depois da visita, somando ${rvMil(cr.reduce((t,z)=>t+z.df,0))} a mais.</p>`:'')+lst(cr.slice(0,50),'Nenhum cliente visitado comprou mais depois da visita.')+(cr.length>50?`<p class="it-top">Mostrando os 50 maiores crescimentos de ${cr.length}.</p>`:'')}
+  /* 6. prospectos convertidos */
+  const pc=(()=>{const m={};all.filter(x=>x.a.sit==='Prospecto convertido').forEach(x=>{const r=noIndice(S.vendas,x.c),k=r?(r.c||r.n):normKey(x.c.nome||'');if(!m[k]||x.dv<m[k].dv)m[k]=x});return Object.values(m)})().sort((a,b)=>b.a.depoisN-a.a.depoisN),pr=all.filter(x=>/^Prospecto/.test(x.a.sit)&&!/aguardando/.test(x.a.sit));
+  o.pro=pc.length?`<p class="rv-ins" style="margin-top:0"><b>${pc.length}</b> de ${pr.length} prospectos visitados compraram depois da visita, somando ${rvMil(pc.reduce((t,x)=>t+x.a.depoisN,0))}.</p><div class="cb-scroll"><div class="tablewrap"><table class="it pt-t"><thead><tr><th>Cliente</th><th>Regional</th><th>Técnico</th><th>Data da visita</th><th>Compras depois da visita</th><th>Produtos comprados</th></tr></thead><tbody>${pc.map(x=>`<tr><td>${esc(tCase(x.c.nomeFaturamento||x.c.nome||'—'))}</td><td>${esc(x.s.regional?regNome(x.s.regional):'—')}</td><td>${esc(tecNome(x.tec)||'—')}</td><td>${fmtD(x.dv)}</td><td class="num">${fmtBRL(x.a.depoisN)}</td><td>${esc((x.a.linhasDepois||[]).map(nomeLinha).join(', ')||'—')}</td></tr>`).join('')}</tbody></table></div></div>`:rvVazio(pr.length?'Nenhum prospecto visitado comprou depois da visita até agora.':'Nenhum prospecto visitado com meses de vendas depois da visita.');
+  return o}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}

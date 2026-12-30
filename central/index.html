@@ -2812,7 +2812,7 @@ async function carregarVendas(){
   render();
 }
 function criaEm(c,data){const x=noIndice(S.criaIx,c);if(!x)return{x:null,st:'nao'};if(!x.d)return{x,st:x.sd&&x.sd<=data?'saiu':'semData'};if(x.d>data)return{x,st:'depois'};if(x.sd&&x.sd<=data)return{x,st:'saiu'};return{x,st:'membro'}}
-const programaDe=(c,data=hoje())=>{let cr=false,ig=false;if(S.criaIx){const m=criaEm(c,data);cr=m.st==='membro'||m.st==='semData'}else cr=c.tipo==='Cliente Alta CRIA';ig=S.integraIx?!!noIndice(S.integraIx,c):c.tipo==='Cliente Alta Integra';if(cr&&ig)return'Alta CRIA + Integra';if(cr)return'Alta CRIA';if(S.integraIx){if(noIndice(S.integraIx,c))return'Alta Integra'}else if(c.tipo==='Cliente Alta Integra')return'Alta Integra';if(c.tipo==='Prospecto'||isProsp(c))return'Prospectos';return'Demais clientes Alta'};
+const programaDe=(c,data=hoje())=>{let cr=false,ig=false;const tc=String(c.tipo||'');if(S.criaIx){const m=criaEm(c,data);cr=m.st==='membro'||m.st==='semData'||(m.st==='nao'&&/CRIA/i.test(tc))}else cr=/CRIA/i.test(tc);ig=S.integraIx?(!!noIndice(S.integraIx,c)||/Integra/i.test(tc)):/Integra/i.test(tc);if(cr&&ig)return'Alta CRIA + Integra';if(cr)return'Alta CRIA';if(ig)return'Alta Integra';if(c.tipo==='Prospecto'||isProsp(c))return'Prospectos';return'Demais clientes Alta'};
 const PROGRAMAS=['Alta CRIA','Alta Integra','Alta CRIA + Integra','Demais clientes Alta','Prospectos'];
 function analise(c,dataVis){
   if(!S.vendas)return{base:false,antes12:+c.faturamento||0,sit:c.situacao?sitNorm(c.situacao):(c.tipo==='Prospecto'?'Prospecto':'—'),novas:[]};

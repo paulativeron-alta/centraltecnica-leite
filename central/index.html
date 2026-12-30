@@ -6440,7 +6440,7 @@ const gstIds=()=>{const gp=(S.gp||[]).map(g=>typeof g==='string'?g:g.nome);retur
   const sub=['prod','cob','ret'].includes(S.sub.grel2)?S.sub.grel2:'prod';if(sub!=='prod')return _grel2.apply(this,arguments);
   const ids=gstIds(),fora=!!S.f.semGest&&ids.length,nomes=S.tec.filter(t=>ids.includes(t.id)).map(t=>t.nome);
   const bar=`<div class="gst-bar"><span class="gst-l">Gestores nas análises</span><div class="seg" role="group" aria-label="Gestores nas análises"><button type="button" data-gst="1" aria-pressed="${!fora}">Incluir</button><button type="button" data-gst="0" aria-pressed="${!!fora}" ${ids.length?'':'disabled'}>Excluir</button></div>
-    <span class="gst-n muted">${ids.length?`${fora?'Fora das análises':'Gestores ou assessores de pasta'}: ${esc(nomes.join(', '))}. Mesma lista usada em Solicitar agenda.`:'Nenhum técnico da equipe está na lista de Gestores ou Assessores de Pasta.'}</span></div>`;
+    <span class="gst-n muted">${ids.length?`${fora?'Fora das análises':'Gestores ou assessores de pasta'}: ${esc(nomes.join(', '))}.`:'Nenhum técnico da equipe está na lista de Gestores ou Assessores de Pasta.'}</span></div>`;
   let h;if(fora){const T=S.tec,So=S.sol,set=new Set(ids);try{S.tec=T.filter(t=>!set.has(t.id));S.sol=So.filter(s=>!set.has(s.agendamento?.tecnicoId));h=_grel2.apply(this,arguments)}finally{S.tec=T;S.sol=So}}else h=_grel2.apply(this,arguments);
   const j=h.indexOf('<div class="subnav"'),i=j>=0?h.indexOf('</div>',j):-1;return i>=0?h.slice(0,i+6)+bar+h.slice(i+6):bar+h}}
 document.addEventListener('click',e=>{const b=e.target.closest?.('[data-gst]');if(!b)return;S.f.semGest=b.dataset.gst==='0';try{localStorage.setItem('cat-semgest',S.f.semGest?'1':'')}catch(_){}render()});

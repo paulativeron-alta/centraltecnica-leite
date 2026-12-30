@@ -4192,7 +4192,7 @@ function rvCob(){const B=rvBase(),r=B.r,C=cfg(),co=B.conc(r),h=hoje();
     const tp={A:0,B:0,C:0,P:0};cl.forEach(({s,c})=>{const k=c.tipo==='Prospecto'?'P':(segCli(c,s)||'C');tp[k]+=(c.datas||[1]).length});const tT=tp.A+tp.B+tp.C+tp.P;
     seg=rvGrupo(['Clientes A','Clientes B','Clientes C','Prospectos'],[rvPct(tp.A,tT),rvPct(tp.B,tT),rvPct(tp.C,tT),rvPct(tp.P,tT)],[rvPct(A.f,fT),rvPct(Bb.f,fT),rvPct(Cc.f,fT),null],'% do tempo dos técnicos','% do faturamento')+(tT?`<p class="rv-ins">Os clientes A geram ${rvP(rvPct(A.f,fT))} do faturamento e receberam ${rvP(rvPct(tp.A,tT))} do tempo da equipe no período.</p>`:'');
     if(at.some(o=>o.x.rg)){const g={};at.forEach(o=>{const k=o.x.rg||'Sem regional';const z=g[k]||(g[k]={n:0,v:0});z.n++;if(isV(o))z.v++});
-      porReg=rvHbars(Object.entries(g).filter(([,z])=>z.v>0).map(([k,z])=>[k,rvPct(z.v,z.n),`${z.v} de ${z.n} clientes`]).sort((a,b)=>b[1]-a[1]).slice(0,12),{max:100})}
+      porReg=rvHbars(Object.entries(g).filter(([,z])=>z.v>0).map(([k,z])=>[regNome(k),rvPct(z.v,z.n),`${z.v} de ${z.n} clientes`]).sort((a,b)=>b[1]-a[1]).slice(0,12),{max:100})}
     else porReg=rvSemBase('Para ver a carteira por regional, envie de novo a base de vendas indicando as colunas Cidade, UF e Regional.');
   }else{seg=rvSemBase();porReg=rvSemBase()}
   return `${rvFiltros()}<h3 class="rv-sec">Resumo do ${rvPer()}<span>${r.rot}</span></h3><div class="rv-kg">
@@ -5740,8 +5740,8 @@ function resDistTela(){
     ${resKpi('Ampliação de portfólio',!D.temBase||aD==null?'—':rvP(aD),!D.temBase?sb:aD==null?'Nenhum cliente ativo atendido no período.':`${d.an||0} de ${d.aa||0} clientes passaram a comprar uma linha nova`,D.temBase&&aD!=null?resCmp(aD,resAmp(e),rvP):'','var(--accent)')}
     ${resKpi('Carteira atendida',!D.temCarteira||kD==null?'—':rvP(kD),!D.temCarteira?'Aparece quando a base de vendas tiver a coluna Regional.':`${d.cv||0} de ${d.ct||0} clientes ativos; clientes A: ${rvP(resCartA(d))}`,D.temCarteira&&kD!=null?resCmp(kD,resCart(e),rvP):'','#295097')}
     ${resKpi('Organização das agendas',nD==null?'—':`${rvN(nD)}<small> de 10</small>`,nD==null?'Nenhuma nota no período.':'nota dada pelos técnicos à preparação feita pelo regional',nD!=null?resCmp(nD,resNota(e),v=>rvN(v)+' de 10'):'','#5bbde8')}</div>`;
-  const vRows=regs.map(([n,o])=>[n,resV(o)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
-  const cRows=regs.map(([n,o])=>[n,resCart(o),`${o.cv||0} de ${o.ct||0} clientes`]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const vRows=regs.map(([n,o])=>[regNome(n),resV(o)]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
+  const cRows=regs.map(([n,o])=>[regNome(n),resCart(o),`${o.cv||0} de ${o.ct||0} clientes`]).filter(x=>x[1]!=null).sort((a,b)=>b[1]-a[1]);
   const h=hoje(),ult={};S.sol.filter(realizado).forEach(s=>{const f=fimAg(s.agendamento);if(!ult[s.regional]||f>ult[s.regional])ult[s.regional]=f});
   const minhas=S.gestor?S.reg.filter(r=>r.distrital===dist).map(r=>r.nome):minhasRegionais();
   const sem=minhas.map(n=>({n,d:ult[n]?difDias(ult[n],h):null})).filter(x=>x.d==null||x.d>360).sort((a,b)=>(b.d??1e9)-(a.d??1e9));
@@ -6016,8 +6016,8 @@ function resMapa(regs,dist,E,k,O={}){const LIM=O.lim||360;
     const pad=Math.max(60,Math.max(x1-x0,y1-y0)*.25);let vx=x0-pad,vy=y0-pad,vw=(x1-x0)+2*pad,vh=(y1-y0)+2*pad;const mn=260;if(vw<mn){vx-=(mn-vw)/2;vw=mn}if(vh<mn*.75){vy-=(mn*.75-vh)/2;vh=mn*.75}
     const r=Math.max(3.2,vw/90);
     mapa=`<svg class="rm-svg" viewBox="${vx.toFixed(0)} ${vy.toFixed(0)} ${vw.toFixed(0)} ${vh.toFixed(0)}" role="img" aria-label="Mapa das regionais por situação de atendimento"><g class="rm-uf">${_geo.est.map(e=>`<path d="${e.d}"><title>${e.uf}</title></path>`).join('')}</g>
-     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(p.n)}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-lim="${LIM}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(p.n)}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
-  const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(x.n)}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
+     ${pts.sort((a,b)=>(a.st==='ok')-(b.st==='ok')).map(p=>`<circle class="rm-pt" tabindex="0" data-n="${esc(regNome(p.n))}" data-st="${p.st}" data-d="${p.d??''}" data-u="${p.u}" data-t="${esc(p.t||'')}" data-q="${p.q}" data-lim="${LIM}" data-ap="${p.g.ap?1:''}" cx="${p.g.p[0]}" cy="${p.g.p[1]}" r="${r.toFixed(1)}" fill="${COR[p.st]}" stroke="#fff" stroke-width="${(r/3).toFixed(1)}"><title>${esc(regNome(p.n))}: ${p.d==null?'nunca atendida pela Central':'último atendimento há '+p.d+' dias'}${p.g.ap?' (posição aproximada)':''}</title></circle>`).join('')}</svg>`}
+  const lista=s=>{const l=L.filter(x=>x.st===s).sort((a,b)=>(a.d??1e9)-(b.d??1e9));return `<div class="rm-col"><h4><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${l.length}</b></h4>${l.length?`<ul>${l.map(x=>`<li>${esc(regNome(x.n))}<span>${x.d==null?'—':x.d+' dias'}</span></li>`).join('')}</ul>`:'<p class="muted">Nenhuma.</p>'}</div>`};
   return `<section class="panel rm"><div class="rm-h"><div><h3>${O.tit||'Carteira de regionais atendidas'}</h3><p class="muted">${O.sub||'Último atendimento realizado em cada regional do distrito, até hoje.'}</p></div>
     <div class="rm-k"><b class="num">${cnt('ok')}<small> de ${L.length}</small></b><span>regionais atendidas nos últimos ${LIM} dias${pD!=null?` (${rvP(pD)})`:''}</span>${(()=>{const [pp,rf]=(k||'').split(':');if(!rf)return'';const IR=iRange(pp,rf);const set=new Set(S.sol.filter(s=>realizado(s)&&regs.includes(s.regional)&&(fimAg(s.agendamento)||'')>=IR.ini&&fimAg(s.agendamento)<=IR.fim).map(s=>s.regional));const pc=L.length?set.size/L.length*100:null;return `<span class="res-cmp">No período (${IR.rot}): <span class="rm-pb">${set.size} de ${L.length}</span> regionais do distrito tiveram atendimento${pc!=null?` (${rvP(pc)})`:''}${pEmp!=null?` · empresa ${rvP(pEmp)}`:''}</span>`})()}</div></div>
    <div class="rm-g"><div class="rm-m">${mapa}<ul class="rm-leg">${['ok','ant','nun'].map(s=>`<li><i style="background:${COR[s]}"></i>${ROT[s]} <b class="num">${cnt(s)}</b></li>`).join('')}</ul></div>
@@ -6505,13 +6505,15 @@ function cobDistrib(B,r){const re=B.real(r),n=re.length;if(!n){const v=rvVazio('
   const dOf=s=>{const q=(S.reg||[]).find(q=>normKey(q.nome)===normKey(s.regional||''));return (q&&q.distrital)||s.distrital||''};const dl=conta(dOf),rl=conta(s=>s.regional);
   const mais=(l)=>l.length>12?`<p class="it-top">As 12 com mais atendimentos. As outras ${l.length-12} estão no detalhamento.</p>`:'';
   const pD=rvPanel('Atendimentos por distrital',`% dos ${n} atendimentos realizados no período`,bars(dl,n,['atendimento','atendimentos'])+mais(dl)+ptDet('cobd',tab(['Distrital','Atendimentos','% do total'],dl,n)));
-  const pR=rvPanel('Atendimentos por regional',`% dos ${n} atendimentos realizados no período`,bars(rl,n,['atendimento','atendimentos'])+mais(rl)+ptDet('cobr',tab(['Regional','Distrital','Atendimentos','% do total'],rl.map(([k,v])=>{const d=dOf(re.find(s=>s.regional===k)||{})||'—';return[k,v,d]}),n,x=>`<td>${esc(x[2])}</td>`)));
+  const pR=rvPanel('Atendimentos por regional',`% dos ${n} atendimentos realizados no período`,bars(rl.map(([k,v])=>[regNome(k),v]),n,['atendimento','atendimentos'])+mais(rl)+ptDet('cobr',tab(['Regional','Distrital','Atendimentos','% do total'],rl.map(([k,v])=>{const d=dOf(re.find(s=>s.regional===k)||{})||'—';return[regNome(k),v,d]}),n,x=>`<td>${esc(x[2])}</td>`)));
   /* clientes: dos relatórios entregues */
   const co=B.conc(r),g={};let tv=0;co.forEach(s=>{const vis=new Set();rvCli(s).forEach(c=>{const k=c.codigo?normCod(c.codigo):normKey(c.nomeFaturamento||c.nome||'');if(!k||vis.has(k))return;vis.add(k);tv++;const o=g[k]||(g[k]={nome:tCase(c.nomeFaturamento||c.nome||'—'),reg:s.regional||'—',n:0,seg:''});o.n++;const sg=segCli(c,s);if(sg&&!o.seg)o.seg=sg})});
   const SG=[['A','Segmento A'],['B','Segmento B'],['C','Segmento C'],['','Prospectos']],sc={};Object.values(g).forEach(o=>{sc[o.seg]=(sc[o.seg]||0)+o.n});
   const sl=SG.map(([k,l])=>[l,sc[k]||0]);
   const pC=rvPanel('Atendimentos por segmento',`% das ${tv} visitas a clientes nos relatórios entregues`,tv?rvHbars(sl.map(([l,v])=>[l,rvPct(v,tv),`${v} ${v===1?'visita':'visitas'} de ${tv}`]),{lw:230})+ptDet('cobs',tab(['Segmento','Visitas','% do total'],sl,tv)):rvVazio('Nenhum relatório entregue no período.'));
   return{l1:`<div class="rv-g2">${pD}${pR}</div>`,pC}}
+/* nome da regional para exibição: UF em maiúsculas + nome com iniciais maiúsculas (30/12) */
+function regNome(n){n=String(n||'').trim();const m=n.match(/^([A-Za-z]{2})\s+(.+)$/);return m&&/^[A-Z]{2}$/.test(m[1])?m[1].toUpperCase()+' '+tCase(m[2]):tCase(n)}
 /* tooltip do mapa */
 let _rmTip=null;
 function rmTip(c,ev){if(!_rmTip){_rmTip=document.createElement('div');_rmTip.className='rm-tip';_rmTip.setAttribute('role','tooltip');document.body.appendChild(_rmTip)}
